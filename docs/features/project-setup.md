@@ -1,6 +1,6 @@
 # Project setup — e_bazar marketplace
 
-Status: approved
+Status: superseded by docs/roadmap.md (T1 = M1 done; T2–T9 replaced by smaller milestones)
 Requested: 2026-11-30 · "i want to create an e commerce application"
 
 ## Goal
