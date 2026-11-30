@@ -15,6 +15,8 @@ Skip this skill for small, clear changes (one file, one behaviour): just do them
 ## Plan mode
 
 ### 1. Understand before asking
+- If a roadmap exists (`docs/roadmap.md`) and the user hasn't named what to build, ask which milestone is
+  next. Never pick it, or its scope, by assumption.
 - Restate the request in one sentence, the user-visible outcome.
 - Read `CLAUDE.md`, the features nearest to this one, and the code the feature will touch. Note the
   patterns to copy (file paths), existing endpoints/components to reuse, and anything already half-built.
@@ -39,8 +41,13 @@ Create `docs/features/<feature-slug>.md` from [template.md](template.md). One pa
   ui-questions.md). Frontend tickets point at their screen block.
 
 ### 4. Split into tickets
-- A ticket is one layer of one thin slice: backend or frontend, a few files, finishable and verifiable on
-  its own in one session. Too big if it needs more than ~6 files or two skills.
+- A ticket is one layer of one thin slice: backend or frontend, about 1–3 files, finishable in one
+  session. Too big if it needs more than ~3 files, two skills, or more than one short look to review.
+- Every ticket ends with something the user can run and check themselves (a page that renders, an
+  endpoint that answers, a test that passes), with the exact command or URL in **Done when**. The user
+  checks it before the next ticket starts.
+- Grow features in small steps: the simplest working version first (e.g. a static list), then each
+  addition (error handling, validation, pagination) as its own ticket. Don't build later steps early.
 - Order: data/contract first, then backend endpoint, then frontend that uses it, then the next slice.
   Each slice works end to end before the next begins. No "all backend, then all frontend".
 - Every ticket uses the ticket format in the template, written as a full prompt: someone (or a fresh
@@ -98,3 +105,5 @@ One ticket per session works best: `/clear` between tickets is safe because the 
 ## Lessons
 <!-- Rules learned from real work, added only after the user approves (see .claude/skills/GROWING.md).
      Format: - YYYY-MM-DD: <rule> (why: <one clause>) -->
+- 2026-11-30: Tickets are about 1–3 files and each ends with something the user can run and check; ask
+  which milestone is next instead of assuming (why: big tickets left no human checkpoint between steps).

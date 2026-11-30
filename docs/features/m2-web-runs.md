@@ -100,7 +100,7 @@ None.
 
 ### T2 — Navbar
 
-- **Status:** todo
+- **Status:** done
 - **Skill:** react-ts
 - **Read:** react-ts/ui.md
 - **Depends on:** T1
@@ -112,14 +112,14 @@ None.
   name "Cart, 0 items".
 - **Out of scope:** real auth state, real cart count, mobile menu.
 - **Done when:**
-  - [ ] At `localhost:3000`: logo left, "Sign in" and "Cart (0)" right; Tab shows a focus ring on each
-  - [ ] At 360px wide (browser dev tools) it stays on one row with no horizontal scroll
-  - [ ] Lint, type-check and build pass
+  - [x] At `localhost:3000`: logo left, "Sign in" and "Cart (0)" right; Tab shows a focus ring on each
+  - [x] At 360px wide (browser dev tools) it stays on one row with no horizontal scroll
+  - [x] Lint, type-check and build pass
 - **Stop:** summarise the diff, mark this ticket done, and wait for the user to check it.
 
 ### T3 — Home banner
 
-- **Status:** todo
+- **Status:** in-progress
 - **Skill:** react-ts
 - **Read:** react-ts/ui.md
 - **Depends on:** T2
@@ -142,3 +142,5 @@ None.
 - 2026-11-30 — T1: font switched from `next/font/google` to self-hosted `next/font/local`, because Turbopack's
   dev server failed to load Google fonts ("Can't resolve '@vercel/turbopack-next/internal/font/google/font'").
   Agreed with the user.
+- 2026-11-30 — T2: also added the `@/*` path alias to `apps/web/tsconfig.json` (react-ts imports across
+  folders use `@/`; it was missing).

@@ -9,8 +9,13 @@ Everything that is painful to retrofit (tests, CI, error shape, env validation, 
 structure) is cheap on day one. This skill sets it all up, small and working, before any feature exists.
 The coding rules come from `node-ts` and `react-ts`; this skill decides the setup and the order.
 
-## 1. Ask (one round, defaults included)
+## 1. Ask (product first, then setup; defaults included)
 Use the question tool. Skip anything the user already said.
+
+**If the request is only a few words** ("an e-commerce app"), first talk through the product, before any
+tech question: who the users are (roles), the 3–5 main things each does, and what is in the first version
+versus later. Agree on that, then ask the setup questions below.
+
 1. **What is it?** One sentence: users and the main thing they do. (Drives the theme recommendation.)
 2. **Shape:** API + web app in a monorepo (default: npm workspaces + Turborepo, `apps/api`, `apps/web`,
    `packages/*`), API only, or web only?
@@ -22,11 +27,31 @@ Use the question tool. Skip anything the user already said.
    dark mode yes/no.
 7. **Hosting / CI:** default GitHub + GitHub Actions; deploy target if known (decides Dockerfile, env setup).
 
-## 2. Plan
-Write `docs/features/project-setup.md` with the `plan-feature` template: decisions from step 1, out of scope
-(features), and the tickets below adapted to the answers. Stop for the user's approval.
+## 2. Plan in two levels
+A whole product is too big for one plan: nobody can review it, and guesses pile up. Plan the big picture
+once, then plan each piece in detail only when it is next, with the user.
 
-## 3. Setup tickets (in this order; each one leaves the repo green)
+1. **Roadmap** (`docs/roadmap.md`): the decisions from step 1, then the whole product as ordered
+   milestones, one line each (goal + status), no tickets. Setup steps are milestones too (repo skeleton,
+   API foundation, API tests, ...), followed by the product features (auth, catalogue, cart, ...).
+   Stop for the user's approval.
+2. **One milestone at a time:** when a milestone is next, plan only that one with `plan-feature` in
+   `docs/features/<milestone>.md`. Discuss its scope, decisions and screens with the user first, then
+   split it into tickets.
+3. **Small tickets:** each touches about 1–3 files and delivers one behaviour the user can see or run.
+   After each ticket the user checks it works; then move on or adjust the plan.
+
+- **See it running first:** the first milestones make each app run and show something the user can
+  check (web: a page with a navbar and banner; API: `GET /health`). Infrastructure (error handling, DB,
+  tests, design tokens, CI) then arrives one small milestone at a time, before the features that need it.
+- Before planning each milestone, ask the user which one is next and settle its open questions with them.
+- Never plan more than the next milestone in detail.
+- A ticket that can't be reviewed in one short look is split.
+- A milestone needing more than ~6 tickets is split into sub-milestones on the roadmap.
+- Update the roadmap's status line when a milestone finishes.
+
+## 3. Setup milestones (in this order; each one leaves the repo green)
+Each heading below is one roadmap milestone, planned in detail (step 2.2) only when it is next.
 
 **T1 — Repo skeleton.** Workspace layout, root scripts (`dev`, `build`, `lint`, `check-types`, `test`),
 Turborepo tasks, shared `tsconfig` (strict) and ESLint config packages, Prettier, `.gitignore` (env files,
@@ -77,3 +102,5 @@ lines); `.claude/settings.json` Stop hook running lint, type-check and tests for
 ## Lessons
 <!-- Rules learned from real work, added only after the user approves (see .claude/skills/GROWING.md).
      Format: - YYYY-MM-DD: <rule> (why: <one clause>) -->
+- 2026-11-30: Plan in two levels (a roadmap, then one milestone at a time with the user) and keep tickets
+  reviewable in one sitting (why: a one-line request became one big plan with no checkpoint to discuss each part).
