@@ -25,8 +25,8 @@ Status: `done` · `next` · `planned` · `later`
 | M2  | Web runs                      | `npm run dev` → `localhost:3000` shows a navbar and a banner (dummy content)               | done    |
 | M3  | API runs                      | `npm run dev` → `GET localhost:4000/health` answers `{ "status": "ok" }`                   | done    |
 | M4  | API error handling            | Unknown route → 404, broken JSON → 400, too large → 413, crash → 500, one error shape      | done    |
-| M5  | API settings check            | API refuses to start with a clear message when a setting is missing                        | next    |
-| M6  | Database connection           | API connects to MongoDB; `GET /ready` says whether the DB is reachable                     | planned |
+| M5  | API settings check            | API refuses to start with a clear message when a setting is missing                        | done    |
+| M6  | Database connection           | API connects to MongoDB; `GET /ready` says whether the DB is reachable                     | next    |
 | M7  | API tests setup               | `npm run test` runs one API test (`/health`)                                               | planned |
 | M8  | Products: list (simplest)     | Seeded products come from `GET /api/v1/products`; bad query → 400 with field details (Zod) | planned |
 | M9  | Products on the web           | Home page lists products from the API (loading / error / empty states)                     | planned |

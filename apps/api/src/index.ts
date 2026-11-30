@@ -1,6 +1,6 @@
 import { app } from "./app.ts";
-import { PORT } from "./constants/server.ts";
+import { env } from "./config/env.ts";
 
-app.listen(PORT, () => {
-  console.info(`API listening on http://localhost:${PORT}`);
+app.listen(env.PORT, () => {
+  console.info(`API listening on http://localhost:${env.PORT}`);
 });
