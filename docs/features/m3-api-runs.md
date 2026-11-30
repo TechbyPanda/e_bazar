@@ -1,6 +1,6 @@
 # M3 — API runs: `GET /health`
 
-Status: in-progress
+Status: done
 Requested: 2026-11-30 · "for backend, creating a health API ... that's it"
 
 ## Goal
@@ -10,11 +10,11 @@ Running `npm run dev` from the root starts the API next to the web app, and open
 
 ## Acceptance criteria
 
-- [ ] `npm run dev` starts both apps; the API logs that it is listening on port 4000
-- [ ] `GET http://localhost:4000/health` → `200` with body `{ "status": "ok" }`
-- [ ] Editing an API file restarts the API automatically (watch mode)
-- [ ] `npm run build` compiles the API to `apps/api/dist`, and `npm run start -w api` runs it
-- [ ] Lint, type-check and build pass from the root
+- [x] `npm run dev` starts both apps; the API logs that it is listening on port 4000
+- [x] `GET http://localhost:4000/health` → `200` with body `{ "status": "ok" }`
+- [x] Editing an API file restarts the API automatically (watch mode)
+- [x] `npm run build` compiles the API to `apps/api/dist`, and `npm run start -w api` runs it
+- [x] Lint, type-check and build pass from the root
 
 ## API contract
 
@@ -86,7 +86,7 @@ None (database is M6).
 
 ### T2 — Health route
 
-- **Status:** in-progress
+- **Status:** done
 - **Skill:** node-ts
 - **Read:** node-ts/production.md
 - **Depends on:** T1
@@ -97,9 +97,9 @@ None (database is M6).
   default export.
 - **Out of scope:** `/ready`, `/api/v1` router, error handler.
 - **Done when:**
-  - [ ] `http://localhost:4000/health` in the browser shows `{"status":"ok"}` (status 200)
-  - [ ] `npm run build` then `npm run start -w api` serves the same response
-  - [ ] Lint, type-check and build pass
+  - [x] `http://localhost:4000/health` in the browser shows `{"status":"ok"}` (status 200)
+  - [x] `npm run build` then `npm run start -w api` serves the same response
+  - [x] Lint, type-check and build pass
 - **Stop:** summarise the diff, mark this ticket and M3 done on the roadmap, and wait.
 
 ## Changelog
