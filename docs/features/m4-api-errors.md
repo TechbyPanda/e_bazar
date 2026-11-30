@@ -1,6 +1,6 @@
 # M4 — API error handling
 
-Status: in-progress
+Status: done
 Requested: 2026-11-30 · "then we gonna error handling"
 
 ## Goal
@@ -11,14 +11,14 @@ details) comes in M8 with the first endpoint that takes input.
 
 ## Acceptance criteria
 
-- [ ] `GET /does-not-exist` → `404`
+- [x] `GET /does-not-exist` → `404`
       `{ "error": { "code": "NOT_FOUND", "message": "Route GET /does-not-exist not found", "details": [] } }`
-- [ ] `POST` with `Content-Type: application/json` and a broken body (`{bad`) → `400` `code: "INVALID_JSON"`
-- [ ] JSON body over 100 kB → `413` `code: "PAYLOAD_TOO_LARGE"`
-- [ ] Any unexpected error → `500` `code: "INTERNAL_ERROR"`, message "Something went wrong"; the real
+- [x] `POST` with `Content-Type: application/json` and a broken body (`{bad`) → `400` `code: "INVALID_JSON"`
+- [x] JSON body over 100 kB → `413` `code: "PAYLOAD_TOO_LARGE"`
+- [x] Any unexpected error → `500` `code: "INTERNAL_ERROR"`, message "Something went wrong"; the real
       error and stack are printed in the API terminal, never in the response
-- [ ] `GET /health` still returns `200 { "status": "ok" }`
-- [ ] Lint, type-check and build pass
+- [x] `GET /health` still returns `200 { "status": "ok" }`
+- [x] Lint, type-check and build pass
 
 ## API contract
 
@@ -94,7 +94,7 @@ None.
 
 ### T2 — Malformed and oversized JSON bodies
 
-- **Status:** in-progress
+- **Status:** done
 - **Skill:** node-ts
 - **Read:** node-ts/production.md
 - **Depends on:** T1
@@ -106,11 +106,13 @@ None.
 - **Constraints:** `express.json({ limit })` registered before the routes.
 - **Out of scope:** validation of body fields (M8).
 - **Done when:**
-  - [ ] `curl -i -X POST localhost:4000/health -H "Content-Type: application/json" -d "{bad"` → `400 INVALID_JSON`
-  - [ ] Sending a 200 kB JSON body (command given in the summary) → `413 PAYLOAD_TOO_LARGE`
-  - [ ] Lint, type-check and build pass
+  - [x] `curl -i -X POST localhost:4000/health -H "Content-Type: application/json" -d "{bad"` → `400 INVALID_JSON`
+  - [x] Sending a 200 kB JSON body (command given in the summary) → `413 PAYLOAD_TOO_LARGE`
+  - [x] Lint, type-check and build pass
 - **Stop:** summarise the diff, mark this ticket and M4 done on the roadmap, and wait.
 
 ## Changelog
 
 - 2026-11-30 — Draft created. Roadmap M4 goal narrowed: "bad input → 400 with details" moves to M8.
+- 2026-11-30 — T2: also added `INVALID_JSON` and `PAYLOAD_TOO_LARGE` to `errors/errorCodes.ts` (codes
+  live in one place).
