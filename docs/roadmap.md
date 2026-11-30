@@ -22,8 +22,8 @@ Status: `done` · `next` · `planned` · `later`
 | #   | Milestone                     | Goal: what you can check when it's done                                       | Status  |
 | --- | ----------------------------- | ----------------------------------------------------------------------------- | ------- |
 | M1  | Repo skeleton                 | `npm install`, build, lint, type-check pass; MongoDB starts in Docker         | done    |
-| M2  | Web runs                      | `npm run dev` → `localhost:3000` shows a navbar and a banner (dummy content)  | next    |
-| M3  | API runs                      | `npm run dev` → `GET localhost:4000/health` answers `{ "status": "ok" }`      | planned |
+| M2  | Web runs                      | `npm run dev` → `localhost:3000` shows a navbar and a banner (dummy content)  | done    |
+| M3  | API runs                      | `npm run dev` → `GET localhost:4000/health` answers `{ "status": "ok" }`      | next    |
 | M4  | API error handling            | Unknown route → 404 in the standard error shape; bad input → 400 with details | planned |
 | M5  | API settings check            | API refuses to start with a clear message when a setting is missing           | planned |
 | M6  | Database connection           | API connects to MongoDB; `GET /ready` says whether the DB is reachable        | planned |

@@ -1,6 +1,6 @@
 # M2 — Web runs: navbar + banner
 
-Status: in-progress
+Status: done
 Requested: 2026-11-30 · "check that our project is running by running our web app and showing some dummy
 UI: a navbar or a banner, that's it"
 
@@ -11,13 +11,13 @@ banner in the Clean Material look. Nothing is clickable in a meaningful way yet;
 
 ## Acceptance criteria
 
-- [ ] Page background is light grey (`#f8f9fa`) and text uses the Roboto font
-- [ ] Navbar: "e_bazar" on the left (links to `/`); "Sign in" link and "Cart" with a `0` badge on the right
-- [ ] Banner below the navbar: headline "Shop from sellers across India", one line of supporting text,
+- [x] Page background is light grey (`#f8f9fa`) and text uses the Roboto font
+- [x] Navbar: "e_bazar" on the left (links to `/`); "Sign in" link and "Cart" with a `0` badge on the right
+- [x] Banner below the navbar: headline "Shop from sellers across India", one line of supporting text,
       and a "Start shopping" button
-- [ ] Every link/button shows a visible focus ring when reached with Tab
-- [ ] At 360px wide everything fits with no horizontal scroll; the banner text wraps
-- [ ] Browser tab title is "e_bazar"
+- [x] Every link/button shows a visible focus ring when reached with Tab
+- [x] At 360px wide everything fits with no horizontal scroll; the banner text wraps
+- [x] Browser tab title is "e_bazar"
 
 ## API contract
 
@@ -119,7 +119,7 @@ None.
 
 ### T3 — Home banner
 
-- **Status:** in-progress
+- **Status:** done
 - **Skill:** react-ts
 - **Read:** react-ts/ui.md
 - **Depends on:** T2
@@ -131,9 +131,9 @@ None.
   text strings in the component, not in `app/page.tsx`.
 - **Out of scope:** images, carousel, product list.
 - **Done when:**
-  - [ ] At `localhost:3000`: banner under the navbar with headline, text and "Start shopping" button
-  - [ ] At 360px wide the text wraps and nothing scrolls sideways
-  - [ ] Lint, type-check and build pass
+  - [x] At `localhost:3000`: banner under the navbar with headline, text and "Start shopping" button
+  - [x] At 360px wide the text wraps and nothing scrolls sideways
+  - [x] Lint, type-check and build pass
 - **Stop:** summarise the diff, mark this ticket done and M2 done on the roadmap, and wait.
 
 ## Changelog
