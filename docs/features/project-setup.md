@@ -163,7 +163,7 @@ design system, tests, auth, CI) with **no shop features yet**. Features come lat
 - **Depends on:** T4
 - **Goal:** Clean Material tokens as CSS variables; base components use tokens only.
 - **Where:** `apps/web/app/globals.css`, `apps/web/app/layout.tsx` (fonts via `next/font`),
-  `apps/web/components/ui/**/*.module.css`, `docs/design.md`.
+  `apps/web/components/ui/**/*.module.css`, `docs/frontend/design.md`.
 - **Follow:** react-ts/themes.md Clean Material block.
 - **Constraints:** 4.5:1 contrast, visible focus, works at 360px; light only.
 - **Out of scope:** new components, dark mode.

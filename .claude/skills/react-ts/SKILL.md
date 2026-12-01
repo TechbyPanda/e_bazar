@@ -180,6 +180,13 @@ Run `git diff <base-branch>` and read every line as the reviewer:
 - [ ] Fixed value sets are unions; no needless `?.`; no `any`.
 - [ ] Loading, error and empty states handled.
 
+**Docs** (formats in `.claude/skills/DOCUMENTING.md`)
+- [ ] New setting → `.env.example` and the README's run section.
+- [ ] Stack, folder, page or settings changed → `docs/frontend/README.md`; design token or component
+  variant → `docs/frontend/design.md`.
+- [ ] Something unexpected took real effort → new `docs/journal/` entry + index row.
+- [ ] No per-component docs: clear prop types and why-comments are enough.
+
 **Proof**
 - [ ] Type-check and lint pass (repo scripts, or `npx tsc --noEmit`); tests added or updated and passing.
 - [ ] Happy path and one failure path checked in the browser.
@@ -187,3 +194,5 @@ Run `git diff <base-branch>` and read every line as the reviewer:
 ## Lessons
 <!-- Rules learned from real work, added only after the user approves (see .claude/skills/GROWING.md).
      Format: - YYYY-MM-DD: <rule> (why: <one clause>) -->
+- 2026-12-01: Docs change with the code: settings in `.env.example` + README, tokens in `docs/frontend/`,
+  real problems in `docs/journal/` (why: lessons learned lived only in chat).

@@ -53,6 +53,10 @@ Create `docs/features/<feature-slug>.md` from [template.md](template.md). One pa
 - Every ticket uses the ticket format in the template, written as a full prompt: someone (or a fresh
   session) with only this file must be able to do it without asking anything.
 - Tests go **in** the ticket that adds the behaviour (Done when), never in a separate "write tests" ticket.
+- Docs go in the ticket too (`.claude/skills/DOCUMENTING.md`): a ticket that adds or changes an endpoint,
+  request field, response shape or error code has "`docs/backend/api/` updated" in Done when; one that changes
+  how to run or set up the app has "README updated". The milestone's last ticket checks the README is
+  still accurate.
 - A ticket that builds or changes a screen includes in Done when: matches the wireframe, every state
   handled, keyboard-usable, and checked in the browser (a screenshot when the user asks for one).
 
@@ -95,6 +99,7 @@ Ask them to edit or approve. **Write no code in Plan mode.** Approval sets the s
    "finish the rest" still means one ticket, then stop; only run tickets back to back when the user
    explicitly says to skip the checks.
 8. If anything went wrong in this ticket that a rule would have prevented, propose that rule (see `.claude/skills/GROWING.md`).
+   If it took real effort to work out, add a `docs/journal/` entry (see `.claude/skills/DOCUMENTING.md`).
 
 One ticket per session works best: `/clear` between tickets is safe because the spec holds all the state.
 
@@ -114,3 +119,5 @@ One ticket per session works best: `/clear` between tickets is safe because the 
   tickets back to back only when told to skip the checks (why: the user tested mid-install and saw a false failure).
 - 2026-12-01: Every ticket's Done when includes Prettier on the changed files (`npx prettier --check <files>`)
   next to lint, type-check, tests and build (why: a touched file failed formatting unnoticed).
+- 2026-12-01: Docs change with the code: API changes update `docs/backend/api/`, real problems get a
+  `docs/journal/` entry (why: the API contract and the lessons learned lived only in code and chat).

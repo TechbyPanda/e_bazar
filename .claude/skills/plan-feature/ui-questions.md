@@ -24,7 +24,7 @@ you decide yourself goes under **Decisions**.
 - Loading, empty (first use vs no search results), error, success feedback, no permission: anything
   special beyond the app's standard components?
 
-**Look and feel** (only if the project has no `docs/design.md` yet, or the user wants a new look)
+**Look and feel** (only if the project has no `docs/frontend/design.md` yet, or the user wants a new look)
 - Read `.claude/skills/react-ts/themes.md`. Offer 2–3 named themes that fit the product, one line each,
   plus "describe your own" (or a reference site/screenshot).
 - Brand colour, light/dark mode and density, if the theme doesn't settle them.

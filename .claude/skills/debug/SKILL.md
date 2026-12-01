@@ -56,6 +56,7 @@ Ask the user only for what you can't find out yourself (their steps, their data,
 Cause (one or two sentences, in plain words) → fix (files + what changed) → proof (test name, commands
 run) → other places with the same pattern → anything still uncertain.
 If the cause is a pattern that could recur, propose a one-line rule for the right skill (`.claude/skills/GROWING.md`).
+If the bug took real effort, add a `docs/journal/` entry (format in `.claude/skills/DOCUMENTING.md`).
 
 ## Never
 - Change code before you can explain the bug.

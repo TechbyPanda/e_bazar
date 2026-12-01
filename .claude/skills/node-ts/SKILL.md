@@ -231,6 +231,13 @@ Run `git diff <base-branch>` and read every line as the reviewer:
 - [ ] Schema change → migration; invariants enforced by the DB; multi-writes atomic.
 - [ ] New query patterns indexed; list endpoints have a max `limit`.
 
+**Docs** (formats in `.claude/skills/DOCUMENTING.md`)
+- [ ] Endpoint, request field, response shape or error code added or changed → `docs/backend/api/<resource>.md`
+  and its README's endpoint/error tables updated in this change, from the code.
+- [ ] New setting → `.env.example` and the README's run section.
+- [ ] Stack, folder, DB or test setup changed → `docs/backend/README.md`.
+- [ ] Something unexpected took real effort → new `docs/journal/` entry + index row.
+
 **Proof**
 - [ ] Type-check and lint pass; tests added or updated, including failure paths, and passing.
 
@@ -245,3 +252,5 @@ Run `git diff <base-branch>` and read every line as the reviewer:
 - 2026-12-01: Tests open and close resources through the app's own lifecycle functions (e.g. `connectDb`,
   `disconnectDb`), not the library directly (why: a direct `mongoose.disconnect()` skipped the app's closing
   flag and logged a false "connection lost").
+- 2026-12-01: Docs change with the code: API changes update `docs/backend/api/`, real problems get a
+  `docs/journal/` entry (why: the API contract and the lessons learned lived only in code and chat).

@@ -3,6 +3,8 @@
 @AGENTS.md
 
 Skills grow from real work: follow `.claude/skills/GROWING.md`.
+Docs change with the code: follow `.claude/skills/DOCUMENTING.md` (`README.md` and `docs/`: index
+in `docs/README.md`).
 
 ## Layout
 

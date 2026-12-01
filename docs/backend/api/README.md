@@ -1,0 +1,51 @@
+# API reference
+
+The contract of `apps/api`, written from the code. One file per resource; this page has the
+conventions every endpoint shares. If these docs and the code disagree, the code wins and
+the docs get fixed in the same change.
+
+- **Base URL (local):** `http://localhost:4000` (port from the `PORT` setting)
+- **Format:** JSON in, JSON out. Request bodies need `Content-Type: application/json` and are limited
+  to 100 KB.
+- **Versioning:** feature endpoints will live under `/api/v1` (none yet, products arrive in M8).
+  Infrastructure endpoints (`/health`, `/ready`) are unversioned.
+- **Auth:** none yet. Every endpoint below is public.
+
+## Errors
+
+Every error, from any endpoint, has the same shape:
+
+```json
+{
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "Route GET /nope not found",
+    "details": []
+  }
+}
+```
+
+- `code`: stable, for code to switch on. Never changes meaning.
+- `message`: for people; may change wording.
+- `details`: per-field problems (`[{ "field": "...", "message": "..." }]`) for validation errors, else `[]`.
+
+| Status | Code                | When                                               | Message                           |
+| ------ | ------------------- | -------------------------------------------------- | --------------------------------- |
+| 400    | `INVALID_JSON`      | Body is not valid JSON                             | `Request body is not valid JSON`  |
+| 404    | `NOT_FOUND`         | No route matches the method and path               | `Route <METHOD> <path> not found` |
+| 413    | `PAYLOAD_TOO_LARGE` | Body is over 100 KB                                | `Request body is too large`       |
+| 500    | `INTERNAL_ERROR`    | Anything unexpected; the real error is only logged | `Something went wrong`            |
+| 503    | `NOT_READY`         | The database is not reachable (from `/ready`)      | `Database is not reachable`       |
+
+The body is parsed before routing, so a broken or oversized body gets 400 / 413 on any path, even one that
+doesn't exist.
+
+## Endpoints
+
+| Method | Path      | Purpose                         | Auth   | Docs                              |
+| ------ | --------- | ------------------------------- | ------ | --------------------------------- |
+| GET    | `/health` | Liveness: the process is up     | public | [health.md](health.md#get-health) |
+| GET    | `/ready`  | Readiness: MongoDB is connected | public | [health.md](health.md#get-ready)  |
+
+Adding a resource: create `<resource>.md` (format in
+[`.claude/skills/DOCUMENTING.md`](../../../.claude/skills/DOCUMENTING.md)) and add its rows here.

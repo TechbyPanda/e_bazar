@@ -55,7 +55,9 @@ Each heading below is one roadmap milestone, planned in detail (step 2.2) only w
 
 **T1 — Repo skeleton.** Workspace layout, root scripts (`dev`, `build`, `lint`, `check-types`, `test`),
 Turborepo tasks, shared `tsconfig` (strict) and ESLint config packages, Prettier, `.gitignore` (env files,
-build output, coverage), `.nvmrc` / `engines`, lockfile, README with how to run.
+build output, coverage), `.nvmrc` / `engines`, lockfile, README (what and why, how to run), and
+the `docs/` folders with their index READMEs: `backend/`, `backend/api/`, `frontend/`, `journal/`
+(layout and formats in `.claude/skills/DOCUMENTING.md`).
 
 **T2 — API foundation** (`node-ts`). `app.ts` / `server.ts` split; env module validated with Zod at
 startup (fail fast); `AppError` + typed subclasses; one error handler with the standard error shape
@@ -76,7 +78,7 @@ one typed `ApiError`), React Query provider; base UI components: Button, FormFie
 
 **T5 — Design system** (`react-ts`, read `ui.md` + `themes.md`). Tokens from the chosen theme as CSS
 variables (colours, spacing scale, radius, shadow, fonts, dark set if chosen); fonts via `next/font`;
-base components use tokens only; `docs/design.md` records the theme and component variants.
+base components use tokens only; `docs/frontend/design.md` records the theme and component variants.
 
 **T6 — Web tests** (`react-ts`, read its `testing.md`). Vitest with the `@/` alias, jsdom for component
 tests, Testing Library + user-event, MSW for network; one example test each: pure function, component,
@@ -95,6 +97,8 @@ lines); `.claude/settings.json` Stop hook running lint, type-check and tests for
 ## 4. Rules
 - Smallest working version of each piece: one example of each pattern, not a framework. Features come later
   through `plan-feature`.
+- Docs in the same change as the code (`.claude/skills/DOCUMENTING.md`): the README and the
+  `docs/` area folders (backend, API, frontend, journal).
 - Pin exact dependency versions, preferring releases at least two weeks old; commit the lockfile.
 - Every ticket ends with `lint`, `check-types`, `test` and `build` passing, Prettier passing on the changed
   files, and a commit.
