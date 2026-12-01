@@ -27,8 +27,8 @@ Status: `done` · `next` · `planned` · `later`
 | M4  | API error handling            | Unknown route → 404, broken JSON → 400, too large → 413, crash → 500, one error shape      | done    |
 | M5  | API settings check            | API refuses to start with a clear message when a setting is missing                        | done    |
 | M6  | Database connection           | API connects to MongoDB; `GET /ready` says whether the DB is reachable                     | done    |
-| M7  | API tests setup               | `npm run test` runs one API test (`/health`)                                               | next    |
-| M8  | Products: list (simplest)     | Seeded products come from `GET /api/v1/products`; bad query → 400 with field details (Zod) | planned |
+| M7  | API tests setup               | `npm run test` runs API tests for `/health` and `/ready` (no Docker needed)                | done    |
+| M8  | Products: list (simplest)     | Seeded products come from `GET /api/v1/products`; bad query → 400 with field details (Zod) | next    |
 | M9  | Products on the web           | Home page lists products from the API (loading / error / empty states)                     | planned |
 | M10 | Web tests setup               | `npm run test` runs one web component test                                                 | planned |
 | M11 | Products: detail + pagination | Product page by id; list is paginated                                                      | planned |
