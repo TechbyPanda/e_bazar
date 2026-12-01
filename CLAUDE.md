@@ -1,0 +1,28 @@
+# e_bazar
+
+@AGENTS.md
+
+Skills grow from real work: follow `.claude/skills/GROWING.md`.
+
+## Layout
+
+- npm workspaces + Turborepo, Node >= 24: `apps/api` (Express + Mongoose), `apps/web` (Next.js),
+  `packages/*` (shared code and configs).
+- Plan: `docs/roadmap.md` (milestones), `docs/features/<milestone>.md` (spec + tickets, via `plan-feature`).
+
+## Commands (from the repo root)
+
+- `npm run dev` · `build` · `lint` · `check-types` · `test` (all through Turborepo)
+- One workspace: `npm run <script> -w api` (or `-w web`)
+- Formatting: `npx prettier --check <changed files>` (`format:check` covers the whole repo, which
+  still has older unformatted files)
+- Local MongoDB: `docker compose up -d` (replica set `rs0`, MongoDB 8.0). Only `npm run dev` needs it.
+
+## API tests
+
+- Vitest + Supertest, test files next to the code (`src/**/*.test.ts`); the build excludes them via
+  `apps/api/tsconfig.build.json`.
+- DB tests use mongodb-memory-server with MongoDB pinned to 8.0.38 in `apps/api/package.json`
+  (`config.mongodbMemoryServer`). Install it with `MONGOMS_DISABLE_POSTINSTALL=1`: its postinstall reads
+  the root `package.json` and would download the default 8.2.6 instead. The first test run downloads
+  8.0.38 (~770 MB) into `~/.cache/mongodb-binaries`.

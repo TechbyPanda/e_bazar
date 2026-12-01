@@ -88,9 +88,12 @@ Ask them to edit or approve. **Write no code in Plan mode.** Approval sets the s
    agrees. Never silently build something different from the spec.
 5. Hit a bug or a failing check you can't explain in one look? Switch to the `debug` method, fix the cause,
    then come back to the ticket.
-6. Verify every **Done when** line, including the repo's checks (type-check, lint, tests).
+6. Verify every **Done when** line, including the repo's checks (type-check, lint, tests, build, and
+   Prettier on the changed files).
 7. Mark it `done`, tick its acceptance boxes, then **stop**: summarise the diff (files + one line each),
-   note anything the next ticket should know, and name the next ticket. Don't start it unasked.
+   note anything the next ticket should know, and name the next ticket. Don't start it unasked:
+   "finish the rest" still means one ticket, then stop; only run tickets back to back when the user
+   explicitly says to skip the checks.
 8. If anything went wrong in this ticket that a rule would have prevented, propose that rule (see `.claude/skills/GROWING.md`).
 
 One ticket per session works best: `/clear` between tickets is safe because the spec holds all the state.
@@ -107,3 +110,7 @@ One ticket per session works best: `/clear` between tickets is safe because the 
      Format: - YYYY-MM-DD: <rule> (why: <one clause>) -->
 - 2026-11-30: Tickets are about 1–3 files and each ends with something the user can run and check; ask
   which milestone is next instead of assuming (why: big tickets left no human checkpoint between steps).
+- 2026-12-01: "Finish the rest" still means one ticket at a time with a stop for the user's check; run
+  tickets back to back only when told to skip the checks (why: the user tested mid-install and saw a false failure).
+- 2026-12-01: Every ticket's Done when includes Prettier on the changed files (`npx prettier --check <files>`)
+  next to lint, type-check, tests and build (why: a touched file failed formatting unnoticed).

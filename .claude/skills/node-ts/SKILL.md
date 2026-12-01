@@ -237,3 +237,11 @@ Run `git diff <base-branch>` and read every line as the reviewer:
 ## Lessons
 <!-- Rules learned from real work, added only after the user approves (see .claude/skills/GROWING.md).
      Format: - YYYY-MM-DD: <rule> (why: <one clause>) -->
+- 2026-12-01: Before installing a dependency, check what its install step does (large downloads, where it
+  reads its config) and put that config in place first (why: a postinstall ignored a workspace's config and
+  started a 700 MB download of the wrong binary).
+- 2026-12-01: Test setup that starts an external process (database, browser, server) gets an explicit hook
+  timeout; runner defaults (Vitest: 10s) are too short (why: starting an in-memory MongoDB exceeds 10s).
+- 2026-12-01: Tests open and close resources through the app's own lifecycle functions (e.g. `connectDb`,
+  `disconnectDb`), not the library directly (why: a direct `mongoose.disconnect()` skipped the app's closing
+  flag and logged a false "connection lost").

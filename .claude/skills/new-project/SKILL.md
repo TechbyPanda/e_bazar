@@ -96,7 +96,8 @@ lines); `.claude/settings.json` Stop hook running lint, type-check and tests for
 - Smallest working version of each piece: one example of each pattern, not a framework. Features come later
   through `plan-feature`.
 - Pin exact dependency versions, preferring releases at least two weeks old; commit the lockfile.
-- Every ticket ends with `lint`, `check-types`, `test` and `build` passing, and a commit.
+- Every ticket ends with `lint`, `check-types`, `test` and `build` passing, Prettier passing on the changed
+  files, and a commit.
 - Nothing secret in the repo: `.env` ignored from the first commit, `.env.example` for names only.
 
 ## Lessons
