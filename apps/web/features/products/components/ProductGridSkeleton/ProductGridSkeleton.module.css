@@ -1,0 +1,49 @@
+/* Shapes mirror ProductCard: square image, then name and price lines. */
+.card {
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+.media,
+.line {
+  background: var(--color-skeleton);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.media {
+  aspect-ratio: 1;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
+.line {
+  height: var(--space-4);
+  border-radius: var(--radius);
+}
+
+.short {
+  width: 40%;
+}
+
+/* Read by screen readers, not shown. The global reduced-motion rule stops the pulse. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

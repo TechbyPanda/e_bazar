@@ -28,19 +28,20 @@ Status: `done` · `next` · `planned` · `later`
 | M5  | API settings check            | API refuses to start with a clear message when a setting is missing                        | done    |
 | M6  | Database connection           | API connects to MongoDB; `GET /ready` says whether the DB is reachable                     | done    |
 | M7  | API tests setup               | `npm run test` runs API tests for `/health` and `/ready` (no Docker needed)                | done    |
-| M8  | Products: list (simplest)     | Seeded products come from `GET /api/v1/products`; bad query → 400 with field details (Zod) | next    |
-| M9  | Products on the web           | Home page lists products from the API (loading / error / empty states)                     | planned |
-| M10 | Web tests setup               | `npm run test` runs one web component test                                                 | planned |
-| M11 | Products: detail + pagination | Product page by id; list is paginated                                                      | planned |
-| M12 | CI                            | Every push runs lint, type-check, tests and build on GitHub                                | planned |
-| M13 | Auth                          | Sign up, sign in, sign out; protected pages                                                | later   |
-| M14 | Seller onboarding             | A buyer can become a seller with a store profile                                           | later   |
-| M15 | Seller product management     | Sellers create, edit and remove their own products (with images)                           | later   |
-| M16 | Search and categories         | Buyers filter and search products                                                          | later   |
-| M17 | Cart                          | Add items from several sellers to one cart                                                 | later   |
-| M18 | Checkout and payments         | Place an order and pay (test mode)                                                         | later   |
-| M19 | Orders                        | Orders split per seller; buyer order history; seller order management                      | later   |
-| M20 | Reviews, admin, payouts       | Ratings, moderation, seller payouts                                                        | later   |
+| M8  | Products: list (simplest)     | Seeded products come from `GET /api/v1/products`; bad query → 400 with field details (Zod) | done    |
+| M9  | Products on the web           | Home page lists products from the API (loading / error / empty states)                     | done    |
+| M10 | Web tests setup               | `npm run test` runs one web component test                                                 | done    |
+| M11 | GraphQL: products query       | `POST /graphql` answers a `products` query; the home page reads products through it        | next    |
+| M12 | Products: detail + pagination | Product page by id; list is paginated                                                      | planned |
+| M13 | CI                            | Every push runs lint, type-check, tests and build on GitHub                                | planned |
+| M14 | Auth                          | Sign up, sign in, sign out; protected pages                                                | later   |
+| M15 | Seller onboarding             | A buyer can become a seller with a store profile                                           | later   |
+| M16 | Seller product management     | Sellers create, edit and remove their own products (with images)                           | later   |
+| M17 | Search and categories         | Buyers filter and search products                                                          | later   |
+| M18 | Cart                          | Add items from several sellers to one cart                                                 | later   |
+| M19 | Checkout and payments         | Place an order and pay (test mode)                                                         | later   |
+| M20 | Orders                        | Orders split per seller; buyer order history; seller order management                      | later   |
+| M21 | Reviews, admin, payouts       | Ratings, moderation, seller payouts                                                        | later   |
 
 The design system (Clean Material tokens) grows with M2 and M9. A Claude setup milestone (`CLAUDE.md`,
 hooks) is added once the API and web both run.
@@ -49,3 +50,15 @@ hooks) is added once the API and web both run.
 
 - 2026-11-30 — Roadmap created from `docs/features/project-setup.md`, whose T1 (= M1) is done. Its T2–T9
   are replaced by the smaller milestones above.
+- 2026-12-01 — Removed the finished specs (`project-setup.md`, `m2-web-runs.md` … `m7-api-tests.md`);
+  read them with `git show 40a9968:docs/features/<file>`.
+- 2026-12-01 — M8 done (`docs/features/m8-products-list.md`): seed script, `GET /api/v1/products` with `limit`
+  validation, shared test DB helper, error-shape tests. M9 is next.
+- 2026-12-02 — M9 done (`docs/features/m9-products-on-web.md`): home page lists products via a Server
+  Component (no React Query, no CORS), card grid, loading / empty / error states, `API_URL` setting, product
+  types in `@repo/shared`. M10 is next; its first test can be `formatPrice`.
+- 2026-12-03 — M10 done (`docs/features/m10-web-tests.md`): Vitest in the web (`node` by default, jsdom per
+  file), tests for `formatPrice`, `getProducts` (`fetch` stubbed) and `ProductCard` (Testing Library).
+- 2026-12-03 — Added M11 GraphQL: products query (`docs/features/m11-graphql-products.md`), alongside REST;
+  later milestones moved down by one (detail + pagination is now M12, CI M13 … payouts M21). Finished specs
+  keep the old numbers. M11 is next.

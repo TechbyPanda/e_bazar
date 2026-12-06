@@ -10,6 +10,9 @@
   --color-primary-tint: #e8f0fe;
   --color-border: #dadce0;
   --color-focus: #1a73e8;
+  --color-badge-bg: #202124;
+  --color-badge-text: #ffffff;
+  --color-skeleton: #e8eaed;
 
   /* Spacing */
   --space-1: 0.25rem;

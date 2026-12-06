@@ -1,9 +1,7 @@
-import { MongoMemoryReplSet } from "mongodb-memory-server";
-import mongoose from "mongoose";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { app } from "../app.ts";
-import { disconnectDb } from "../config/db.ts";
+import { connectTestDb, startTestDb, stopTestDb, TEST_DB_HOOK_TIMEOUT_MS } from "../test/testDb.ts";
 
 describe("GET /health", () => {
   it("returns 200 with status ok", async () => {
@@ -15,18 +13,12 @@ describe("GET /health", () => {
 });
 
 describe("GET /ready", () => {
-  // Throwaway single-node replica set (like Docker's rs0); never the Docker database.
-  let replSet: MongoMemoryReplSet;
-
-  // Starting mongod takes a few seconds, more than Vitest's 10s hook default on a slow machine.
   beforeAll(async () => {
-    replSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
-  }, 60_000);
+    await startTestDb();
+  }, TEST_DB_HOOK_TIMEOUT_MS);
 
   afterAll(async () => {
-    // Disconnect first so no open handle keeps Vitest from exiting.
-    await disconnectDb();
-    await replSet.stop();
+    await stopTestDb();
   });
 
   // Runs before the connect below: tests in a file run in order.
@@ -40,7 +32,7 @@ describe("GET /ready", () => {
   });
 
   it("returns 200 with status ready when the database is connected", async () => {
-    await mongoose.connect(replSet.getUri());
+    await connectTestDb();
 
     const response = await request(app).get("/ready");
 
