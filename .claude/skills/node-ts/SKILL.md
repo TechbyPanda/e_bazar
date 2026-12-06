@@ -144,6 +144,10 @@ One file-naming rule per repo (`user.service.ts` or `users.service.ts`, not both
 - Every promise is awaited or handled; independent awaits use `Promise.all` (`Promise.allSettled` when
   partial success is acceptable).
 - No empty `catch`, no `catch (e) { console.log(e) }`. Re-throw what you don't handle.
+- **No silent fallbacks.** Don't cover missing data that must exist with `||` / `??` "just in case"
+  (`doc.items || []`, `total || 0`, `config.x || "default"` for a required setting): throw a typed error
+  or fail at startup instead, so a bug surfaces rather than returning wrong data. Defaults are fine only
+  for values that are genuinely optional (e.g. `limit` when the client omits it) and match their meaning.
 
 ## 8. Security
 
@@ -225,6 +229,7 @@ Run `git diff <base-branch>` and read every line as the reviewer:
 - [ ] Every new route validates input (unknown keys rejected) and requires auth unless deliberately public.
 - [ ] Identity only from `req.user`; queries scoped to the owner; no request body written straight to the DB.
 - [ ] Errors are typed, DB errors translated, one error shape; no sensitive fields in responses or logs.
+- [ ] No "just in case" `||` / `??` fallbacks on data that must exist; defaults only for optional values.
 - [ ] Correct `400` / `401` / `403` / `404` / `409` codes.
 
 **Data**
