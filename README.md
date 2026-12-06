@@ -35,15 +35,17 @@ Next.js storefront. Progress is tracked in the [roadmap](docs/roadmap.md).
 npm install
 cp apps/api/.env.example apps/api/.env   # local settings for the API
 docker compose up -d --wait             # MongoDB 8 replica set on localhost:27017
-npm run seed -w api                     # 12 sample products (replaces existing ones)
+npm run seed -w api                     # 30 sample products (replaces existing ones)
 npm run dev                             # web on http://localhost:3000, API on http://localhost:4000
 ```
 
 Check the API: `curl localhost:4000/health` → `{"status":"ok"}`, and `curl localhost:4000/ready` →
 `{"status":"ready"}` once MongoDB is connected. After seeding, `curl "localhost:4000/api/v1/products?limit=2"`
-returns the two newest products.
+returns the two newest products. http://localhost:4000/graphql in a browser opens GraphiQL, to run GraphQL
+queries ([guide](docs/backend/graphql.md)).
 
-Check the web: open http://localhost:3000; the home page lists the seeded products under the banner.
+Check the web: open http://localhost:3000; the home page lists the seeded products under the banner, 12 per
+page with a pager below (`/?page=2`). Click a product to open its page (`/products/<id>`).
 
 ## Settings
 
@@ -65,7 +67,7 @@ The web reads `API_URL` (default `http://localhost:4000`, so no web settings fil
 | `npm run format`      | Prettier write (`format:check` to verify)                         |
 
 One app only: add `-w api` or `-w web`, e.g. `npm run test -w api`. API only: `npm run seed -w api`
-replaces all products with 12 samples (needs Docker MongoDB; refuses in production).
+replaces all products with 30 samples (needs Docker MongoDB; refuses in production).
 
 ## Docs
 

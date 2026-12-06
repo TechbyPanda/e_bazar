@@ -1,3 +1,10 @@
+/* The grid, then the pager below it. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
 /* Mobile first: 2 columns (down to 360px), 3 from 40rem, 4 from 64rem. ProductCard's image sizes match. */
 .grid {
   display: grid;
@@ -8,6 +15,12 @@
 
 .empty {
   color: var(--color-muted);
+}
+
+/* globals.css removes link styling; this inline link needs it back to read as a link. */
+.link {
+  color: var(--color-primary);
+  text-decoration: underline;
 }
 
 @media (min-width: 40rem) {

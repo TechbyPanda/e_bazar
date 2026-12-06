@@ -15,4 +15,10 @@ export type Product = {
 
 export type ProductListResponse = {
   items: Product[];
+  page: number;
+  limit: number;
+  /** Number of products in the whole list. */
+  total: number;
+  /** ceil(total / limit); 0 when there are no products. */
+  totalPages: number;
 };

@@ -1,0 +1,54 @@
+// @vitest-environment jsdom
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { PAGER_LABELS } from "@/features/products/products.constants";
+import { Pager } from "./Pager";
+
+function linkHref(name: string) {
+  return screen.getByRole("link", { name }).getAttribute("href");
+}
+
+describe("Pager", () => {
+  it("links to every page and the previous and next pages", () => {
+    render(<Pager page={2} totalPages={3} />);
+
+    expect(linkHref(PAGER_LABELS.previous)).toBe("/#products");
+    expect(linkHref("Page 1")).toBe("/#products");
+    expect(linkHref("Page 3")).toBe("/?page=3#products");
+    expect(linkHref(PAGER_LABELS.next)).toBe("/?page=3#products");
+  });
+
+  it("marks the current page as text, not a link", () => {
+    render(<Pager page={2} totalPages={3} />);
+
+    expect(screen.getByText("2").getAttribute("aria-current")).toBe("page");
+    expect(screen.queryByRole("link", { name: "Page 2" })).toBeNull();
+  });
+
+  it("has no Previous link on the first page", () => {
+    render(<Pager page={1} totalPages={3} />);
+
+    expect(screen.queryByRole("link", { name: PAGER_LABELS.previous })).toBeNull();
+    expect(linkHref(PAGER_LABELS.next)).toBe("/?page=2#products");
+  });
+
+  it("has no Next link on the last page", () => {
+    render(<Pager page={3} totalPages={3} />);
+
+    expect(screen.queryByRole("link", { name: PAGER_LABELS.next })).toBeNull();
+    expect(linkHref(PAGER_LABELS.previous)).toBe("/?page=2#products");
+  });
+
+  it("is a navigation landmark named Pagination", () => {
+    render(<Pager page={1} totalPages={2} />);
+
+    expect(screen.getByRole("navigation", { name: PAGER_LABELS.navigation })).toBeDefined();
+  });
+
+  it.each([1, 0])("renders nothing when there are %i pages", (totalPages) => {
+    const { container } = render(<Pager page={1} totalPages={totalPages} />);
+
+    expect(container.innerHTML).toBe("");
+  });
+});

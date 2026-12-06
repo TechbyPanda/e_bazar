@@ -10,6 +10,8 @@ the docs get fixed in the same change.
 - **Versioning:** feature endpoints live under `/api/v1`. Infrastructure endpoints (`/health`, `/ready`)
   are unversioned.
 - **Auth:** none yet. Every endpoint below is public.
+- **GraphQL** (`/graphql`) answers errors in GraphQL's `errors` array instead of the shape below, with the
+  same codes in `extensions.code`: see [graphql.md](graphql.md#errors).
 
 ## Errors
 
@@ -29,25 +31,27 @@ Every error, from any endpoint, has the same shape:
 - `message`: for people; may change wording.
 - `details`: per-field problems (`[{ "field": "...", "message": "..." }]`) for validation errors, else `[]`.
 
-| Status | Code                | When                                                                      | Message                           |
-| ------ | ------------------- | ------------------------------------------------------------------------- | --------------------------------- |
-| 400    | `VALIDATION_ERROR`  | Query has a bad value or an unknown parameter; `details` lists each field | `Invalid query`                   |
-| 400    | `INVALID_JSON`      | Body is not valid JSON                                                    | `Request body is not valid JSON`  |
-| 404    | `NOT_FOUND`         | No route matches the method and path                                      | `Route <METHOD> <path> not found` |
-| 413    | `PAYLOAD_TOO_LARGE` | Body is over 100 KB                                                       | `Request body is too large`       |
-| 500    | `INTERNAL_ERROR`    | Anything unexpected; the real error is only logged                        | `Something went wrong`            |
-| 503    | `NOT_READY`         | The database is not reachable (from `/ready`)                             | `Database is not reachable`       |
+| Status | Code                | When                                                                                         | Message                                                      |
+| ------ | ------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| 400    | `VALIDATION_ERROR`  | Query or path has a bad value, or the query an unknown parameter; `details` lists each field | `Invalid query` / `Invalid path parameters`                  |
+| 400    | `INVALID_JSON`      | Body is not valid JSON                                                                       | `Request body is not valid JSON`                             |
+| 404    | `NOT_FOUND`         | No route matches the method and path; or the resource doesn't exist                          | `Route <METHOD> <path> not found` / e.g. `Product not found` |
+| 413    | `PAYLOAD_TOO_LARGE` | Body is over 100 KB                                                                          | `Request body is too large`                                  |
+| 500    | `INTERNAL_ERROR`    | Anything unexpected; the real error is only logged                                           | `Something went wrong`                                       |
+| 503    | `NOT_READY`         | The database is not reachable (from `/ready`)                                                | `Database is not reachable`                                  |
 
 The body is parsed before routing, so a broken or oversized body gets 400 / 413 on any path, even one that
 doesn't exist.
 
 ## Endpoints
 
-| Method | Path               | Purpose                                       | Auth   | Docs                                         |
-| ------ | ------------------ | --------------------------------------------- | ------ | -------------------------------------------- |
-| GET    | `/health`          | Liveness: the process is up                   | public | [health.md](health.md#get-health)            |
-| GET    | `/ready`           | Readiness: MongoDB is connected               | public | [health.md](health.md#get-ready)             |
-| GET    | `/api/v1/products` | Newest products (`limit`, default 20, max 50) | public | [products.md](products.md#get-apiv1products) |
+| Method | Path                   | Purpose                                                                           | Auth   | Docs                                           |
+| ------ | ---------------------- | --------------------------------------------------------------------------------- | ------ | ---------------------------------------------- |
+| GET    | `/health`              | Liveness: the process is up                                                       | public | [health.md](health.md#get-health)              |
+| GET    | `/ready`               | Readiness: MongoDB is connected                                                   | public | [health.md](health.md#get-ready)               |
+| GET    | `/api/v1/products`     | Newest products, paged (`page`; `limit` default 20, max 50)                       | public | [products.md](products.md#get-apiv1products)   |
+| GET    | `/api/v1/products/:id` | One product; 404 when unknown                                                     | public | [products.md](products.md#get-apiv1productsid) |
+| POST   | `/graphql`             | GraphQL: `productPage`, `product(id)`, `products` (deprecated); `GET ?query=` too | public | [graphql.md](graphql.md#post-graphql)          |
 
 Adding a resource: create `<resource>.md` (format in
 [`.claude/skills/DOCUMENTING.md`](../../../.claude/skills/DOCUMENTING.md)) and add its rows here.

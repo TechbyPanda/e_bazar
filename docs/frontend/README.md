@@ -13,7 +13,8 @@
 | Font       | —       | Roboto, self-hosted with `next/font/local` (no Google Fonts call) |
 | Tests      | 5.1.0   | Vitest (same version as the API), Testing Library, jsdom          |
 
-API data is fetched by Server Components on the Next.js server (no client data library yet). React Query
+API data is fetched by Server Components on the Next.js server, through the API's GraphQL endpoint with plain
+`fetch` (no client data library yet). React Query
 comes later, when client state (the cart) needs it.
 
 ## Folders (`apps/web`)
@@ -34,26 +35,48 @@ Each component is a folder: `Name/Name.tsx` + `Name/Name.module.css`.
 
 ## Pages
 
-| Path       | What                             | Status               |
-| ---------- | -------------------------------- | -------------------- |
-| `/`        | Home: banner, latest products    | done (M9)            |
-| `/sign-in` | Sign in (linked from the navbar) | 404 until auth (M14) |
-| `/cart`    | Cart (linked from the navbar)    | 404 until cart (M18) |
+| Path             | What                                                   | Status                  |
+| ---------------- | ------------------------------------------------------ | ----------------------- |
+| `/`              | Home: banner, latest products, 12 per page (`?page=N`) | done (M9, paged in M12) |
+| `/products/<id>` | Product detail                                         | done (M12)              |
+| `/sign-in`       | Sign in (linked from the navbar)                       | 404 until auth (M14)    |
+| `/cart`          | Cart (linked from the navbar)                          | 404 until cart (M18)    |
 
 Every link path comes from `constants/routes.ts`; never hard-code a path in a component.
 
 ### Home: latest products (`features/products`)
 
-`ProductGrid` (a Server Component) fetches `GET /api/v1/products` through `products.service.ts` on every
-request (`connection()`, `cache: "no-store"`), so `next build` never calls the API. Each state stays inside
+Products come 12 per page (`PRODUCTS_PAGE_SIZE`). `app/page.tsx` reads `?page` from the URL with
+`parsePageParam` (anything that isn't a valid page number, such as `abc`, `0` or a repeated `page`, means page 1) and
+passes it to `ProductGrid`. `ProductGrid` (a Server Component) loads that page through `products.service.ts` on every request
+(`connection()`, `cache: "no-store"`), so `next build` never calls the API. The service's `getProductPage` posts a GraphQL
+query (`PRODUCT_PAGE_QUERY`, `productPage` with `$page` and `$limit` variables) to the API's `/graphql`, asking only for the card's
+fields plus `id` (`ProductSummary`) and `page`, `total`, `totalPages`, and throws on a non-OK status or an `errors` array ([GraphQL guide, part 3](../backend/graphql.md#part-3-a-client-the-web-app-asks-for-its-data)). Each state stays inside
 the products section; the banner always shows:
 
-| State   | What the shopper sees                                                           | Where                                 |
-| ------- | ------------------------------------------------------------------------------- | ------------------------------------- |
-| Loading | 8 grey placeholder cards (screen readers: `Loading products…`)                  | `ProductGridSkeleton` in `<Suspense>` |
-| Empty   | `No products yet. Check back soon.`                                             | `ProductGrid`                         |
-| Error   | `We couldn't load products.` + `Try again` (re-fetches without a page reload)   | `ProductsError` (`catchError`)        |
-| Success | Cards: image, name (2 lines), `₹` price, `Out of stock` badge when `stock` is 0 | `ProductGrid` → `ProductCard`         |
+| State              | What the shopper sees                                                                                                                 | Where                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Loading            | 8 grey placeholder cards (screen readers: `Loading products…`)                                                                        | `ProductGridSkeleton` in `<Suspense>`   |
+| Empty              | `No products yet. Check back soon.`                                                                                                   | `ProductGrid`                           |
+| Past the end       | `/?page=99`: `This page doesn't exist.` + `Go to the first page` (to `/#products`)                                                    | `ProductGrid`                           |
+| Error              | `We couldn't load products.` + `Try again` (re-fetches without a page reload)                                                         | `ProductsError` (`catchError`)          |
+| Success            | Cards: image, name (2 lines), `₹` price, `Out of stock` badge when `stock` is 0; each card is one link to `/products/<id>`            | `ProductGrid` → `ProductCard`           |
+| More than one page | Pager under the grid: `‹ Previous  1 2 3  Next ›` (links to `/?page=N#products`; page 1 is `/#products`); hidden for one page or none | `Pager` (`getPageItems`, `getPageHref`) |
+
+### Product detail (`/products/<id>`, `features/products`)
+
+`app/products/[id]/page.tsx` awaits `params`, loads the product with `getProduct(id)` (GraphQL
+`product(id: $id)`, `PRODUCT_DETAIL_QUERY`, `cache: "no-store"`) and renders `ProductDetail`: back link to
+`/#products`, the image (`loading="eager"`, it's above the fold), the name as the page's `h1`, `₹` price,
+`In stock` or the `Out of stock` badge with a dimmed image, and the full description (line breaks kept).
+Two columns from 48rem, one below.
+
+| State     | What the shopper sees                                                                                                                                                                                          | Where                                              |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Loading   | Grey blocks in the detail layout (screen readers: `Loading product…`)                                                                                                                                          | `loading.tsx` → `ProductDetailSkeleton`            |
+| Error     | `We couldn't load this product.` + `Try again` (re-renders the route without a reload)                                                                                                                         | `error.tsx` → `ProductDetailError`                 |
+| Not found | `Product not found` + `Back to products`, for unknown and malformed ids alike. Status 200 with `noindex` (a soft 404: the page streams because of the loading state; crawlers get the `noindex` meta up front) | `notFound()` → `not-found.tsx` → `ProductNotFound` |
+| Success   | The product as above                                                                                                                                                                                           | `ProductDetail`                                    |
 
 ## Design
 

@@ -1,24 +1,44 @@
+import Link from "next/link";
 import { connection } from "next/server";
+import { Pager } from "@/features/products/components/Pager/Pager";
 import { ProductCard } from "@/features/products/components/ProductCard/ProductCard";
-import { getProducts } from "@/features/products/products.service";
+import { FIRST_PAGE } from "@/features/products/products.constants";
+import { getProductPage } from "@/features/products/products.service";
+import { getPageHref } from "@/features/products/utils/getPageHref";
 import styles from "./ProductGrid.module.css";
 
-export async function ProductGrid() {
+const FIRST_PAGE_HREF = getPageHref(FIRST_PAGE);
+
+export async function ProductGrid({ page }: { page: number }) {
   // Render per request, so `next build` never calls the API.
   await connection();
-  const products = await getProducts();
+  const productPage = await getProductPage(page);
 
-  if (products.length === 0) {
+  if (productPage.items.length === 0 && productPage.total > 0) {
+    return (
+      <p className={styles.empty}>
+        This page doesn&apos;t exist.{" "}
+        <Link href={FIRST_PAGE_HREF} className={styles.link}>
+          Go to the first page
+        </Link>
+      </p>
+    );
+  }
+
+  if (productPage.items.length === 0) {
     return <p className={styles.empty}>No products yet. Check back soon.</p>;
   }
 
   return (
-    <ul className={styles.grid}>
-      {products.map((product) => (
-        <li key={product.id}>
-          <ProductCard product={product} />
-        </li>
-      ))}
-    </ul>
+    <div className={styles.page}>
+      <ul className={styles.grid}>
+        {productPage.items.map((product) => (
+          <li key={product.id}>
+            <ProductCard product={product} />
+          </li>
+        ))}
+      </ul>
+      <Pager page={productPage.page} totalPages={productPage.totalPages} />
+    </div>
   );
 }

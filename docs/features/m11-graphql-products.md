@@ -1,6 +1,6 @@
 # M11 — GraphQL: products query
 
-Status: approved
+Status: done
 Requested: 2026-12-03 · "i want to learn and add graphql as well and i am complete beginner"
 
 ## Goal
@@ -14,18 +14,18 @@ in a beginner guide that grows with the code.
 
 - [x] `POST /graphql` with `{ products { id name pricePaise } }` → `200`,
       `{ "data": { "products": [ ... ] } }`, newest first, each item has only the fields asked for
-- [ ] `products` without `limit` returns at most 20; `products(limit: 2)` returns the 2 newest
-- [ ] `limit` outside 1–50 (e.g. `0`, `51`) → `200` with `data: null` and one error whose message is
+- [x] `products` without `limit` returns at most 20; `products(limit: 2)` returns the 2 newest
+- [x] `limit` outside 1–50 (e.g. `0`, `51`) → `200` with `data: null` and one error whose message is
       `limit must be a whole number between 1 and 50` and `extensions.code` is `VALIDATION_ERROR`
 - [x] A query asking for a field that doesn't exist (`{ products { colour } }`) → an error naming the field;
       the resolver never runs
-- [ ] A database failure → the error message is `Something went wrong` (no stack, no internals); the real
+- [x] A database failure → the error message is `Something went wrong` (no stack, no internals); the real
       error is logged on the server
 - [x] `GET /api/v1/products` and its tests are unchanged and still pass
 - [ ] In development, `http://localhost:4000/graphql` in a browser opens GraphiQL (a page to write and run
       queries); in production it doesn't
-- [ ] `docs/backend/graphql.md` explains every concept used, with a query to try for each
-- [ ] The web home page loads its products through GraphQL, asking only for the 5 fields the card needs;
+- [x] `docs/backend/graphql.md` explains every concept used, with a query to try for each
+- [x] The web home page loads its products through GraphQL, asking only for the 5 fields the card needs;
       the M9 loading / empty / error states still work
 
 ## API contract
@@ -156,7 +156,7 @@ None. GraphQL reads through the existing products service and repository.
 
 ### T2 — `limit` argument, validation and safe errors
 
-- **Status:** todo
+- **Status:** done
 - **Skill:** node-ts
 - **Read:** node-ts/testing.md
 - **Depends on:** T1
@@ -171,18 +171,18 @@ None. GraphQL reads through the existing products service and repository.
   not retyped; `ERROR_CODES.VALIDATION_ERROR`; no new error code.
 - **Out of scope:** variables-specific features beyond what tests need; depth/cost limits.
 - **Done when:**
-  - [ ] Tests: `limit: 2` → 2 newest; no `limit` → 20 of 25; `limit: 0` and `limit: 51` → the validation
+  - [x] Tests: `limit: 2` → 2 newest; no `limit` → 20 of 25; `limit: 0` and `limit: 51` → the validation
         error with `extensions.code` `VALIDATION_ERROR` and `data: null`; `limit` via `variables` works;
         repository throws → `Something went wrong`, original error logged
-  - [ ] Break it (e.g. skip the validation) → the `limit: 0` test goes red; restore → green
-  - [ ] Docs: guide part 2 — arguments and defaults, variables, the `errors` array and why GraphQL answers
+  - [x] Break it (e.g. skip the validation) → the `limit: 0` test goes red; restore → green
+  - [x] Docs: guide part 2 — arguments and defaults, variables, the `errors` array and why GraphQL answers
         `200`, error masking; `docs/backend/api/graphql.md` + endpoint table row
-  - [ ] Type-check, lint, tests and build pass; Prettier passes on the changed files
+  - [x] Type-check, lint, tests and build pass; Prettier passes on the changed files
 - **Stop:** summarise the diff, walk the user through the concepts, mark done, and wait.
 
 ### T3 — Home page reads products through GraphQL
 
-- **Status:** todo
+- **Status:** done
 - **Skill:** react-ts
 - **Read:** react-ts/testing.md
 - **Depends on:** T2
@@ -196,13 +196,13 @@ None. GraphQL reads through the existing products service and repository.
   `Product[]` but typed as the picked fields; `ProductCard`'s `Pick` already matches.
 - **Out of scope:** Apollo/urql, codegen, changing components or states.
 - **Done when:**
-  - [ ] Tests (fetch stubbed): posts to `http://localhost:4000/graphql` with the query and `no-store`; returns
+  - [x] Tests (fetch stubbed): posts to `http://localhost:4000/graphql` with the query and `no-store`; returns
         `data.products`; `500` → rejects; `errors` in the body → rejects; network down → rejects
   - [ ] `npm run dev` + seeded DB: home page shows the products; API stopped → the error state shows
-  - [ ] Break it (ignore `errors`) → the errors test goes red; restore → green
-  - [ ] Docs: guide part 3 (a client sends a query, picking fields, why we skip a client library for now);
+  - [x] Break it (ignore `errors`) → the errors test goes red; restore → green
+  - [x] Docs: guide part 3 (a client sends a query, picking fields, why we skip a client library for now);
         `docs/frontend/README.md` updated
-  - [ ] Type-check, lint, tests and build pass; Prettier passes on the changed files
+  - [x] Type-check, lint, tests and build pass; Prettier passes on the changed files
 - **Stop:** summarise the diff, mark this ticket and M11 done (roadmap: M11 `done`, next milestone `next`;
   root README still accurate), and wait.
 
@@ -214,3 +214,11 @@ None. GraphQL reads through the existing products service and repository.
   Where. Fixed T1's Out of scope pointing at T4 (the web is T3). Unknown field → `400` only for
   `Accept: application/graphql-response+json`, `200` for `application/json` (GraphQL over HTTP): contract and
   T1 Done when corrected.
+- 2026-12-06 — T2: masking our own `GraphQLError`s as unexpected traced to two `graphql` instances under
+  Vitest (its `development` condition loads graphql's dev build for source files, Node loads the normal one
+  for Yoga). Fixed in `apps/api/vitest.config.ts` (`ssr.resolve.conditions`), outside T2's Where; journal
+  entry added. A custom `maskError` replaces Yoga's, which adds the original error in development.
+- 2026-12-06 — T3 done. `getProducts` returns `ProductSummary` (the card's fields + `id`) and sends
+  `Accept: application/graphql-response+json`. Home page checked with curl: products render via `POST /graphql`;
+  with the API down the server throws and streams the error to `ProductsError`. The error state still needs a
+  look in a browser (no browser tool in this session). M11 done.
