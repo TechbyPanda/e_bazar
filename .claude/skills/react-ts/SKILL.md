@@ -47,7 +47,9 @@ note it in the PR or a ticket. Don't fix it in the same PR.
 - **One function, one job.** If its name needs "and", split it. Past ~30 lines or 3 levels of nesting,
   extract a named helper.
 - **Pure where possible.** Validation, formatting and mapping are plain functions outside components:
-  values in, values out, no React, no fetch. They are what you unit-test.
+  values in, values out, no React, no fetch. They are what you unit-test. A helper that uses no props or
+  state goes **outside** the component (next to module constants or in a helpers file), so it isn't
+  recreated on every render.
 - **Names say intent:** `handleSave`, `validateSignIn`, `toSignInPayload`, `isOverdue`. Components
   `PascalCase`, hooks `useX` (and only hooks start with `use`), constants `UPPER_SNAKE_CASE`.
 - **No magic values.** Messages, limits, option lists and keys live in constants files.
@@ -108,7 +110,14 @@ One file-naming rule per repo (`task.service.ts` or `tasks.service.ts`, not both
   component body.
 - **Every `useEffect` needs a reason** that derived state, an event handler or memoization can't cover.
   Never use one to sync two states. Keep dependency arrays accurate and stable: no objects or functions
-  recreated on every render (memoize them or move them out of the component).
+  recreated on every render (memoize them or move them out of the component). A function the effect calls
+  (e.g. `fetchData`) is wrapped in `useCallback` with its real deps, and the effect lists that function,
+  not the values it reads:
+
+  ```ts
+  const fetchData = useCallback(async () => { ... }, [token, page]);
+  useEffect(() => { fetchData(); }, [fetchData]);
+  ```
 - Pass only the props a component needs, named for their purpose (`onSave`, `isSubmitting`), not their
   implementation.
 - Options are `{ label, value }[]`; state holds the stable `value`, never the label (labels change).
@@ -134,6 +143,13 @@ One file-naming rule per repo (`task.service.ts` or `tasks.service.ts`, not both
   they need.
 - Don't fire a request until its required args exist (`enabled: !!id` / `skip: !id`).
 - Don't change the shared API client for one endpoint without agreement; everything goes through it.
+- **No silent fallbacks.** Read the response in the shape the API actually returns. No "just in case"
+  `||` / `??` (`data.items || data`, `total || items.length`, `totalPages || 1`): they hide a broken
+  response, so the user sees wrong data and nobody learns something failed. A fallback is fine only when
+  the API really can omit the value and the fallback is its correct meaning (e.g. `null` = "All stores").
+- **Show errors to the user.** When a page's main data fails to load, say so in the UI (error state or the
+  repo's toast), not only `console.error`. Hide what isn't safe to show (raw server errors, stack traces,
+  internal ids) behind a short plain message, but never hide that something went wrong.
 - Backend not ready → mock in its own `xxx.mock.ts`, used in exactly one place (`data ?? MOCK_DATA`) with a
   `// TODO: remove once backend sends <field>` comment. Removing it = delete the file + that line.
 
@@ -178,7 +194,17 @@ Run `git diff <base-branch>` and read every line as the reviewer:
 **Correctness**
 - [ ] No redundant state; every `useEffect` justified; no state synced by effects.
 - [ ] Fixed value sets are unions; no needless `?.`; no `any`.
-- [ ] Loading, error and empty states handled.
+- [ ] Loading, error and empty states handled; a failed main-data load is shown to the user.
+- [ ] No "just in case" fallbacks on API data.
+- [ ] Helpers that use no props/state live outside the component; functions an effect calls are in
+  `useCallback`.
+
+**Docs** (formats in `.claude/skills/DOCUMENTING.md`)
+- [ ] New setting → `.env.example` and the README's run section.
+- [ ] Stack, folder, page or settings changed → `docs/frontend/README.md`; design token or component
+  variant → `docs/frontend/design.md`.
+- [ ] Something unexpected took real effort → new `docs/journal/` entry + index row.
+- [ ] No per-component docs: clear prop types and why-comments are enough.
 
 **Proof**
 - [ ] Type-check and lint pass (repo scripts, or `npx tsc --noEmit`); tests added or updated and passing.
@@ -187,3 +213,5 @@ Run `git diff <base-branch>` and read every line as the reviewer:
 ## Lessons
 <!-- Rules learned from real work, added only after the user approves (see .claude/skills/GROWING.md).
      Format: - YYYY-MM-DD: <rule> (why: <one clause>) -->
+- 2026-12-01: Docs change with the code: settings in `.env.example` + README, tokens in `docs/frontend/`,
+  real problems in `docs/journal/` (why: lessons learned lived only in chat).

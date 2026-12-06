@@ -50,7 +50,8 @@ Requested: <date> · <the user's request, in their words>
 - **Done when:**
   - [ ] <Acceptance criteria this ticket delivers, as checkable statements>
   - [ ] Tests: <named tests added or updated, including one failure case>
-  - [ ] Type-check, lint and tests pass
+  - [ ] Docs: <`docs/backend/api/<resource>.md`, area README or root README updated, or "none needed">
+  - [ ] Type-check, lint, tests and build pass; Prettier passes on the changed files
 - **Stop:** summarise the diff, mark this ticket done, and wait.
 
 ## Changelog

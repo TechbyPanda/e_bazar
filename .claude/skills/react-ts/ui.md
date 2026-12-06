@@ -7,7 +7,7 @@ there is no spec and the screen is new, ask before designing it (purpose, data, 
 ## 1. Consistency first
 - Reuse `components/ui` (Button, FormField, FeedbackMessage, …) and copy the layout of the closest existing
   screen. A new shared component needs a second real use and the user's OK.
-- The app's look is recorded in `docs/design.md` (theme + overrides). None yet, or the user wants a new
+- The app's look is recorded in `docs/frontend/design.md` (theme + overrides). None yet, or the user wants a new
   look? Agree one with the user from [themes.md](themes.md) before styling anything.
 - Use design tokens (CSS variables in `globals.css`) for colour, spacing, radius, font size and shadow.
   No new hex values or one-off pixel sizes in component CSS. If a token is missing, add it once to

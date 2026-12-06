@@ -1,13 +1,53 @@
+/* Design tokens: Clean Material theme, light only (see docs/frontend/design.md). */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Colour */
+  --color-bg: #f8f9fa;
+  --color-surface: #ffffff;
+  --color-text: #202124;
+  --color-muted: #5f6368;
+  --color-primary: #1a73e8;
+  --color-on-primary: #ffffff;
+  --color-primary-tint: #e8f0fe;
+  --color-border: #dadce0;
+  --color-focus: #1a73e8;
+  --color-badge-bg: #202124;
+  --color-badge-text: #ffffff;
+  --color-skeleton: #e8eaed;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Font */
+  --font-family: var(--font-roboto), system-ui, sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.75rem;
+  --font-size-2xl: 2.25rem;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+
+  /* Shape */
+  --radius: 8px;
+  --radius-pill: 999px;
+  --shadow: 0 1px 3px rgb(60 64 67 / 24%);
+
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 html,
@@ -17,14 +57,12 @@ body {
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-}
-
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-family);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
 }
 
 a {
@@ -32,19 +70,16 @@ a {
   text-decoration: none;
 }
 
-.imgDark {
-  display: none;
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
-
-  .imgLight {
-    display: none;
-  }
-  .imgDark {
-    display: unset;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
   }
 }

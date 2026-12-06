@@ -1,0 +1,121 @@
+# Backend
+
+`apps/api`: the e_bazar API. Endpoint contracts are in the [API reference](api/README.md). GraphQL, and
+how it works here for a beginner: [graphql.md](graphql.md).
+
+## Run locally
+
+From the repo root:
+
+```sh
+npm install                              # first time only
+cp apps/api/.env.example apps/api/.env   # first time only: the API's local settings
+docker compose up -d --wait              # start MongoDB (Docker must be running)
+npm run seed -w api                      # optional: 12 sample products (replaces existing ones)
+npm run dev -w api                       # API only, on http://localhost:4000 (restarts on change)
+```
+
+`npm run dev` (without `-w api`) starts the web app on port 3000 as well. Stop MongoDB with
+`docker compose stop`.
+
+Check it's up:
+
+- `curl localhost:4000/health` → `{"status":"ok"}`
+- `curl localhost:4000/ready` → `{"status":"ready"}` once MongoDB is connected
+- `curl "localhost:4000/api/v1/products?limit=2"` → the two newest products (after seeding)
+- http://localhost:4000/graphql in a browser → GraphiQL, to run GraphQL queries ([guide](graphql.md))
+
+If it doesn't start:
+
+| You see                                                      | Cause and fix                                                               |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| `Invalid API settings: …`                                    | `apps/api/.env` missing or a value wrong; copy it again from `.env.example` |
+| `/ready` answers 503, or the seed says `Is MongoDB running?` | MongoDB isn't up: start Docker, then `docker compose up -d --wait`          |
+
+Tests don't need any of this: `npm run test -w api` uses an in-memory MongoDB (see [Tests](#tests)).
+
+## Stack
+
+| What                  | Version | Why                                                           |
+| --------------------- | ------- | ------------------------------------------------------------- |
+| Node.js               | 24      | Runs TypeScript directly in dev (`node --watch src/index.ts`) |
+| TypeScript            | 7.0.2   | Strict; only erasable syntax (no `enum`, `namespace`)         |
+| Express               | 5.3.0   | Forwards async errors to the error handler without wrappers   |
+| Zod                   | 4.6.7   | Validates settings and request input                          |
+| GraphQL Yoga          | 6.1.1   | GraphQL server at `/graphql`, mounted in Express; GraphiQL    |
+| graphql               | 17.1.0  | The reference GraphQL engine Yoga runs queries with           |
+| Mongoose              | 9.12.1  | MongoDB access; MongoDB 8.0 runs as a single-node replica set |
+| Vitest                | 5.1.0   | Test runner (same one the web app will use)                   |
+| Supertest             | 7.3.2   | Calls the app over HTTP in tests without opening a port       |
+| mongodb-memory-server | 11.3.0  | Throwaway MongoDB 8.0.38 for tests; no Docker needed          |
+
+The replica set (not a plain server) is because orders and stock will need multi-document transactions.
+
+## Folders (`apps/api/src`)
+
+| Path          | What                                                                                              |
+| ------------- | ------------------------------------------------------------------------------------------------- |
+| `index.ts`    | Starts the server, connects MongoDB, handles graceful shutdown                                    |
+| `app.ts`      | Builds the Express app (middleware, routes); tests import this                                    |
+| `config/`     | `env.ts` (validated settings, the only reader of `process.env`), `db.ts`                          |
+| `db/`         | `seed.ts`: sample data for local development                                                      |
+| `constants/`  | Fixed values: body limit, DB retry and shutdown timeouts, list limit                              |
+| `errors/`     | `AppError` and subclasses; `errorCodes.ts` holds every error code                                 |
+| `middleware/` | `validateQuery` (Zod, 400), `notFound` (404), `errorHandler` (the only writer of error responses) |
+| `routes/`     | Infrastructure routers (`/health`, `/ready`) and their tests                                      |
+| `graphql/`    | `schema.ts`: joins each module's GraphQL parts into one schema, creates the Yoga server           |
+| `modules/`    | One folder per feature: `products/` (`products.<layer>.ts` files, incl. `products.graphql.ts`)    |
+
+## How a request flows
+
+```
+request → express.json (100 KB limit; bad JSON → 400, too big → 413)
+        → routers (/health, /ready, /api/v1/products)
+          · validateQuery (Zod; bad or unknown query key → 400 VALIDATION_ERROR; parsed values on res.locals.query)
+        → /graphql (Yoga: parse → validate against the schema → resolvers → same services as REST)
+        → notFound (no route matched → 404)
+        → errorHandler (any thrown error → standard error shape; unknown → generic 500)
+```
+
+Routes throw `AppError`s; they never write error responses themselves.
+
+## Settings
+
+Validated with Zod at startup. Any problem → the API lists every invalid name (never the values) and exits.
+
+| Name          | Required | Default       | Rule                                         |
+| ------------- | -------- | ------------- | -------------------------------------------- |
+| `NODE_ENV`    | no       | `development` | `development` \| `test` \| `production`      |
+| `PORT`        | no       | `4000`        | whole number 1–65535                         |
+| `MONGODB_URI` | yes      | —             | starts with `mongodb://` or `mongodb+srv://` |
+
+Local values: copy `apps/api/.env.example` to `apps/api/.env`. Real environment variables win over the file.
+
+## Database
+
+- The API **starts even if MongoDB is down**; `/ready` answers 503 until it connects.
+- A failed first connection is retried every 5 s (Mongoose doesn't retry it itself); after that, Mongoose
+  reconnects on its own when a live connection drops.
+- Collections: `products` (name, description, `pricePaise` as a whole number, `imageUrl`, `stock`,
+  timestamps; index `{ createdAt: -1, _id: -1 }` for newest first). Schema in
+  `modules/products/products.model.ts`.
+- `npm run seed -w api` deletes every product and inserts 12 samples (placeholder images from
+  picsum.photos). It connects once and fails fast if MongoDB is down; it refuses when `NODE_ENV` is
+  `production`.
+- On `SIGINT` / `SIGTERM`: stop taking requests, finish in-flight ones, close MongoDB, exit; forced exit
+  after 10 s.
+
+## Tests
+
+- `npm run test -w api` (or `npm run test` from the root). No Docker needed.
+- Supertest calls `app` directly; DB tests start an in-memory MongoDB replica set and stop it afterwards.
+- `vitest.config.ts` sets a placeholder `MONGODB_URI` so importing `config/env.ts` doesn't exit; tests
+  never connect to it.
+- DB tests use the helper in `src/test/testDb.ts`: `startTestDb()` in `beforeAll` (with
+  `TEST_DB_HOOK_TIMEOUT_MS`), then `connectTestDb()`, `clearTestDb()` in `afterEach`, `stopTestDb()` in
+  `afterAll`. Start and connect are separate so a test can check the not-connected case first.
+- Repositories are tested against that database, never a mocked Mongoose.
+- Install note: install `mongodb-memory-server` with `MONGOMS_DISABLE_POSTINSTALL=1` (see the
+  [journal entry](../journal/2026-12-01-wrong-mongodb-download.md)). The first run downloads ~770 MB.
+- The build (`tsconfig.build.json`) leaves test files and `src/test/` helpers out of `dist/`; type-check still
+  covers them.

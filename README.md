@@ -1,159 +1,78 @@
-# Turborepo starter
+# e_bazar
 
-This Turborepo starter is maintained by the Turborepo core team.
+A multi-vendor marketplace: sellers list products, buyers shop from many sellers in one cart.
 
-## Using this example
+It's also a learning project, built in small verified steps toward a production-quality full-stack app: a
+typed API with one error shape, validated settings, readiness checks, graceful shutdown and tests, plus a
+Next.js storefront. Progress is tracked in the [roadmap](docs/roadmap.md).
 
-Run the following command:
+## Stack
 
-```sh
-npx create-turbo@latest
-```
+- **Web:** Next.js 16 (App Router), React, CSS Modules with design tokens
+- **API:** Node 24, Express 5, Zod, Mongoose (MongoDB 8, single-node replica set)
+- **Tooling:** npm workspaces, Turborepo, TypeScript (strict), ESLint, Prettier, Vitest + Supertest
+  (API), Vitest + Testing Library (web)
 
-## What's inside?
+## Layout
 
-This Turborepo includes the following packages/apps:
+| Path                         | What                                                                 |
+| ---------------------------- | -------------------------------------------------------------------- |
+| `apps/web`                   | Next.js storefront (App Router), [docs](docs/frontend/README.md)     |
+| `apps/api`                   | Express 5 API, [docs](docs/backend/README.md)                        |
+| `packages/shared`            | Types shared by API and web (e.g. `Product`)                         |
+| `packages/typescript-config` | Shared strict `tsconfig` bases (`base`, `node`, `library`, `nextjs`) |
+| `packages/eslint-config`     | Shared ESLint configs                                                |
+| `docs`                       | Roadmap, feature specs, API reference, journal                       |
 
-### Apps and Packages
+## Requirements
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+- Node 24 (`nvm use`) and npm 11
+- Docker (for local MongoDB; not needed for tests)
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+## Run locally
 
 ```sh
-cd my-turborepo
-turbo build
+npm install
+cp apps/api/.env.example apps/api/.env   # local settings for the API
+docker compose up -d --wait             # MongoDB 8 replica set on localhost:27017
+npm run seed -w api                     # 12 sample products (replaces existing ones)
+npm run dev                             # web on http://localhost:3000, API on http://localhost:4000
 ```
 
-Without global `turbo`, use your package manager:
+Check the API: `curl localhost:4000/health` → `{"status":"ok"}`, and `curl localhost:4000/ready` →
+`{"status":"ready"}` once MongoDB is connected. After seeding, `curl "localhost:4000/api/v1/products?limit=2"`
+returns the two newest products.
 
-```sh
-cd my-turborepo
-npx turbo build
-npm exec turbo build
-npm exec turbo build
-```
+Check the web: open http://localhost:3000; the home page lists the seeded products under the banner.
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+## Settings
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+The API reads `NODE_ENV`, `PORT` and `MONGODB_URI` and refuses to start if one is invalid. Names, defaults
+and safe local values are in [apps/api/.env.example](apps/api/.env.example).
 
-```sh
-turbo build --filter=docs
-```
+The web reads `API_URL` (default `http://localhost:4000`, so no web settings file is needed locally); see
+[apps/web/.env.example](apps/web/.env.example).
 
-Without global `turbo`:
+## Scripts (run from the root)
 
-```sh
-npx turbo build --filter=docs
-npm exec turbo build --filter=docs
-npm exec turbo build --filter=docs
-```
+| Script                | Does                                                              |
+| --------------------- | ----------------------------------------------------------------- |
+| `npm run dev`         | Start every app in watch mode                                     |
+| `npm run build`       | Build every package and app                                       |
+| `npm run lint`        | ESLint, zero warnings allowed                                     |
+| `npm run check-types` | TypeScript type-check                                             |
+| `npm run test`        | API and web tests (first run downloads MongoDB for the API tests) |
+| `npm run format`      | Prettier write (`format:check` to verify)                         |
 
-### Develop
+One app only: add `-w api` or `-w web`, e.g. `npm run test -w api`. API only: `npm run seed -w api`
+replaces all products with 12 samples (needs Docker MongoDB; refuses in production).
 
-To develop all apps and packages, run the following command:
+## Docs
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo dev
-npm exec turbo dev
-npm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-npm exec turbo dev --filter=web
-npm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-npm exec turbo login
-npm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-npm exec turbo link
-npm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+- [Roadmap](docs/roadmap.md): milestones and status
+- Feature specs (`docs/features/`): the spec of the milestone in progress; finished ones are removed
+  (see git history)
+- [Backend](docs/backend/README.md): API stack, folders, request flow, settings, database, tests
+- [API reference](docs/backend/api/README.md): every endpoint, request, response and error code
+- [Frontend](docs/frontend/README.md): web stack, folders, pages; [design](docs/frontend/design.md)
+- [Journal](docs/journal/README.md): problems met while building, their causes and the lessons

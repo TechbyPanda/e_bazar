@@ -15,6 +15,8 @@ Skip this skill for small, clear changes (one file, one behaviour): just do them
 ## Plan mode
 
 ### 1. Understand before asking
+- If a roadmap exists (`docs/roadmap.md`) and the user hasn't named what to build, ask which milestone is
+  next. Never pick it, or its scope, by assumption.
 - Restate the request in one sentence, the user-visible outcome.
 - Read `CLAUDE.md`, the features nearest to this one, and the code the feature will touch. Note the
   patterns to copy (file paths), existing endpoints/components to reuse, and anything already half-built.
@@ -39,13 +41,22 @@ Create `docs/features/<feature-slug>.md` from [template.md](template.md). One pa
   ui-questions.md). Frontend tickets point at their screen block.
 
 ### 4. Split into tickets
-- A ticket is one layer of one thin slice: backend or frontend, a few files, finishable and verifiable on
-  its own in one session. Too big if it needs more than ~6 files or two skills.
+- A ticket is one layer of one thin slice: backend or frontend, about 1–3 files, finishable in one
+  session. Too big if it needs more than ~3 files, two skills, or more than one short look to review.
+- Every ticket ends with something the user can run and check themselves (a page that renders, an
+  endpoint that answers, a test that passes), with the exact command or URL in **Done when**. The user
+  checks it before the next ticket starts.
+- Grow features in small steps: the simplest working version first (e.g. a static list), then each
+  addition (error handling, validation, pagination) as its own ticket. Don't build later steps early.
 - Order: data/contract first, then backend endpoint, then frontend that uses it, then the next slice.
   Each slice works end to end before the next begins. No "all backend, then all frontend".
 - Every ticket uses the ticket format in the template, written as a full prompt: someone (or a fresh
   session) with only this file must be able to do it without asking anything.
 - Tests go **in** the ticket that adds the behaviour (Done when), never in a separate "write tests" ticket.
+- Docs go in the ticket too (`.claude/skills/DOCUMENTING.md`): a ticket that adds or changes an endpoint,
+  request field, response shape or error code has "`docs/backend/api/` updated" in Done when; one that changes
+  how to run or set up the app has "README updated". The milestone's last ticket checks the README is
+  still accurate.
 - A ticket that builds or changes a screen includes in Done when: matches the wireframe, every state
   handled, keyboard-usable, and checked in the browser (a screenshot when the user asks for one).
 
@@ -81,10 +92,14 @@ Ask them to edit or approve. **Write no code in Plan mode.** Approval sets the s
    agrees. Never silently build something different from the spec.
 5. Hit a bug or a failing check you can't explain in one look? Switch to the `debug` method, fix the cause,
    then come back to the ticket.
-6. Verify every **Done when** line, including the repo's checks (type-check, lint, tests).
+6. Verify every **Done when** line, including the repo's checks (type-check, lint, tests, build, and
+   Prettier on the changed files).
 7. Mark it `done`, tick its acceptance boxes, then **stop**: summarise the diff (files + one line each),
-   note anything the next ticket should know, and name the next ticket. Don't start it unasked.
+   note anything the next ticket should know, and name the next ticket. Don't start it unasked:
+   "finish the rest" still means one ticket, then stop; only run tickets back to back when the user
+   explicitly says to skip the checks.
 8. If anything went wrong in this ticket that a rule would have prevented, propose that rule (see `.claude/skills/GROWING.md`).
+   If it took real effort to work out, add a `docs/journal/` entry (see `.claude/skills/DOCUMENTING.md`).
 
 One ticket per session works best: `/clear` between tickets is safe because the spec holds all the state.
 
@@ -98,3 +113,11 @@ One ticket per session works best: `/clear` between tickets is safe because the 
 ## Lessons
 <!-- Rules learned from real work, added only after the user approves (see .claude/skills/GROWING.md).
      Format: - YYYY-MM-DD: <rule> (why: <one clause>) -->
+- 2026-11-30: Tickets are about 1–3 files and each ends with something the user can run and check; ask
+  which milestone is next instead of assuming (why: big tickets left no human checkpoint between steps).
+- 2026-12-01: "Finish the rest" still means one ticket at a time with a stop for the user's check; run
+  tickets back to back only when told to skip the checks (why: the user tested mid-install and saw a false failure).
+- 2026-12-01: Every ticket's Done when includes Prettier on the changed files (`npx prettier --check <files>`)
+  next to lint, type-check, tests and build (why: a touched file failed formatting unnoticed).
+- 2026-12-01: Docs change with the code: API changes update `docs/backend/api/`, real problems get a
+  `docs/journal/` entry (why: the API contract and the lessons learned lived only in code and chat).

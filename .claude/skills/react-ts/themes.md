@@ -1,7 +1,7 @@
 # Themes and component patterns (read when choosing or changing the app's look)
 
 Use this when a project has no design system yet, or the user asks for a new look. Once chosen, the theme
-is recorded in `docs/design.md` (theme name + overrides) and turned into CSS variables in the global
+is recorded in `docs/frontend/design.md` (theme name + overrides) and turned into CSS variables in the global
 stylesheet; later screens reuse it and never ask again.
 
 How to use it with the user:
@@ -180,7 +180,7 @@ Bright, bouncy and rounded; kids' apps, games, social and creator tools.
   scale `--space-1…6` = 4/8/12/16/24/32px), with a dark set under `[data-theme="dark"]` or
   `prefers-color-scheme` when dark mode is in scope.
 - Components read only tokens, so switching theme later means changing one file.
-- Record the choice in `docs/design.md`: theme name, overrides (brand colour, chosen component variants),
+- Record the choice in `docs/frontend/design.md`: theme name, overrides (brand colour, chosen component variants),
   and fonts, so the next feature reuses it without asking.
 - Load fonts with the framework's font loader (Next.js `next/font`), never a raw `<link>` per page.
 
@@ -195,4 +195,4 @@ Plan it with `plan-feature`; it touches many files, so keep each ticket small an
 4. **Replace, one area per ticket:** shared `components/ui` first, then one feature at a time. Each ticket
    must look identical before and after (compare screenshots) and leaves no raw values in the files it touched.
 5. **Lock it in:** a lint rule or Stop-hook check that flags new hex values outside the token file, and a
-   line in `docs/design.md`.
+   line in `docs/frontend/design.md`.

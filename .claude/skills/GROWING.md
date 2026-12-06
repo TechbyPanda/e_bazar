@@ -24,6 +24,8 @@ These skills improve from real work. Copy this file along with the skill folders
 - Never delete or weaken a rule without approval.
 - Project-specific facts (this repo's paths, commands) belong in that project's `CLAUDE.md`, not in a skill.
 
+See also `DOCUMENTING.md`: what to document and where, as you build.
+
 ## Skills in this set
 | Skill | Use for |
 |---|---|

@@ -144,6 +144,10 @@ One file-naming rule per repo (`user.service.ts` or `users.service.ts`, not both
 - Every promise is awaited or handled; independent awaits use `Promise.all` (`Promise.allSettled` when
   partial success is acceptable).
 - No empty `catch`, no `catch (e) { console.log(e) }`. Re-throw what you don't handle.
+- **No silent fallbacks.** Don't cover missing data that must exist with `||` / `??` "just in case"
+  (`doc.items || []`, `total || 0`, `config.x || "default"` for a required setting): throw a typed error
+  or fail at startup instead, so a bug surfaces rather than returning wrong data. Defaults are fine only
+  for values that are genuinely optional (e.g. `limit` when the client omits it) and match their meaning.
 
 ## 8. Security
 
@@ -225,11 +229,19 @@ Run `git diff <base-branch>` and read every line as the reviewer:
 - [ ] Every new route validates input (unknown keys rejected) and requires auth unless deliberately public.
 - [ ] Identity only from `req.user`; queries scoped to the owner; no request body written straight to the DB.
 - [ ] Errors are typed, DB errors translated, one error shape; no sensitive fields in responses or logs.
+- [ ] No "just in case" `||` / `??` fallbacks on data that must exist; defaults only for optional values.
 - [ ] Correct `400` / `401` / `403` / `404` / `409` codes.
 
 **Data**
 - [ ] Schema change → migration; invariants enforced by the DB; multi-writes atomic.
 - [ ] New query patterns indexed; list endpoints have a max `limit`.
+
+**Docs** (formats in `.claude/skills/DOCUMENTING.md`)
+- [ ] Endpoint, request field, response shape or error code added or changed → `docs/backend/api/<resource>.md`
+  and its README's endpoint/error tables updated in this change, from the code.
+- [ ] New setting → `.env.example` and the README's run section.
+- [ ] Stack, folder, DB or test setup changed → `docs/backend/README.md`.
+- [ ] Something unexpected took real effort → new `docs/journal/` entry + index row.
 
 **Proof**
 - [ ] Type-check and lint pass; tests added or updated, including failure paths, and passing.
@@ -237,3 +249,13 @@ Run `git diff <base-branch>` and read every line as the reviewer:
 ## Lessons
 <!-- Rules learned from real work, added only after the user approves (see .claude/skills/GROWING.md).
      Format: - YYYY-MM-DD: <rule> (why: <one clause>) -->
+- 2026-12-01: Before installing a dependency, check what its install step does (large downloads, where it
+  reads its config) and put that config in place first (why: a postinstall ignored a workspace's config and
+  started a 700 MB download of the wrong binary).
+- 2026-12-01: Test setup that starts an external process (database, browser, server) gets an explicit hook
+  timeout; runner defaults (Vitest: 10s) are too short (why: starting an in-memory MongoDB exceeds 10s).
+- 2026-12-01: Tests open and close resources through the app's own lifecycle functions (e.g. `connectDb`,
+  `disconnectDb`), not the library directly (why: a direct `mongoose.disconnect()` skipped the app's closing
+  flag and logged a false "connection lost").
+- 2026-12-01: Docs change with the code: API changes update `docs/backend/api/`, real problems get a
+  `docs/journal/` entry (why: the API contract and the lessons learned lived only in code and chat).
