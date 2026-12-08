@@ -11,7 +11,7 @@ From the repo root:
 npm install                              # first time only
 cp apps/api/.env.example apps/api/.env   # first time only: the API's local settings
 docker compose up -d --wait              # start MongoDB (Docker must be running)
-npm run seed -w api                      # optional: 12 sample products (replaces existing ones)
+npm run seed -w api                      # optional: 30 sample products (replaces existing ones)
 npm run dev -w api                       # API only, on http://localhost:4000 (restarts on change)
 ```
 
@@ -53,18 +53,18 @@ The replica set (not a plain server) is because orders and stock will need multi
 
 ## Folders (`apps/api/src`)
 
-| Path          | What                                                                                              |
-| ------------- | ------------------------------------------------------------------------------------------------- |
-| `index.ts`    | Starts the server, connects MongoDB, handles graceful shutdown                                    |
-| `app.ts`      | Builds the Express app (middleware, routes); tests import this                                    |
-| `config/`     | `env.ts` (validated settings, the only reader of `process.env`), `db.ts`                          |
-| `db/`         | `seed.ts`: sample data for local development                                                      |
-| `constants/`  | Fixed values: body limit, DB retry and shutdown timeouts, list limit                              |
-| `errors/`     | `AppError` and subclasses; `errorCodes.ts` holds every error code                                 |
-| `middleware/` | `validateQuery` (Zod, 400), `notFound` (404), `errorHandler` (the only writer of error responses) |
-| `routes/`     | Infrastructure routers (`/health`, `/ready`) and their tests                                      |
-| `graphql/`    | `schema.ts`: joins each module's GraphQL parts into one schema, creates the Yoga server           |
-| `modules/`    | One folder per feature: `products/` (`products.<layer>.ts` files, incl. `products.graphql.ts`)    |
+| Path          | What                                                                                                                 |
+| ------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `index.ts`    | Starts the server, connects MongoDB, handles graceful shutdown                                                       |
+| `app.ts`      | Builds the Express app (middleware, routes); tests import this                                                       |
+| `config/`     | `env.ts` (validated settings, the only reader of `process.env`), `db.ts`                                             |
+| `db/`         | `seed.ts`: sample data for local development                                                                         |
+| `constants/`  | Fixed values: body limit, DB retry and shutdown timeouts, list limit                                                 |
+| `errors/`     | `AppError` and subclasses; `errorCodes.ts` holds every error code                                                    |
+| `middleware/` | `validateQuery` / `validateParams` (Zod, 400), `notFound` (404), `errorHandler` (the only writer of error responses) |
+| `routes/`     | Infrastructure routers (`/health`, `/ready`) and their tests                                                         |
+| `graphql/`    | `schema.ts`: joins each module's GraphQL parts into one schema, creates the Yoga server                              |
+| `modules/`    | One folder per feature: `products/` (`products.<layer>.ts` files, incl. `products.graphql.ts`)                       |
 
 ## How a request flows
 
@@ -72,6 +72,7 @@ The replica set (not a plain server) is because orders and stock will need multi
 request → express.json (100 KB limit; bad JSON → 400, too big → 413)
         → routers (/health, /ready, /api/v1/products)
           · validateQuery (Zod; bad or unknown query key → 400 VALIDATION_ERROR; parsed values on res.locals.query)
+          · validateParams (Zod; bad path value, e.g. a malformed id → 400 VALIDATION_ERROR; res.locals.params)
         → /graphql (Yoga: parse → validate against the schema → resolvers → same services as REST)
         → notFound (no route matched → 404)
         → errorHandler (any thrown error → standard error shape; unknown → generic 500)
@@ -99,7 +100,7 @@ Local values: copy `apps/api/.env.example` to `apps/api/.env`. Real environment 
 - Collections: `products` (name, description, `pricePaise` as a whole number, `imageUrl`, `stock`,
   timestamps; index `{ createdAt: -1, _id: -1 }` for newest first). Schema in
   `modules/products/products.model.ts`.
-- `npm run seed -w api` deletes every product and inserts 12 samples (placeholder images from
+- `npm run seed -w api` deletes every product and inserts 30 samples (placeholder images from
   picsum.photos). It connects once and fails fast if MongoDB is down; it refuses when `NODE_ENV` is
   `production`.
 - On `SIGINT` / `SIGTERM`: stop taking requests, finish in-flight ones, close MongoDB, exit; forced exit
@@ -110,7 +111,8 @@ Local values: copy `apps/api/.env.example` to `apps/api/.env`. Real environment 
 - `npm run test -w api` (or `npm run test` from the root). No Docker needed.
 - Supertest calls `app` directly; DB tests start an in-memory MongoDB replica set and stop it afterwards.
 - `vitest.config.ts` sets a placeholder `MONGODB_URI` so importing `config/env.ts` doesn't exit; tests
-  never connect to it.
+  never connect to it. It also resolves packages without the `development` condition, as Node does;
+  otherwise source files would get `graphql`'s dev build and Yoga the normal one ([journal](../journal/2026-12-06-two-graphql-instances-in-tests.md)).
 - DB tests use the helper in `src/test/testDb.ts`: `startTestDb()` in `beforeAll` (with
   `TEST_DB_HOOK_TIMEOUT_MS`), then `connectTestDb()`, `clearTestDb()` in `afterEach`, `stopTestDb()` in
   `afterAll`. Start and connect are separate so a test can check the not-connected case first.

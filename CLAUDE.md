@@ -16,8 +16,7 @@ in `docs/README.md`).
 
 - `npm run dev` · `build` · `lint` · `check-types` · `test` (all through Turborepo)
 - One workspace: `npm run <script> -w api` (or `-w web`)
-- Formatting: `npx prettier --check <changed files>` (`format:check` covers the whole repo, which
-  still has older unformatted files)
+- Formatting: `npm run format:check` (whole repo; passes on Windows because `.gitattributes` forces LF)
 - Local MongoDB: `docker compose up -d` (replica set `rs0`, MongoDB 8.0). Only `npm run dev` needs it.
 
 ## API tests
