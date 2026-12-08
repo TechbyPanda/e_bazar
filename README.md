@@ -64,7 +64,7 @@ The web reads `API_URL` (default `http://localhost:4000`, so no web settings fil
 | `npm run lint`        | ESLint, zero warnings allowed                                     |
 | `npm run check-types` | TypeScript type-check                                             |
 | `npm run test`        | API and web tests (first run downloads MongoDB for the API tests) |
-| `npm run format`      | Prettier write (`format:check` to verify)                         |
+| `npm run format`      | Prettier write; `format:check` verifies the whole repo            |
 
 One app only: add `-w api` or `-w web`, e.g. `npm run test -w api`. API only: `npm run seed -w api`
 replaces all products with 30 samples (needs Docker MongoDB; refuses in production).
