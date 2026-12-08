@@ -7,3 +7,6 @@ const nextConfig = {
 };
 
 export default nextConfig;
+
+// Deliberate lint error to check that CI fails at the Lint step. Never merge.
+const unusedForCiCheck = 1;

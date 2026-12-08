@@ -1,5 +1,7 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { Product } from "@repo/shared";
+import { ROUTES } from "@/constants/routes";
 import { formatPrice } from "@/features/products/utils/formatPrice";
 import styles from "./ProductCard.module.css";
 
@@ -7,7 +9,7 @@ import styles from "./ProductCard.module.css";
 const IMAGE_SIZES = "(min-width: 64rem) 25vw, (min-width: 40rem) 33vw, 50vw";
 
 type ProductCardProps = {
-  product: Pick<Product, "name" | "pricePaise" | "imageUrl" | "stock">;
+  product: Pick<Product, "id" | "name" | "pricePaise" | "imageUrl" | "stock">;
 };
 
 export function ProductCard({ product }: ProductCardProps) {
@@ -26,7 +28,12 @@ export function ProductCard({ product }: ProductCardProps) {
         {isOutOfStock && <span className={styles.badge}>Out of stock</span>}
       </div>
       <div className={styles.body}>
-        <h3 className={styles.name}>{product.name}</h3>
+        {/* One link per card, named after the product; its ::after stretches over the whole card. */}
+        <h3 className={styles.name}>
+          <Link href={ROUTES.productDetail(product.id)} className={styles.link}>
+            {product.name}
+          </Link>
+        </h3>
         <p className={styles.price}>{formatPrice(product.pricePaise)}</p>
       </div>
     </article>

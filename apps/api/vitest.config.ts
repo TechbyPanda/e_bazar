@@ -1,6 +1,10 @@
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  // Resolve packages the way Node does (no "development" condition). Otherwise source files get graphql's
+  // __dev__ build while graphql-yoga, loaded by Node, gets the normal one: two GraphQLError classes, and
+  // instanceof fails across them.
+  ssr: { resolve: { conditions: ["module", "node"] } },
   test: {
     environment: "node",
     // Only source tests: compiled copies in dist/ would otherwise run twice.

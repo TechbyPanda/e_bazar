@@ -20,11 +20,19 @@ or shadows. Add a token when a component needs one, by role (`--color-muted`), n
 No shared components yet: the navbar, banner and product cards style themselves with tokens. Shared
 variants (e.g. Button primary / secondary) are recorded here when the first shared component arrives.
 
-- **ProductCard** (`features/products`): surface card with `--shadow` and `--radius`; square image; name
+- **ProductCard** (`features/products`): one link per card, on the name, stretched over the whole card
+  (`::after`); keyboard focus draws the `--color-focus` ring around the card, hover underlines the name.
+  Surface card with `--shadow` and `--radius`; square image; name
   clamped to 2 lines; bold price (`₹1,299.00`). Out of stock: image at 50% opacity and a pill badge
   (`--color-badge-bg` / `--color-badge-text`) top left with the text `Out of stock`.
 - **Product grid:** 2 columns (down to 360px), 3 from 40rem, 4 from 64rem; gap `--space-4`, then
   `--space-6`. Empty: one line of `--color-muted` text.
+- **Pager** (`features/products`, under the grid, `--space-8` below it): centred row of pill-shaped 44px
+  targets that wraps on narrow screens: `‹ Previous`, page numbers, `Next ›`. Links in `--color-text`
+  (medium weight), `--color-primary-tint` on hover; the current page is filled `--color-primary` with
+  `--color-on-primary` text and isn't a link; `…` in `--color-muted`. Numbers shown: first, last, current ±1.
+- **Inline links in text** (e.g. `Go to the first page`): `--color-primary`, underlined (`globals.css` removes
+  link styling by default).
 - **Loading placeholders** (`ProductGridSkeleton`): 8 cards in the same grid, shaped like ProductCard
   (square block, two bars) in `--color-skeleton`, with a slow opacity pulse (off under reduced motion).
   Hidden from screen readers, which hear `Loading products…` instead.

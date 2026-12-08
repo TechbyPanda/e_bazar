@@ -259,3 +259,9 @@ Run `git diff <base-branch>` and read every line as the reviewer:
   flag and logged a false "connection lost").
 - 2026-12-01: Docs change with the code: API changes update `docs/backend/api/`, real problems get a
   `docs/journal/` entry (why: the API contract and the lessons learned lived only in code and chat).
+- 2026-12-06: Before writing a library's HTTP behaviour (status codes, headers) into a contract, check it
+  against the installed version (why: a spec said GraphQL Yoga answers 400 for a bad query; it does only
+  for `Accept: application/graphql-response+json`).
+- 2026-12-06: If `instanceof` fails for a class that should match, check whether two copies of the module
+  are loaded (`import.meta.resolve` from each side) before working around it (why: Vitest's `development`
+  condition loaded a second `graphql` build and our errors were masked as unexpected).
