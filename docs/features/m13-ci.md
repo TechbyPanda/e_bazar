@@ -11,14 +11,14 @@ merges. One local command runs the same checks in the same order.
 
 ## Acceptance criteria
 
-- [ ] A push to any branch of `TechbyPanda/e_bazar` starts the `CI` workflow; so does a pull request into `main`
-- [ ] The workflow runs, in order: install (`npm ci`), `format:check`, `lint`, `check-types`, `test`, `build`;
+- [x] A push to any branch of `TechbyPanda/e_bazar` starts the `CI` workflow; so does a pull request into `main`
+- [x] The workflow runs, in order: install (`npm ci`), `format:check`, `lint`, `check-types`, `test`, `build`;
       the first failing step fails the run and the later steps don't run
-- [ ] A green run on the current code, with the API tests using an in-memory MongoDB 8.0.38 (no Docker, no
+- [x] A green run on the current code, with the API tests using an in-memory MongoDB 8.0.38 (no Docker, no
       secrets)
-- [ ] The second run of the same workflow restores the npm and MongoDB-binary caches (log shows a cache hit)
+- [x] The second run of the same workflow restores the npm and MongoDB-binary caches (log shows a cache hit)
 - [ ] A newer push to the same branch cancels the run still in progress for it
-- [ ] `npm run verify` runs the same five checks locally, in the same order
+- [x] `npm run verify` runs the same five checks locally, in the same order
 - [x] `npm run format:check` passes on Windows too: files check out with LF line endings (`.gitattributes`)
 - [ ] The README shows the CI status badge, says what CI runs and how to reproduce it locally, and gives the
       steps to require CI before merging into `main`
@@ -83,7 +83,9 @@ None.
 
 ## Open questions
 
-- None.
+- `npm run lint` lints no TypeScript: the shared ESLint config in `packages/eslint-config` has no `files`
+  pattern for `.ts`/`.tsx`, so ESLint reports them "ignored" and checks only `.js` config files (found in T2).
+  Proposed: a new ticket "ESLint checks TypeScript" before T3.
 
 ## Tickets
 
@@ -114,7 +116,7 @@ None.
 
 ### T2 — CI workflow
 
-- **Status:** in-progress
+- **Status:** done
 - **Skill:** node-ts
 - **Read:** node-ts/production.md
 - **Depends on:** T1
@@ -136,12 +138,12 @@ None.
     workflow
 - **Out of scope:** README and docs (T3); remote cache; parallel jobs.
 - **Done when:**
-  - [ ] `npm run verify` passes locally
-  - [ ] After the user's push: the `CI` run on GitHub is green, every step listed; a second run shows cache
+  - [x] `npm run verify` passes locally
+  - [x] After the user's push: the `CI` run on GitHub is green, every step listed; a second run shows cache
         hits for npm and MongoDB binaries
-  - [ ] Break it (with the user's OK, on a throwaway branch: a lint error) → the run fails at `lint` and skips
+  - [x] Break it (with the user's OK, on a throwaway branch: a lint error) → the run fails at `lint` and skips
         the later steps; delete the branch
-  - [ ] Type-check, lint, tests and build pass; Prettier passes on the changed files
+  - [x] Type-check, lint, tests and build pass; Prettier passes on the changed files
 - **Stop:** summarise the diff and the run links, mark done, and wait.
 
 ### T3 — CI docs, badge and branch protection steps
@@ -172,3 +174,7 @@ None.
   is empty; the next `git add` of them clears it.
 - 2026-12-08 — T2: `.nvmrc` pinned to `24.13.0` (added to Where); `24` gave CI npm 11.21.3, which fails the
   exact npm `11.6.2` `devEngines` pin.
+- 2026-12-08 — T2 done. Green: push run 48091578168, PR run 48094721380 (re-run restored both caches, install
+  14s → 7s). Lint failure: run 48099626400 failed at Lint, later steps skipped (error in `apps/web/next.config.js`:
+  ESLint ignores every `.ts`/`.tsx` file, see the open question). Cancel-in-progress is configured, not yet
+  observed. `ci/lint-check` deleted locally; on GitHub (and PR #3) the user deletes it.
