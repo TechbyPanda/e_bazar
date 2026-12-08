@@ -19,7 +19,7 @@ merges. One local command runs the same checks in the same order.
 - [ ] The second run of the same workflow restores the npm and MongoDB-binary caches (log shows a cache hit)
 - [ ] A newer push to the same branch cancels the run still in progress for it
 - [ ] `npm run verify` runs the same five checks locally, in the same order
-- [ ] `npm run format:check` passes on Windows too: files check out with LF line endings (`.gitattributes`)
+- [x] `npm run format:check` passes on Windows too: files check out with LF line endings (`.gitattributes`)
 - [ ] The README shows the CI status badge, says what CI runs and how to reproduce it locally, and gives the
       steps to require CI before merging into `main`
 
@@ -48,7 +48,9 @@ None.
 - **API settings in CI:** none needed. Tests set a placeholder `MONGODB_URI` (`vitest.config.ts`); `build` is
   `tsc` only.
 - **Web build in CI:** `next build` never calls the API (pages are dynamic); `API_URL` stays unset.
-- **Node version:** from `.nvmrc`, so CI and local match.
+- **Node version:** from `.nvmrc`, so CI and local match. It must be an exact version: root `package.json`
+  pins `devEngines.packageManager` to npm `11.6.2`, enforced as an error by `npm ci` and `npm run`, and a bare
+  `24` gives CI the newest Node 24 with a newer npm.
 - **Turborepo** runs each task across workspaces; no remote cache, so every run builds from scratch (a few
   minutes).
 - **Pushes and settings are outward-facing:** pushing a branch, and any GitHub setting, happens only with the
@@ -75,6 +77,8 @@ None.
 - **Caches:** npm through `actions/setup-node` (`cache: npm`); MongoDB binaries through `actions/cache`.
 - **Safety defaults:** `permissions: contents: read`, a 15-minute timeout, and `concurrency` per branch with
   `cancel-in-progress`.
+- **Node pinned to 24.13.0** in `.nvmrc` (ships npm 11.6.2, matching `devEngines`), so CI and local run the
+  same Node and npm. Chosen 2026-12-08.
 - **Telemetry off in CI:** `NEXT_TELEMETRY_DISABLED=1`, `TURBO_TELEMETRY_DISABLED=1`.
 
 ## Open questions
@@ -85,7 +89,7 @@ None.
 
 ### T1 — LF line endings everywhere
 
-- **Status:** todo
+- **Status:** done
 - **Skill:** node-ts
 - **Read:** node-ts/production.md
 - **Depends on:** —
@@ -100,22 +104,22 @@ None.
 --ignore-all-space --stat` showing no content change).
 - **Out of scope:** the workflow (T2); `.prettierrc` changes.
 - **Done when:**
-  - [ ] `npm run format:check` → `All matched files use Prettier code style!`
-  - [ ] `git diff --stat` shows no content changes from the rewrite (line endings only)
-  - [ ] `git ls-files --eol` shows `i/lf` for text files and `attr/text eol=lf`
-  - [ ] Docs: CLAUDE.md formatting line (`npm run format:check`, whole repo); README scripts; journal entry
+  - [x] `npm run format:check` → `All matched files use Prettier code style!`
+  - [x] `git diff --stat` shows no content changes from the rewrite (line endings only)
+  - [x] `git ls-files --eol` shows `i/lf` for text files and `attr/text eol=lf`
+  - [x] Docs: CLAUDE.md formatting line (`npm run format:check`, whole repo); README scripts; journal entry
         "68 files failed Prettier, all line endings"
-  - [ ] Lint, type-check, tests and build still pass
+  - [x] Lint, type-check, tests and build still pass
 - **Stop:** summarise the diff, mark done, and wait.
 
 ### T2 — CI workflow
 
-- **Status:** todo
+- **Status:** in-progress
 - **Skill:** node-ts
 - **Read:** node-ts/production.md
 - **Depends on:** T1
 - **Goal:** pushing the branch shows a green `CI` run on GitHub.
-- **Where:** `.github/workflows/ci.yml` (new), root `package.json` (`verify` script).
+- **Where:** `.github/workflows/ci.yml` (new), root `package.json` (`verify` script), `.nvmrc` (`24.13.0`).
 - **Follow:** Turborepo's bundled guide `node_modules/turbo/docs/guides/ci-vendors/github-actions.mdx` (npm
   tab) and `docs/crafting-your-repository/constructing-ci.mdx`.
 - **Constraints:**
@@ -164,3 +168,7 @@ None.
 ## Changelog
 
 - 2026-12-06 — Draft created.
+- 2026-12-08 — T1 done. Note: `git status` lists the rewritten files as `M` (cached size differs) while `git diff`
+  is empty; the next `git add` of them clears it.
+- 2026-12-08 — T2: `.nvmrc` pinned to `24.13.0` (added to Where); `24` gave CI npm 11.21.3, which fails the
+  exact npm `11.6.2` `devEngines` pin.
