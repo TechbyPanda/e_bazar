@@ -15,6 +15,7 @@ in `docs/README.md`).
 ## Commands (from the repo root)
 
 - `npm run dev` · `build` · `lint` · `check-types` · `test` (all through Turborepo)
+- `npm run verify`: format, lint, type-check, test, build in order, exactly what CI runs (`.github/workflows/ci.yml`)
 - One workspace: `npm run <script> -w api` (or `-w web`)
 - Formatting: `npm run format:check` (whole repo; passes on Windows because `.gitattributes` forces LF)
 - Local MongoDB: `docker compose up -d` (replica set `rs0`, MongoDB 8.0). Only `npm run dev` needs it.

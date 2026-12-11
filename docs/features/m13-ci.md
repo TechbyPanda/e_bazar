@@ -1,6 +1,6 @@
 # M13 — CI
 
-Status: draft
+Status: done (2026-12-11)
 Requested: 2026-12-06 · "plan M13" (roadmap: "Every push runs lint, type-check, tests and build on GitHub")
 
 ## Goal
@@ -20,7 +20,7 @@ merges. One local command runs the same checks in the same order.
 - [ ] A newer push to the same branch cancels the run still in progress for it
 - [x] `npm run verify` runs the same five checks locally, in the same order
 - [x] `npm run format:check` passes on Windows too: files check out with LF line endings (`.gitattributes`)
-- [ ] The README shows the CI status badge, says what CI runs and how to reproduce it locally, and gives the
+- [x] The README shows the CI status badge, says what CI runs and how to reproduce it locally, and gives the
       steps to require CI before merging into `main`
 
 ## API contract
@@ -148,7 +148,7 @@ None.
 
 ### T3 — CI docs, badge and branch protection steps
 
-- **Status:** todo
+- **Status:** done
 - **Skill:** node-ts
 - **Read:** node-ts/production.md
 - **Depends on:** T2
@@ -162,9 +162,9 @@ None.
   after T2's run.
 - **Out of scope:** changing GitHub settings.
 - **Done when:**
-  - [ ] README renders the badge (green after T2) and the CI section; the steps name the real check
-  - [ ] Docs: backend README tests section, CLAUDE.md commands, roadmap updated
-  - [ ] Prettier passes on the changed files
+  - [x] README renders the badge (green after T2) and the CI section; the steps name the real check
+  - [x] Docs: backend README tests section, CLAUDE.md commands, roadmap updated
+  - [x] Prettier passes on the changed files
 - **Stop:** summarise the diff, mark this ticket and M13 done, and wait.
 
 ## Changelog
@@ -178,3 +178,8 @@ None.
   14s → 7s). Lint failure: run 48099626400 failed at Lint, later steps skipped (error in `apps/web/next.config.js`:
   ESLint ignores every `.ts`/`.tsx` file, see the open question). Cancel-in-progress is configured, not yet
   observed. `ci/lint-check` deleted locally; on GitHub (and PR #3) the user deletes it.
+- 2026-12-10 — Closed under fast first: T3, the cancel-in-progress check and the ESLint-TypeScript open question
+  moved to `docs/later.md`.
+- 2026-12-11 — T3 done after all: README badge and CI section, `npm run verify` in CLAUDE.md, CI line in the
+  backend tests section; its `later.md` line removed. Required check named from the job's `name` in `ci.yml`
+  (`Format, lint, type-check, test, build`). Cancel-in-progress and the ESLint gap stay in `later.md`.

@@ -33,7 +33,7 @@ Status: `done` · `next` · `planned` · `later`
 | M10 | Web tests setup               | `npm run test` runs one web component test                                                 | done   |
 | M11 | GraphQL: products query       | `POST /graphql` answers a `products` query; the home page reads products through it        | done   |
 | M12 | Products: detail + pagination | Product page by id; list is paginated                                                      | done   |
-| M13 | CI                            | Every push runs lint, type-check, tests and build on GitHub                                | next   |
+| M13 | CI                            | Every push runs lint, type-check, tests and build on GitHub                                | done   |
 | M14 | Auth                          | Sign up, sign in, sign out; protected pages                                                | later  |
 | M15 | Seller onboarding             | A buyer can become a seller with a store profile                                           | later  |
 | M16 | Seller product management     | Sellers create, edit and remove their own products (with images)                           | later  |
@@ -69,3 +69,5 @@ hooks) is added once the API and web both run.
   (`page`, totals; `productPage`, `products` deprecated) and product detail (`GET /api/v1/products/:id`,
   `product(id)`); the home page pages 12 at a time with a numbered pager; `/products/<id>` with loading, error
   and not-found states (a soft 404, chosen over losing the loading state); seed of 30 products. M13 is next.
+- 2026-12-11 — M13 done (`docs/features/m13-ci.md`): CI workflow on every push, `npm run verify`, README CI
+  badge and section with the steps to require CI on `main`.

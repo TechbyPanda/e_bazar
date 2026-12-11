@@ -1,5 +1,7 @@
 # e_bazar
 
+[![CI](https://github.com/TechbyPanda/e_bazar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TechbyPanda/e_bazar/actions/workflows/ci.yml)
+
 A multi-vendor marketplace: sellers list products, buyers shop from many sellers in one cart.
 
 It's also a learning project, built in small verified steps toward a production-quality full-stack app: a
@@ -68,6 +70,25 @@ The web reads `API_URL` (default `http://localhost:4000`, so no web settings fil
 
 One app only: add `-w api` or `-w web`, e.g. `npm run test -w api`. API only: `npm run seed -w api`
 replaces all products with 30 samples (needs Docker MongoDB; refuses in production).
+
+## CI
+
+Every push to any branch, and every pull request into `main`, runs the
+[`CI` workflow](.github/workflows/ci.yml) on GitHub: `npm ci`, then `format:check`, `lint`, `check-types`,
+`test`, `build`, stopping at the first failure. The API tests use an in-memory MongoDB, so CI needs no Docker
+and no secrets. A newer push to the same branch cancels the run still in progress.
+
+Run the same checks locally, in the same order, before pushing:
+
+```sh
+npm run verify
+```
+
+**Require CI before merging into `main`** (a repo admin, once): on GitHub, open **Settings → Branches → Add
+branch protection rule** (or **Settings → Rules → Rulesets → New branch ruleset**), target `main`, tick
+**Require status checks to pass before merging**, search for and add the check
+**`Format, lint, type-check, test, build`** (the CI job's name), and save. GitHub lists a check only after it
+has run once on the repo.
 
 ## Docs
 

@@ -109,6 +109,7 @@ Local values: copy `apps/api/.env.example` to `apps/api/.env`. Real environment 
 ## Tests
 
 - `npm run test -w api` (or `npm run test` from the root). No Docker needed.
+- CI runs them on every push ([README](../../README.md#ci)), caching the MongoDB binary between runs.
 - Supertest calls `app` directly; DB tests start an in-memory MongoDB replica set and stop it afterwards.
 - `vitest.config.ts` sets a placeholder `MONGODB_URI` so importing `config/env.ts` doesn't exit; tests
   never connect to it. It also resolves packages without the `development` condition, as Node does;
