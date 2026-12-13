@@ -1,0 +1,16 @@
+# Every text file is stored and checked out with LF, on every OS, so Prettier (endOfLine: lf) passes on
+# Windows too, where core.autocrlf=true would otherwise check files out with CRLF.
+* text=auto eol=lf
+
+# Binary files: never convert or diff.
+*.ico binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.pdf binary

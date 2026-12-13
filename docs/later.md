@@ -1,0 +1,40 @@
+# Later
+
+Shortcuts taken to ship a first version, and work deliberately deferred. Launch features come first; pick
+items from here once the shop works end to end (list → detail → cart → checkout).
+
+Each code shortcut is also marked in the code with `// LATER: <what>`; search for `LATER:` to find them.
+When an item is done, delete its line.
+
+## Tooling and CI (from M13)
+
+- ESLint checks no TypeScript: `packages/eslint-config` has no `files` pattern for `.ts`/`.tsx`, so
+  `npm run lint` only lints `.js` config files. Worth fixing early: it is a real gap in the checks.
+- Confirm CI's cancel-in-progress works (configured in `.github/workflows/ci.yml`, never observed).
+- Turborepo remote cache / `--affected` runs if CI gets slow; Dependabot, `npm audit`, CodeQL; E2E tests;
+  deploys (CD).
+
+## Products (from M9–M12)
+
+- The home page's loading skeleton shows 8 cards for a 12-card page (`ProductGridSkeleton`).
+- Real 404 status for unknown product ids (today a soft 404: 200 + `noindex`, to keep the loading state).
+- Per-product page titles and SEO; cursor pagination if lists get large.
+
+## API
+
+- REST and GraphQL are both kept for products; new features are GraphQL only. Decide later whether to drop
+  the REST product routes or keep them in step.
+
+## Cart, checkout and orders (from M14)
+
+- Real sign-in: every request acts as the seeded demo buyer (`DEMO_USER_ID`, `graphql/context.ts`).
+- Place order in one MongoDB transaction (stock, order, cart). Today a buyer who loses a race for the last
+  unit midway leaves the earlier items' stock reduced (`orders.service.ts`).
+- Tell the shopper when a product in their cart was removed or its price changed (the line is skipped today).
+- Checkout: field-by-field error messages (today the browser's required/pattern checks and one API
+  message); structured address (city, state, pincode); save the edited address back to the user.
+- Payments, discounts, coupons, tax, shipping fee; order history, cancel, statuses beyond `placed`; emails.
+- Loading and error pages (`loading.tsx`, `error.tsx`) for `/cart`, `/checkout`, `/orders/<id>`.
+- One shared not-found component (orders copy the product one's styles); `formatPrice` and `toErrorMessage`
+  move to a shared folder (cart, checkout and orders import them across features).
+- Tests for the web pieces (AddToCartButton, CartItemRow, CheckoutForm) and the API's remaining error paths.

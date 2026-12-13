@@ -11,13 +11,17 @@ in `docs/README.md`).
 - npm workspaces + Turborepo, Node >= 24: `apps/api` (Express + Mongoose), `apps/web` (Next.js),
   `packages/*` (shared code and configs).
 - Plan: `docs/roadmap.md` (milestones), `docs/features/<milestone>.md` (spec + tickets, via `plan-feature`).
+- What's built and why: `docs/features/README.md` (one log of shipped milestones; read it first in a new
+  session). A shipped spec is summarised there, then deleted.
+- Speed: fast first. Launch features (list, detail, cart, checkout) before infrastructure; simplest working
+  version, shortcuts marked `// LATER:` and listed in `docs/later.md`. New API work is GraphQL only.
 
 ## Commands (from the repo root)
 
 - `npm run dev` · `build` · `lint` · `check-types` · `test` (all through Turborepo)
+- `npm run verify`: format, lint, type-check, test, build in order, exactly what CI runs (`.github/workflows/ci.yml`)
 - One workspace: `npm run <script> -w api` (or `-w web`)
-- Formatting: `npx prettier --check <changed files>` (`format:check` covers the whole repo, which
-  still has older unformatted files)
+- Formatting: `npm run format:check` (whole repo; passes on Windows because `.gitattributes` forces LF)
 - Local MongoDB: `docker compose up -d` (replica set `rs0`, MongoDB 8.0). Only `npm run dev` needs it.
 
 ## API tests

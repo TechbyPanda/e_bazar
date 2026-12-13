@@ -1,19 +1,40 @@
-import type { Product } from "@repo/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { getProducts } from "@/features/products/products.service";
+import { PRODUCTS_PAGE_SIZE } from "@/features/products/products.constants";
+import {
+  getProduct,
+  getProductPage,
+  PRODUCT_DETAIL_QUERY,
+  PRODUCT_PAGE_QUERY,
+  type ProductDetails,
+  type ProductSummaryPage,
+} from "@/features/products/products.service";
 
 // API_URL is unset in tests, so the service uses the default base URL.
-const PRODUCTS_URL = "http://localhost:4000/api/v1/products";
+const GRAPHQL_URL = "http://localhost:4000/graphql";
 
-const PRODUCT: Product = {
+const PRODUCT_PAGE: ProductSummaryPage = {
+  items: [
+    {
+      id: "665f1c2e8b3a4d0012345678",
+      name: "Steel water bottle",
+      pricePaise: 44900,
+      imageUrl: "https://picsum.photos/seed/bottle/400/400",
+      stock: 12,
+    },
+  ],
+  page: 2,
+  total: 13,
+  totalPages: 2,
+};
+
+const PRODUCT: ProductDetails = {
   id: "665f1c2e8b3a4d0012345678",
   name: "Steel water bottle",
   description: "1 litre, keeps drinks cold for 24 hours.",
   pricePaise: 44900,
   imageUrl: "https://picsum.photos/seed/bottle/400/400",
   stock: 12,
-  createdAt: "2026-12-01T10:00:00.000Z",
 };
 
 function stubFetch(answer: () => Promise<Response>) {
@@ -26,27 +47,57 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("getProducts", () => {
-  it("calls the products endpoint without caching", async () => {
-    const fetchMock = stubFetch(async () => Response.json({ items: [] }));
+describe("getProductPage", () => {
+  it("posts the page query with the page and page size, without caching", async () => {
+    const fetchMock = stubFetch(async () => Response.json({ data: { productPage: PRODUCT_PAGE } }));
 
-    await getProducts();
+    await getProductPage(2);
 
-    expect(fetchMock).toHaveBeenCalledWith(PRODUCTS_URL, { cache: "no-store" });
+    expect(fetchMock).toHaveBeenCalledWith(GRAPHQL_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/graphql-response+json",
+      },
+      body: JSON.stringify({
+        query: PRODUCT_PAGE_QUERY,
+        variables: { page: 2, limit: PRODUCTS_PAGE_SIZE },
+      }),
+      cache: "no-store",
+    });
   });
 
-  it("returns the items the API sends", async () => {
-    stubFetch(async () => Response.json({ items: [PRODUCT] }));
+  it("asks only for the card's fields and the page numbers it needs", () => {
+    expect(PRODUCT_PAGE_QUERY).toContain(
+      "{ page total totalPages items { id name pricePaise imageUrl stock } }",
+    );
+  });
 
-    const products = await getProducts();
+  it("returns the page the API sends", async () => {
+    stubFetch(async () => Response.json({ data: { productPage: PRODUCT_PAGE } }));
 
-    expect(products).toEqual([PRODUCT]);
+    const productPage = await getProductPage(2);
+
+    expect(productPage).toEqual(PRODUCT_PAGE);
   });
 
   it("rejects when the API answers with a server error", async () => {
     stubFetch(async () => new Response(null, { status: 500 }));
 
-    await expect(getProducts()).rejects.toThrow("status 500");
+    await expect(getProductPage(1)).rejects.toThrow("status 500");
+  });
+
+  it("rejects when the response has GraphQL errors, even with status 200", async () => {
+    stubFetch(async () =>
+      Response.json({
+        data: null,
+        errors: [{ message: "Something went wrong", extensions: { code: "INTERNAL_ERROR" } }],
+      }),
+    );
+
+    await expect(getProductPage(1)).rejects.toThrow(
+      "product page query failed: Something went wrong",
+    );
   });
 
   it("rejects when the network is down", async () => {
@@ -54,6 +105,62 @@ describe("getProducts", () => {
       throw new TypeError("fetch failed");
     });
 
-    await expect(getProducts()).rejects.toThrow("fetch failed");
+    await expect(getProductPage(1)).rejects.toThrow("fetch failed");
+  });
+});
+
+describe("getProduct", () => {
+  it("posts the product query with the id, without caching", async () => {
+    const fetchMock = stubFetch(async () => Response.json({ data: { product: PRODUCT } }));
+
+    await getProduct(PRODUCT.id);
+
+    expect(fetchMock).toHaveBeenCalledWith(GRAPHQL_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/graphql-response+json",
+      },
+      body: JSON.stringify({ query: PRODUCT_DETAIL_QUERY, variables: { id: PRODUCT.id } }),
+      cache: "no-store",
+    });
+  });
+
+  it("asks for every field the detail page shows", () => {
+    expect(PRODUCT_DETAIL_QUERY).toContain(
+      "product(id: $id) { id name description pricePaise imageUrl stock }",
+    );
+  });
+
+  it("returns the product the API sends", async () => {
+    stubFetch(async () => Response.json({ data: { product: PRODUCT } }));
+
+    const product = await getProduct(PRODUCT.id);
+
+    expect(product).toEqual(PRODUCT);
+  });
+
+  it("returns null when no product has the id", async () => {
+    stubFetch(async () => Response.json({ data: { product: null } }));
+
+    const product = await getProduct("abc");
+
+    expect(product).toBeNull();
+  });
+
+  it("rejects when the response has GraphQL errors", async () => {
+    stubFetch(async () =>
+      Response.json({ data: { product: null }, errors: [{ message: "Something went wrong" }] }),
+    );
+
+    await expect(getProduct(PRODUCT.id)).rejects.toThrow(
+      "product query failed: Something went wrong",
+    );
+  });
+
+  it("rejects when the API answers with a server error", async () => {
+    stubFetch(async () => new Response(null, { status: 500 }));
+
+    await expect(getProduct(PRODUCT.id)).rejects.toThrow("status 500");
   });
 });

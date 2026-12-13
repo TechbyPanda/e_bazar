@@ -1,0 +1,144 @@
+# Features: what's built
+
+The log of every shipped milestone: what it does, the decisions behind the code, and what was left for
+later. Read this first in a new session. Status per milestone: [roadmap.md](../roadmap.md). Deferred work and
+shortcuts: [later.md](../later.md). API details: [backend/api/](../backend/api/README.md).
+
+**How this folder works:** the milestone in progress gets a spec, `docs/features/<milestone>.md`, written with
+the `plan-feature` skill. When it ships, its outcomes and decisions are summarised here, its shortcuts go to
+`later.md`, and the spec is deleted. Specs for M8–M13 can still be read with
+`git show 6100cbc:docs/features/<file>` (e.g. `m12-products-detail-pagination.md`); M14's spec was never
+committed, so this page is its only record.
+
+## At a glance
+
+| #       | Milestone                   | What a user can do or check                                                           |
+| ------- | --------------------------- | ------------------------------------------------------------------------------------- |
+| M1–M7   | Foundations                 | Monorepo builds; API with health/ready, error shape, settings check, MongoDB, tests   |
+| M8      | Products list (REST)        | `GET /api/v1/products` returns seeded products; bad query → 400 with field details    |
+| M9      | Products on the web         | Home page grid with loading, empty and error states                                   |
+| M10     | Web tests                   | `npm run test` runs web unit and component tests too                                  |
+| M11     | GraphQL                     | `POST /graphql` with a products query; the web reads through it                       |
+| M12     | Product detail + pagination | `/?page=N` with a pager, `/products/<id>`; REST and GraphQL both                      |
+| M13     | CI                          | Every push runs format, lint, type-check, test, build on GitHub; `npm run verify`     |
+| M14     | Cart, checkout, place order | Add to cart, `/cart`, `/checkout` (cash on delivery), `/orders/<id>`; stock goes down |
+| **M15** | **Auth (next)**             | Sign up / in / out, replacing the demo buyer                                          |
+
+## Project-wide decisions
+
+- **Fast first** (since 2026-12-10): launch features before infrastructure; the simplest version that works end
+  to end; shortcuts marked `// LATER:` in the code and listed in `later.md`; tests only where a bug costs
+  money or data.
+- **New API work is GraphQL only.** Products also have REST (M8, M12); whether to keep it is in `later.md`.
+- **Money is integer paise** (`pricePaise: 44900` = ₹449.00), formatted on the web with `Intl.NumberFormat("en-IN")`.
+- **One error vocabulary:** codes in `apps/api/src/errors/errorCodes.ts`. REST sends
+  `{ error: { code, message, details } }`; GraphQL sends `errors[]` with the code in `extensions.code`.
+  Unexpected errors always say `Something went wrong`; the real error is only logged.
+- **The browser never calls the API.** Next.js Server Components fetch, and Server Actions run mutations, on
+  the Next.js server (no CORS). Plain `fetch` to GraphQL through `apps/web/lib/graphql.ts`, no client
+  library or codegen.
+- **Backend layout:** one module per resource in `apps/api/src/modules/<name>/` with
+  `<name>.{model,repository,service,validator,graphql,constants}.ts` (products also has routes/controller).
+  Repositories return plain objects (`id` string, no `_id`/`__v`). Zod validators are shared by REST and GraphQL.
+- **Frontend layout:** `apps/web/features/<name>/` (service, components, utils); one place reads settings
+  (`config/env.ts`).
+
+## M1–M7 — Foundations
+
+Monorepo (npm workspaces + Turborepo, Node 24), Next.js web with navbar and banner, Express 5 API.
+`GET /health` and `GET /ready` (MongoDB reachable). One error shape: unknown route 404, broken JSON 400, body
+over 100 KB 413, crash 500. The API refuses to start with a clear message when a setting is invalid
+(`config/env.ts`, Zod). Mongoose connects to a single-node replica set in Docker. Vitest + Supertest tests
+use an in-memory MongoDB 8.0.38 (no Docker). Lessons from this stretch are in [journal/](../journal/README.md).
+
+## M8 — Products list (REST)
+
+- `GET /api/v1/products?limit=` (1–50, default 20), newest first (`createdAt`, then `_id`, so seeded items keep
+  a stable order). Unknown query keys → `400 VALIDATION_ERROR` with `details` per field.
+- Product: `name`, `description`, `pricePaise`, `imageUrl`, `stock`, timestamps; index `{ createdAt: -1, _id: -1 }`.
+- `middleware/validate.ts` runs a Zod schema (`z.strictObject`); parsed values go on `res.locals` because
+  Express 5's `req.query` is read-only. Limits in `constants/pagination.ts`.
+- `npm run seed -w api` replaces all products (now 30, plus the demo buyer since M14); refuses in production;
+  placeholder images from `picsum.photos/seed/<slug>`.
+- Shared test DB helper `src/test/testDb.ts`.
+
+## M9 — Products on the web
+
+- Home page: `Latest products` grid (4 → 3 → 2 columns), card = square image, name (2 lines), `₹` price,
+  `Out of stock` badge with a dimmed image.
+- A `<Suspense>` with 8 skeleton cards and a `catchError` boundary around the grid only, so the banner always
+  shows; error state `We couldn't load products.` + `Try again`; empty state `No products yet. Check back soon.`
+- The page calls `await connection()` so `next build` never fetches; `fetch` with `cache: "no-store"`.
+- `API_URL` setting (server-only, default `http://localhost:4000`), passed through Turborepo's strict env
+  (`turbo.json` → `passThroughEnv`). Shared types in `@repo/shared`.
+
+## M10 — Web tests
+
+Vitest 5 in `apps/web`, `node` environment by default, `// @vitest-environment jsdom` per component test file;
+Testing Library with `cleanup()` in a setup file (no globals). `fetch` is stubbed with `vi.stubGlobal`.
+Covered: `formatPrice`, the products service, `ProductCard`. Async Server Components can't be unit-tested
+(E2E later).
+
+## M11 — GraphQL
+
+- GraphQL Yoga mounted at `/graphql` (before the 404 handler), schema-first: each module exports type defs
+  and resolvers (`<name>.graphql.ts`), joined in `apps/api/src/graphql/schema.ts`. Resolvers call the same
+  services as REST.
+- Bad arguments → `GraphQLError` with `extensions.code: VALIDATION_ERROR`; unexpected errors masked by a
+  custom `maskError` and logged.
+- Unknown field / bad syntax: `400` only for `Accept: application/graphql-response+json`, `200` for
+  `application/json` (GraphQL over HTTP).
+- Tests need `vitest.config.ts` to resolve without the `development` condition, or `graphql` loads twice
+  ([journal](../journal/2026-12-06-two-graphql-instances-in-tests.md)).
+- Beginner guide: [backend/graphql.md](../backend/graphql.md).
+
+## M12 — Product detail + pagination
+
+- REST: `GET /api/v1/products?page=&limit=` → `{ items, page, limit, total, totalPages }`;
+  `GET /api/v1/products/:id` → product, `404 NOT_FOUND`, or `400` for a malformed id.
+- GraphQL: `productPage(page, limit)` and `product(id)` (null when missing); `products(limit)` kept but
+  `@deprecated` (GraphQL adds and deprecates instead of versioning).
+- Offset pagination (numbered pages need a total); items can shift if a product is added while paging. Accepted.
+- Web: 12 per page (fills 2/3/4 columns), `/?page=N#products`, pager `‹ Previous 1 … 4 [5] 6 … 12 Next ›` as
+  plain links (works without JavaScript; helper with unit tests). Bad `?page` shows page 1; past the end shows
+  `This page doesn't exist.` + a link to page 1.
+- `/products/<id>`: back link, image, name, price, stock status, description (`white-space: pre-line`);
+  skeleton while loading, `error.tsx` with `Try again`. Unknown ids get a **soft 404** (200 + `noindex`),
+  chosen to keep the loading state.
+
+## M13 — CI
+
+- `.github/workflows/ci.yml`: on every push and on pull requests into `main`; one job,
+  `Format, lint, type-check, test, build` (`npm ci` with `MONGOMS_DISABLE_POSTINSTALL=1`, then one step per
+  check). Caches npm and the MongoDB binary; read-only permissions; 15-minute timeout; a newer push cancels
+  the older run.
+- `npm run verify` runs the same checks locally. `.nvmrc` pins Node 24.13.0 (npm 11.6.2, matching
+  `devEngines`). `.gitattributes` forces LF so `format:check` passes on Windows.
+- README has the badge and the steps to require the check on `main` (the user turns that on).
+
+## M14 — Cart, checkout and place order
+
+- **No sign-in yet:** the GraphQL context (`apps/api/src/graphql/context.ts`) loads the seeded demo buyer
+  (`DEMO_USER_ID`) on every request; if it's missing, cart and order calls fail with `UNAUTHENTICATED`
+  `Sign in required`. Auth will only change how the user id is found.
+- **GraphQL:** `me`, `cart`, `order(id)` (null if not the user's); mutations `addToCart`, `updateCartItem`,
+  `removeFromCart` (no-op if not in the cart), `placeOrder(input: { name, phone, address })`. Reference:
+  [backend/api/cart-orders.md](../backend/api/cart-orders.md).
+- **Rules:** quantity 1–10 per item and never above stock (`OUT_OF_STOCK` `Only N left of <product>`); name
+  ≤ 80, phone 10 digits, address ≤ 300; `EMPTY_CART` when ordering nothing. Totals computed on the server.
+- **Data:** `users`, `carts` (one per user: product ids + quantities; names and prices read live), `orders`
+  (items copy name and price at order time; `paymentMethod: "COD"`, `status: "placed"`; index
+  `{ userId, createdAt }`).
+- **Place order:** checks every item's stock, then reduces each with a conditional update and clears the cart
+  (no transaction yet: see `later.md`).
+- **Web:** `Add to cart` on the product page (disabled when out of stock), Navbar count from `cart.itemCount`,
+  `/cart` (− / + quantity, remove, total), `/checkout` (form prefilled from the user, `Cash on delivery`, summary),
+  `/orders/<id>` (`Order placed`). Mutations run as Server Actions; `postGraphql` throws `GraphqlRequestError`
+  carrying the API's code. New token `--color-error`.
+
+## Not yet checked by hand
+
+- M11: GraphiQL opens at `http://localhost:4000/graphql` in development (and not in production).
+- M12: the pager and detail page in a browser at 360px and desktop, keyboard focus, `Try again` once the API
+  is back (checked with curl only).
+- M13: cancel-in-progress (configured, never observed; also in `later.md`).

@@ -5,12 +5,12 @@ repository → model). Local sample data: `npm run seed -w api`.
 
 ## GET /api/v1/products
 
-Lists products, newest first (products created at the same moment: highest `id` first).
+Lists products a page at a time, newest first (products created at the same moment: highest `id` first).
 
-**Auth:** public · **Query:** `limit` (whole number 1–50, default 20). Any other query parameter is
-rejected.
+**Auth:** public · **Query:** `page` (whole number ≥ 1, default 1), `limit` (whole number 1–50, default 20).
+Any other query parameter is rejected.
 
-`GET /api/v1/products?limit=5`
+`GET /api/v1/products?page=3&limit=12`
 
 **200**
 
@@ -26,17 +26,25 @@ rejected.
       "stock": 0,
       "createdAt": "2026-12-01T15:15:16.153Z"
     }
-  ]
+  ],
+  "page": 3,
+  "limit": 12,
+  "total": 30,
+  "totalPages": 3
 }
 ```
 
 - `pricePaise`: price in paise, a whole number (`44900` = ₹449.00).
 - `stock`: units available; `0` means out of stock.
 - `createdAt`: ISO 8601, UTC.
-- No products → `{ "items": [] }`.
+- `total`: products in the whole list. `totalPages`: `ceil(total / limit)`.
+- A page past the end → `items: []` with the real `total` and `totalPages` (not an error).
+- No products → `{ "items": [], "page": 1, "limit": 20, "total": 0, "totalPages": 0 }`.
+- Offset paging: a product added while someone pages can make an item repeat or be skipped between pages.
 
-**400 `VALIDATION_ERROR`** when `limit` is not a whole number 1–50 (including `?limit=` and a repeated
-`limit`), or the query has an unknown parameter. One `details` entry per problem:
+**400 `VALIDATION_ERROR`** when `page` is not a whole number ≥ 1 (`must be a whole number of 1 or more`),
+`limit` is not a whole number 1–50 (including `?limit=` and a repeated `limit`), or the query has an unknown
+parameter. One `details` entry per problem:
 
 ```json
 {
@@ -53,5 +61,47 @@ rejected.
 
 **Other errors:** `500 INTERNAL_ERROR` (unexpected failure, e.g. the database errors; details are only logged).
 If MongoDB is down, the request waits up to about 10 s before failing.
+
+## GET /api/v1/products/:id
+
+One product by its `id` (the `id` from the list).
+
+**Auth:** public · **Path:** `id` (24 hex characters, a MongoDB ObjectId)
+
+`GET /api/v1/products/6b14f2fc1d089792e64bc894`
+
+**200**: the product, with the same fields as a list item
+
+```json
+{
+  "id": "6b14f2fc1d089792e64bc894",
+  "name": "Steel tiffin box, 3 tiers",
+  "description": "Food-grade stainless steel lunch box with a clip lock.",
+  "pricePaise": 64900,
+  "imageUrl": "https://picsum.photos/seed/steel-tiffin/600/600",
+  "stock": 45,
+  "createdAt": "2026-12-06T05:30:36.405Z"
+}
+```
+
+**404 `NOT_FOUND`** when no product has the id:
+
+```json
+{ "error": { "code": "NOT_FOUND", "message": "Product not found", "details": [] } }
+```
+
+**400 `VALIDATION_ERROR`** when the id isn't 24 hex characters (e.g. `abc`):
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Invalid path parameters",
+    "details": [{ "field": "id", "message": "must be a valid product id" }]
+  }
+}
+```
+
+**Other errors:** `500 INTERNAL_ERROR`, as for the list.
 
 [← API reference](README.md)

@@ -1,123 +1,83 @@
 ---
 name: plan-feature
-description: Turn a feature request ("add authentication", "users can share tasks") into a reviewed one-page spec and small, ordered tickets in docs/features/<feature>.md, then build it one ticket at a time. Acts as product manager + tech lead; the node-ts / react-ts skills do the building. Use when the user asks to build, add or implement a feature that touches more than one file or layer, or says "plan", "spec", "tickets", or "do T<n>" / "next ticket". Not for one-file fixes or bugs.
+description: Turn a feature request ("add authentication", "users can share tasks") into a short reviewed spec and a few vertical-slice tickets in docs/features/<feature>.md, then build it. Acts as product manager + tech lead; the node-ts / react-ts skills do the building. Fast first: the simplest working version now, refinements logged in docs/later.md. Use when the user asks to build, add or implement a feature that touches more than one file or layer, or says "plan", "spec", "tickets", or "do T<n>" / "next ticket". Not for one-file fixes or bugs.
 ---
 
-# Plan a feature, then build it ticket by ticket
+# Plan a feature, then build it fast
 
-Rework happens when code is written on top of guesses. This skill moves every guess to the cheapest place
-to fix it, a one-page plan the user reviews **before** any code exists. Each ticket is then a complete,
-precise prompt, so the user never has to write one.
+Goal: a working feature the user can click through, as soon as possible, in simple code they can read.
+Plan just enough to avoid building on guesses; build the **simplest version that works end to end**; write
+every refinement we skipped into `docs/later.md` so nothing is lost and nothing slows the first version.
 
-Two modes: **Plan** (steps 1–5, no code) and **Build** ("do T3", "next ticket").
-Skip this skill for small, clear changes (one file, one behaviour): just do them.
+Two modes: **Plan** (no code) and **Build** ("do T2", "next ticket", "build it").
+Skip this skill for small, clear changes: just do them.
+
+## Prioritise first
+
+Launch features come before everything else. Before planning, ask: does a shopper or seller need this to
+use the product? If not (CI, extra API styles, caching, rate limits, test setups, refactors, polish), it
+goes to `docs/later.md`, not into the plan. Infrastructure is added only when a feature needs it to work.
+
+## Fast first, improve later (the default)
+
+The first version of a feature is **simple, working and readable**, not complete:
+
+- Happy path plus the obvious failures (bad input → 400, not found → 404, out of stock). No rare edge cases.
+- One API style for new work: **GraphQL** (what the web reads). No REST twin unless asked.
+- Plain code over abstractions: no generic helpers, config options, or layers "for later".
+- Each shortcut gets a `// LATER: <what>` comment where it lives **and** a line in `docs/later.md`.
+- The user says "careful mode" for a feature that needs more (money, auth, orders): then add the edge
+  cases, the tests and the stops listed under each step below as *(careful)*.
 
 ## Plan mode
 
-### 1. Understand before asking
-- If a roadmap exists (`docs/roadmap.md`) and the user hasn't named what to build, ask which milestone is
-  next. Never pick it, or its scope, by assumption.
-- Restate the request in one sentence, the user-visible outcome.
-- Read `CLAUDE.md`, the features nearest to this one, and the code the feature will touch. Note the
-  patterns to copy (file paths), existing endpoints/components to reuse, and anything already half-built.
-- Check `docs/features/` for an existing spec of this feature; extend it rather than starting a second one.
+1. **Understand.** Restate the request in one sentence. Read `CLAUDE.md`, `docs/roadmap.md`, and the code the
+   feature touches (patterns to copy, things to reuse). If the user didn't name the milestone, ask.
+2. **Ask at most 3 questions**, only where two readings lead to different code, each with a default. Decide
+   the rest yourself and record it in **Decisions**.
+3. **Write the spec** from [template.md](template.md): about one screen long. Goal, 3–6 checkable outcomes,
+   the API contract (GraphQL types or REST path, inputs, outputs, errors), screens in a few lines each (a
+   wireframe only for a new, non-obvious layout; see [ui-questions.md](ui-questions.md)), out of scope, and
+   tickets. No edge-case essays.
+4. **Tickets = vertical slices.** One ticket delivers one thing the user can see working, from data to
+   screen (model → API → page), even if that's 5–10 files. A feature is usually **1–4 tickets**.
+   Order: what's needed to see something first (e.g. list → detail → add to cart → checkout).
+5. **Stop for review:** show the path, the outcomes, the decisions, the questions, the ticket list (one line
+   each). No code until the user approves.
 
-### 2. Ask only what you can't decide
-- At most 5 questions, only where two reasonable readings lead to different code (scope, behaviour,
-  data rules). Each with a recommended default, so the user can answer "defaults".
-- Everything else, decide yourself and record it under **Decisions** in the spec.
-- Ask with the question tool when available; never bury questions inside a long message.
-- **If the feature adds or redesigns a screen, read [ui-questions.md](ui-questions.md)** and settle the UI
-  questions too (purpose, data, actions, states, devices, design to match), up to 4 more questions.
-  Never design a screen from a one-line request.
+## Build mode
 
-### 3. Write the spec
-Create `docs/features/<feature-slug>.md` from [template.md](template.md). One page; be concrete.
-- **Acceptance criteria** are checkable statements ("signing in with a wrong password shows 'Invalid email
-  or password' and keeps the email filled"), never "works well". They become tests.
-- **API contract** before UI: method, path, request, response, status codes, error shape.
-- **Out of scope** is mandatory. It's what stops the feature from growing while it's being built.
-- **Screens:** one block per new or changed screen, with an ASCII wireframe and every state (format in
-  ui-questions.md). Frontend tickets point at their screen block.
-
-### 4. Split into tickets
-- A ticket is one layer of one thin slice: backend or frontend, about 1–3 files, finishable in one
-  session. Too big if it needs more than ~3 files, two skills, or more than one short look to review.
-- Every ticket ends with something the user can run and check themselves (a page that renders, an
-  endpoint that answers, a test that passes), with the exact command or URL in **Done when**. The user
-  checks it before the next ticket starts.
-- Grow features in small steps: the simplest working version first (e.g. a static list), then each
-  addition (error handling, validation, pagination) as its own ticket. Don't build later steps early.
-- Order: data/contract first, then backend endpoint, then frontend that uses it, then the next slice.
-  Each slice works end to end before the next begins. No "all backend, then all frontend".
-- Every ticket uses the ticket format in the template, written as a full prompt: someone (or a fresh
-  session) with only this file must be able to do it without asking anything.
-- Tests go **in** the ticket that adds the behaviour (Done when), never in a separate "write tests" ticket.
-- Docs go in the ticket too (`.claude/skills/DOCUMENTING.md`): a ticket that adds or changes an endpoint,
-  request field, response shape or error code has "`docs/backend/api/` updated" in Done when; one that changes
-  how to run or set up the app has "README updated". The milestone's last ticket checks the README is
-  still accurate.
-- A ticket that builds or changes a screen includes in Done when: matches the wireframe, every state
-  handled, keyboard-usable, and checked in the browser (a screenshot when the user asks for one).
-
-### Skill map: which skill and files each ticket uses
-Every ticket names exactly one **Skill** and the reference files it must **Read** (paths relative to
-`.claude/skills/`). Pick by what the ticket changes:
-
-| The ticket changes… | Skill | Also read |
-|---|---|---|
-| API routes, validators, services, repositories, models, migrations | `node-ts` | — |
-| …caching, queues, scheduled jobs, uploads, logging, health checks, shutdown, CI | `node-ts` | `node-ts/production.md` |
-| Components, hooks, services, types, forms, validation (frontend) | `react-ts` | — |
-| …a screen's layout, HTML, CSS, styling, UX | `react-ts` | `react-ts/ui.md` |
-| …the app's look: theme, design tokens, component styles | `react-ts` | `react-ts/ui.md`, `react-ts/themes.md` |
-| Any ticket that adds or changes tests (most do) | its skill | that skill's `testing.md` |
-| A bug, error or failing test found while building | `debug` (then back to the ticket's skill) | — |
-
-A ticket that needs two skills is two tickets. Planning itself, and any change to the spec, is `plan-feature`.
-
-### 5. Stop for review
-Show the user the file path, the Decisions, the open questions, and the ticket list (one line each).
-Ask them to edit or approve. **Write no code in Plan mode.** Approval sets the spec status to `approved`.
-
-## Build mode ("do T3", "next ticket")
-
-1. Read the spec and the ticket. "Next ticket" = the first `todo` ticket whose dependencies are `done`.
-   Refuse to start a ticket whose dependencies aren't done; say which ones are missing.
-2. Mark it `in-progress`. Load the ticket's **Skill** and read every file in **Read** before writing code.
-3. Do exactly the ticket: only the files in **Where**, copying the pattern in **Follow**, nothing from
-   **Out of scope**.
-4. **If the ticket turns out to be wrong** (missing file, contract doesn't work, hidden dependency): stop
-   and propose the smallest spec change. Apply it to the spec, with a Changelog line, only after the user
-   agrees. Never silently build something different from the spec.
-5. Hit a bug or a failing check you can't explain in one look? Switch to the `debug` method, fix the cause,
-   then come back to the ticket.
-6. Verify every **Done when** line, including the repo's checks (type-check, lint, tests, build, and
-   Prettier on the changed files).
-7. Mark it `done`, tick its acceptance boxes, then **stop**: summarise the diff (files + one line each),
-   note anything the next ticket should know, and name the next ticket. Don't start it unasked:
-   "finish the rest" still means one ticket, then stop; only run tickets back to back when the user
-   explicitly says to skip the checks.
-8. If anything went wrong in this ticket that a rule would have prevented, propose that rule (see `.claude/skills/GROWING.md`).
-   If it took real effort to work out, add a `docs/journal/` entry (see `.claude/skills/DOCUMENTING.md`).
-
-One ticket per session works best: `/clear` between tickets is safe because the spec holds all the state.
+1. Read the spec. "Next ticket" = first `todo` ticket whose dependencies are `done`.
+2. Load the ticket's skill (`node-ts`, `react-ts`, or both for a slice) and build it, simplest version.
+3. **Build the tickets back to back** unless the user said to stop after each *(careful: stop after each)*.
+   Mark each `done` as you go.
+4. If the spec turns out wrong, make the smallest change that works, note it in the spec's Changelog, and
+   tell the user at the end. Stop and ask only if it changes what the user sees.
+5. Hit a bug you can't explain in one look? Use the `debug` method, then carry on.
+6. **At the end of the feature, once:** `npm run check-types`, `npm run lint`, `npm run test` (existing tests
+   still pass), `npm run format:check` (fix with `npx prettier --write <files>`). Run the app and click
+   through the outcomes yourself where you can.
+7. **Tests:** only for logic where a bug costs money or data (prices, totals, stock, auth, orders): the happy
+   path and one failure. Nothing else needs a new test in the first version *(careful: a test per outcome)*.
+8. **Docs, once per feature:** `docs/backend/api/` for API changes, README if running the app changed,
+   `docs/later.md` for shortcuts, roadmap status. Journal entries and new skill rules only when the user asks.
+9. **Stop:** list what was built (files, one line each), the outcomes to check (URLs, queries), and the new
+   `later.md` items. The user checks it in the browser; their fixes are the next step.
 
 ## Rules
-- The spec is the source of truth. If the user changes their mind mid-build, update the spec first, then
-  the code.
-- Don't put implementation detail in the spec that the skills already decide (folder layout, naming). Put
-  only what is specific to this feature.
-- Keep specs after the feature ships: they explain *why* the code is the way it is.
+- The spec is the source of truth for *what*; keep it short. Don't repeat what the skills already decide.
+- Never build anything from Out of scope or `later.md` unasked; suggest it instead.
+- When a feature ships, summarise its outcomes and decisions in `docs/features/README.md` (the log of what's
+  built), move its shortcuts to `docs/later.md`, and delete the spec.
 
 ## Lessons
 <!-- Rules learned from real work, added only after the user approves (see .claude/skills/GROWING.md).
      Format: - YYYY-MM-DD: <rule> (why: <one clause>) -->
-- 2026-11-30: Tickets are about 1–3 files and each ends with something the user can run and check; ask
-  which milestone is next instead of assuming (why: big tickets left no human checkpoint between steps).
-- 2026-12-01: "Finish the rest" still means one ticket at a time with a stop for the user's check; run
-  tickets back to back only when told to skip the checks (why: the user tested mid-install and saw a false failure).
-- 2026-12-01: Every ticket's Done when includes Prettier on the changed files (`npx prettier --check <files>`)
-  next to lint, type-check, tests and build (why: a touched file failed formatting unnoticed).
-- 2026-12-01: Docs change with the code: API changes update `docs/backend/api/`, real problems get a
-  `docs/journal/` entry (why: the API contract and the lessons learned lived only in code and chat).
+- 2026-11-30: Ask which milestone is next instead of assuming (why: scope picked by assumption was wrong).
+- 2026-12-10: Fast first: vertical-slice tickets built back to back, one check at the end of the feature,
+  tests only for money/data logic, shortcuts logged in `docs/later.md`, launch features before infrastructure
+  (why: 13 milestones in 10 days delivered only product list and detail; the process cost more than the code).
+  Replaces the 2026-11-30 "1–3 files per ticket" and 2026-12-01 "one ticket at a time", "Prettier per
+  ticket" and "docs per ticket" rules.
+- 2026-12-11: One summary log of shipped features (`docs/features/README.md`) instead of keeping each
+  finished spec (why: the user wanted one file a new session can read, not seven long specs).

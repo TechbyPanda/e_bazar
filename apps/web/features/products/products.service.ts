@@ -1,15 +1,45 @@
-import type { Product, ProductListResponse } from "@repo/shared";
-import { env } from "@/config/env";
+import type { Product } from "@repo/shared";
+import { PRODUCTS_PAGE_SIZE } from "@/features/products/products.constants";
+import { postGraphql } from "@/lib/graphql";
 
-const PRODUCTS_PATH = "/api/v1/products";
+// Only what the home page shows: ProductCard's fields plus id for the list key, and the page numbers.
+export const PRODUCT_PAGE_QUERY =
+  "query HomeProducts($page: Int!, $limit: Int!) { productPage(page: $page, limit: $limit) { page total totalPages items { id name pricePaise imageUrl stock } } }";
 
-// Server-only: the browser never calls the API. Newest products first (the API's default limit).
-export async function getProducts(): Promise<Product[]> {
-  // no-store: a re-seed shows up on the next reload.
-  const response = await fetch(`${env.API_URL}${PRODUCTS_PATH}`, { cache: "no-store" });
-  if (!response.ok) {
-    throw new Error(`GET ${PRODUCTS_PATH} failed with status ${response.status}`);
-  }
-  const body = (await response.json()) as ProductListResponse;
-  return body.items;
+// Everything the detail page shows (it has no use for createdAt).
+export const PRODUCT_DETAIL_QUERY =
+  "query ProductDetail($id: ID!) { product(id: $id) { id name description pricePaise imageUrl stock } }";
+
+export type ProductSummary = Pick<Product, "id" | "name" | "pricePaise" | "imageUrl" | "stock">;
+
+export type ProductSummaryPage = {
+  items: ProductSummary[];
+  page: number;
+  total: number;
+  totalPages: number;
+};
+
+export type ProductDetails = Pick<
+  Product,
+  "id" | "name" | "description" | "pricePaise" | "imageUrl" | "stock"
+>;
+
+// Server-only: the browser never calls the API. Newest products first, PRODUCTS_PAGE_SIZE per page.
+export async function getProductPage(page: number): Promise<ProductSummaryPage> {
+  const data = await postGraphql<{ productPage: ProductSummaryPage }>(
+    "product page",
+    PRODUCT_PAGE_QUERY,
+    { page, limit: PRODUCTS_PAGE_SIZE },
+  );
+  return data.productPage;
+}
+
+// null: no product has this id (the API answers null for unknown and malformed ids alike).
+export async function getProduct(id: string): Promise<ProductDetails | null> {
+  const data = await postGraphql<{ product: ProductDetails | null }>(
+    "product",
+    PRODUCT_DETAIL_QUERY,
+    { id },
+  );
+  return data.product;
 }

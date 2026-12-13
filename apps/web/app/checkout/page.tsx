@@ -1,0 +1,33 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { ROUTES } from "@/constants/routes";
+import { getCart } from "@/features/cart/cart.service";
+import { CHECKOUT_LABELS } from "@/features/checkout/checkout.constants";
+import { getCustomer } from "@/features/checkout/checkout.service";
+import { CheckoutForm } from "@/features/checkout/components/CheckoutForm/CheckoutForm";
+import { OrderSummary } from "@/features/orders/components/OrderSummary/OrderSummary";
+import styles from "./checkout.module.css";
+
+export const metadata: Metadata = { title: "Checkout · e_bazar" };
+
+export default async function CheckoutPage() {
+  const [cart, customer] = await Promise.all([getCart(), getCustomer()]);
+  if (cart.items.length === 0) redirect(ROUTES.cart);
+
+  const lines = cart.items.map((item) => ({
+    key: item.product.id,
+    name: item.product.name,
+    quantity: item.quantity,
+    lineTotalPaise: item.lineTotalPaise,
+  }));
+
+  return (
+    <main className={styles.checkout}>
+      <h1 className={styles.title}>{CHECKOUT_LABELS.title}</h1>
+      <div className={styles.layout}>
+        <CheckoutForm customer={customer} />
+        <OrderSummary lines={lines} totalPaise={cart.totalPaise} />
+      </div>
+    </main>
+  );
+}

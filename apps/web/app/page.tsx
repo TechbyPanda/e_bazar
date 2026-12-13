@@ -4,15 +4,18 @@ import { ProductGrid } from "@/features/products/components/ProductGrid/ProductG
 import { ProductGridSkeleton } from "@/features/products/components/ProductGridSkeleton/ProductGridSkeleton";
 import { ProductsError } from "@/features/products/components/ProductsError/ProductsError";
 import { ProductsSection } from "@/features/products/components/ProductsSection/ProductsSection";
+import { parsePageParam } from "@/features/products/utils/parsePageParam";
 
-export default function Home() {
+export default async function Home({ searchParams }: PageProps<"/">) {
+  const page = parsePageParam((await searchParams).page);
+
   return (
     <main>
       <HomeBanner />
       <ProductsSection>
         <ProductsError>
           <Suspense fallback={<ProductGridSkeleton />}>
-            <ProductGrid />
+            <ProductGrid page={page} />
           </Suspense>
         </ProductsError>
       </ProductsSection>

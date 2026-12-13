@@ -166,7 +166,9 @@ One file-naming rule per repo (`task.service.ts` or `tasks.service.ts`, not both
 | Page wiring (hooks + routing) | Code, then one integration test | The flow end to end |
 | Spike / experiment | No test; delete it after | — |
 
-- Whatever the order, a change isn't done until a test proves it.
+- **Fast first (default, see `plan-feature`):** a first version needs new tests only for logic where a bug
+  costs money or data (price formatting, cart totals): happy path + one failure. Existing tests must
+  still pass. The table above is for careful mode and for logic that needs it.
 - Never edit a test just to make it pass. A test that changes needs its own reason.
 - **Before writing or fixing tests, read [testing.md](testing.md)** in this skill's folder: setup, naming,
   examples per layer, and how to debug a failure.
@@ -203,11 +205,13 @@ Run `git diff <base-branch>` and read every line as the reviewer:
 - [ ] New setting → `.env.example` and the README's run section.
 - [ ] Stack, folder, page or settings changed → `docs/frontend/README.md`; design token or component
   variant → `docs/frontend/design.md`.
-- [ ] Something unexpected took real effort → new `docs/journal/` entry + index row.
+- [ ] Docs are updated once per feature, at its end; journal entries only when the user asks.
 - [ ] No per-component docs: clear prop types and why-comments are enough.
 
 **Proof**
-- [ ] Type-check and lint pass (repo scripts, or `npx tsc --noEmit`); tests added or updated and passing.
+- [ ] Type-check and lint pass (repo scripts, or `npx tsc --noEmit`); existing tests pass; new tests only
+  for money/data logic (fast first).
+- [ ] Shortcuts taken are marked `// LATER:` and listed in `docs/later.md`.
 - [ ] Happy path and one failure path checked in the browser.
 
 ## Lessons

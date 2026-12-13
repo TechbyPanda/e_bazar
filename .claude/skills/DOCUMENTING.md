@@ -1,6 +1,6 @@
 # Documenting as you build
 
-Docs are written in the same change as the code they describe, never "later". They live in `docs/`, one
+Docs are updated once per feature, at its end, from the code (never left for "someday"). They live in `docs/`, one
 folder per area, one file per topic, with a `README.md` index in each folder so a person can scan and
 jump instead of scrolling. Copy this file along with the skill folders.
 
@@ -9,7 +9,9 @@ README.md                  what the project is, how to run it, links into docs/
 docs/
   README.md                index of everything below
   roadmap.md               milestones (new-project)
-  features/<milestone>.md  specs and tickets (plan-feature)
+  features/
+    README.md              log of shipped features: outcomes, decisions (spec summarised here, then deleted)
+    <milestone>.md         spec and tickets of the feature in progress (plan-feature)
   backend/
     README.md              stack, folders, request flow, settings, database, tests
     api/
@@ -31,7 +33,8 @@ docs/
 | Frontend stack, folder, page or settings                       | `docs/frontend/README.md`                                           |
 | Design theme, token or component variant                       | `docs/frontend/design.md`                                           |
 | How to run or set up the project                               | Root `README.md` (and `.env.example` for settings)                  |
-| Something unexpected took real effort to work out              | New `docs/journal/` entry + a row in its README                     |
+| Something unexpected took real effort, **and the user asks**   | New `docs/journal/` entry + a row in its README                     |
+| A shortcut taken in a first version (`// LATER:` in the code)  | A line in `docs/later.md`, under its feature                        |
 
 Area docs grow by **splitting, not lengthening**: when a section of an area README gets long (say over a
 screen), move it to its own file in that folder (e.g. `backend/database.md`) and link it from the README.

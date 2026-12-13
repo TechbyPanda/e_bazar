@@ -1,0 +1,37 @@
+/* Shapes mirror ProductDetail: square image, then name, price, stock and description lines. */
+.block,
+.line {
+  background: var(--color-skeleton);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.line {
+  width: 100%;
+  height: var(--space-4);
+  border-radius: var(--radius);
+}
+
+.title {
+  width: 70%;
+  height: var(--space-8);
+}
+
+.short {
+  width: 30%;
+}
+
+/* Read by screen readers, not shown. The global reduced-motion rule stops the pulse. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

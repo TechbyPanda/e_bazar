@@ -1,5 +1,7 @@
 # e_bazar
 
+[![CI](https://github.com/TechbyPanda/e_bazar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TechbyPanda/e_bazar/actions/workflows/ci.yml)
+
 A multi-vendor marketplace: sellers list products, buyers shop from many sellers in one cart.
 
 It's also a learning project, built in small verified steps toward a production-quality full-stack app: a
@@ -35,15 +37,17 @@ Next.js storefront. Progress is tracked in the [roadmap](docs/roadmap.md).
 npm install
 cp apps/api/.env.example apps/api/.env   # local settings for the API
 docker compose up -d --wait             # MongoDB 8 replica set on localhost:27017
-npm run seed -w api                     # 12 sample products (replaces existing ones)
+npm run seed -w api                     # 30 sample products (replaces existing ones)
 npm run dev                             # web on http://localhost:3000, API on http://localhost:4000
 ```
 
 Check the API: `curl localhost:4000/health` → `{"status":"ok"}`, and `curl localhost:4000/ready` →
 `{"status":"ready"}` once MongoDB is connected. After seeding, `curl "localhost:4000/api/v1/products?limit=2"`
-returns the two newest products.
+returns the two newest products. http://localhost:4000/graphql in a browser opens GraphiQL, to run GraphQL
+queries ([guide](docs/backend/graphql.md)).
 
-Check the web: open http://localhost:3000; the home page lists the seeded products under the banner.
+Check the web: open http://localhost:3000; the home page lists the seeded products under the banner, 12 per
+page with a pager below (`/?page=2`). Click a product to open its page (`/products/<id>`).
 
 ## Settings
 
@@ -62,16 +66,35 @@ The web reads `API_URL` (default `http://localhost:4000`, so no web settings fil
 | `npm run lint`        | ESLint, zero warnings allowed                                     |
 | `npm run check-types` | TypeScript type-check                                             |
 | `npm run test`        | API and web tests (first run downloads MongoDB for the API tests) |
-| `npm run format`      | Prettier write (`format:check` to verify)                         |
+| `npm run format`      | Prettier write; `format:check` verifies the whole repo            |
 
 One app only: add `-w api` or `-w web`, e.g. `npm run test -w api`. API only: `npm run seed -w api`
-replaces all products with 12 samples (needs Docker MongoDB; refuses in production).
+replaces all products with 30 samples (needs Docker MongoDB; refuses in production).
+
+## CI
+
+Every push to any branch, and every pull request into `main`, runs the
+[`CI` workflow](.github/workflows/ci.yml) on GitHub: `npm ci`, then `format:check`, `lint`, `check-types`,
+`test`, `build`, stopping at the first failure. The API tests use an in-memory MongoDB, so CI needs no Docker
+and no secrets. A newer push to the same branch cancels the run still in progress.
+
+Run the same checks locally, in the same order, before pushing:
+
+```sh
+npm run verify
+```
+
+**Require CI before merging into `main`** (a repo admin, once): on GitHub, open **Settings → Branches → Add
+branch protection rule** (or **Settings → Rules → Rulesets → New branch ruleset**), target `main`, tick
+**Require status checks to pass before merging**, search for and add the check
+**`Format, lint, type-check, test, build`** (the CI job's name), and save. GitHub lists a check only after it
+has run once on the repo.
 
 ## Docs
 
 - [Roadmap](docs/roadmap.md): milestones and status
-- Feature specs (`docs/features/`): the spec of the milestone in progress; finished ones are removed
-  (see git history)
+- [Features](docs/features/README.md): what's built, milestone by milestone, and the decisions behind it
+- [Later](docs/later.md): shortcuts and deferred work
 - [Backend](docs/backend/README.md): API stack, folders, request flow, settings, database, tests
 - [API reference](docs/backend/api/README.md): every endpoint, request, response and error code
 - [Frontend](docs/frontend/README.md): web stack, folders, pages; [design](docs/frontend/design.md)

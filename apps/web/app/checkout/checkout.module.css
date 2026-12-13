@@ -1,0 +1,30 @@
+.checkout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-4) var(--space-12);
+}
+
+.title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Mobile first: form, then summary; side by side from 48rem. */
+.layout {
+  display: grid;
+  gap: var(--space-8);
+}
+
+@media (min-width: 40rem) {
+  .checkout {
+    padding: var(--space-8) var(--space-8) var(--space-12);
+  }
+}
+
+@media (min-width: 48rem) {
+  .layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
