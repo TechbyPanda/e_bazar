@@ -93,8 +93,8 @@ has run once on the repo.
 ## Docs
 
 - [Roadmap](docs/roadmap.md): milestones and status
-- Feature specs (`docs/features/`): the spec of the milestone in progress; finished ones are removed
-  (see git history)
+- [Features](docs/features/README.md): what's built, milestone by milestone, and the decisions behind it
+- [Later](docs/later.md): shortcuts and deferred work
 - [Backend](docs/backend/README.md): API stack, folders, request flow, settings, database, tests
 - [API reference](docs/backend/api/README.md): every endpoint, request, response and error code
 - [Frontend](docs/frontend/README.md): web stack, folders, pages; [design](docs/frontend/design.md)

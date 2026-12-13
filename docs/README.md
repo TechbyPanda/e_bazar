@@ -3,7 +3,8 @@
 | Where                                    | What                                                                            |
 | ---------------------------------------- | ------------------------------------------------------------------------------- |
 | [roadmap.md](roadmap.md)                 | Milestones and their status                                                     |
-| `features/`                              | Spec of the milestone in progress (finished specs are removed; see git history) |
+| [later.md](later.md)                     | Shortcuts and deferred work, to pick up after launch features                   |
+| [features/](features/README.md)          | What's built: every shipped milestone, its decisions; plus the spec in progress |
 | [backend/](backend/README.md)            | API stack, folders, request flow, settings, database, tests                     |
 | [backend/graphql.md](backend/graphql.md) | GraphQL beginner's guide: schema, queries, resolvers, trying it in GraphiQL     |
 | [backend/api/](backend/api/README.md)    | API reference: conventions, error codes, every endpoint (one file per resource) |

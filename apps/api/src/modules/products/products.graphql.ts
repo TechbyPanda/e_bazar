@@ -1,7 +1,5 @@
-import { GraphQLError } from "graphql";
-import type { z } from "zod";
 import { NotFoundError } from "../../errors/AppError.ts";
-import { ERROR_CODES } from "../../errors/errorCodes.ts";
+import { toValidationError } from "../../graphql/errors.ts";
 import type { Product } from "./products.repository.ts";
 import * as productsService from "./products.service.ts";
 import { listProductsQuerySchema } from "./products.validator.ts";
@@ -45,16 +43,8 @@ type ProductsArgs = { limit?: number | null };
 type ProductPageArgs = { page?: number | null; limit?: number | null };
 type ProductArgs = { id: string };
 
-// "limit must be a whole number between 1 and 50": the field name plus the same Zod message REST sends.
-function toValidationError(error: z.ZodError) {
-  const message = error.issues
-    .map((issue) => `${issue.path.join(".")} ${issue.message}`)
-    .join("; ");
-  return new GraphQLError(message, { extensions: { code: ERROR_CODES.VALIDATION_ERROR } });
-}
-
 // createdAt leaves as ISO 8601 text, the same as the REST response, not as the library's Date conversion.
-function toGraphqlProduct(product: Product) {
+export function toGraphqlProduct(product: Product) {
   return { ...product, createdAt: product.createdAt.toISOString() };
 }
 

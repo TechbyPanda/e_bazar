@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { AddToCartButton } from "@/features/cart/components/AddToCartButton/AddToCartButton";
 import { ProductDetail } from "@/features/products/components/ProductDetail/ProductDetail";
 import { getProduct } from "@/features/products/products.service";
 
@@ -10,7 +11,10 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
 
   return (
     <main>
-      <ProductDetail product={product} />
+      <ProductDetail
+        product={product}
+        actions={<AddToCartButton productId={product.id} isOutOfStock={product.stock === 0} />}
+      />
     </main>
   );
 }

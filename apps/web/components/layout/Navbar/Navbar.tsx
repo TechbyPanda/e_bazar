@@ -1,11 +1,22 @@
 import Link from "next/link";
 import { ROUTES } from "@/constants/routes";
+import { getCart } from "@/features/cart/cart.service";
 import styles from "./Navbar.module.css";
 
-// Placeholder until the cart milestone provides the real count.
-const PLACEHOLDER_CART_COUNT = 0;
+// The Navbar is on every page, including error pages, so a cart that fails to load must not break it:
+// the link still works and the cart page itself shows the failure. null = count unknown, no badge.
+async function getCartCount(): Promise<number | null> {
+  try {
+    return (await getCart()).itemCount;
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
 
-export function Navbar() {
+export async function Navbar() {
+  const cartCount = await getCartCount();
+
   return (
     <header className={styles.header}>
       <nav className={styles.nav} aria-label="Main">
@@ -22,12 +33,14 @@ export function Navbar() {
             <Link
               href={ROUTES.cart}
               className={styles.link}
-              aria-label={`Cart, ${PLACEHOLDER_CART_COUNT} items`}
+              aria-label={cartCount === null ? "Cart" : `Cart, ${cartCount} items`}
             >
               Cart
-              <span className={styles.badge} aria-hidden="true">
-                {PLACEHOLDER_CART_COUNT}
-              </span>
+              {cartCount !== null && (
+                <span className={styles.badge} aria-hidden="true">
+                  {cartCount}
+                </span>
+              )}
             </Link>
           </li>
         </ul>

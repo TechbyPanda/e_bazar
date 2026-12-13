@@ -11,4 +11,5 @@ npm run build -w web
 npm run lint -w web
 ```
 
-No settings yet. The web app doesn't call the API until M9 (products on the home page).
+The pages read from the API (`API_URL`, default `http://localhost:4000`; see [.env.example](.env.example)),
+so start it too: `npm run dev` from the root runs both.

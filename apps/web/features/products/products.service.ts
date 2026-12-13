@@ -1,8 +1,6 @@
 import type { Product } from "@repo/shared";
-import { env } from "@/config/env";
 import { PRODUCTS_PAGE_SIZE } from "@/features/products/products.constants";
-
-const GRAPHQL_PATH = "/graphql";
+import { postGraphql } from "@/lib/graphql";
 
 // Only what the home page shows: ProductCard's fields plus id for the list key, and the page numbers.
 export const PRODUCT_PAGE_QUERY =
@@ -25,45 +23,6 @@ export type ProductDetails = Pick<
   Product,
   "id" | "name" | "description" | "pricePaise" | "imageUrl" | "stock"
 >;
-
-type GraphqlError = { message: string };
-
-// GraphQL answers data, or errors (data null or partial): errors is checked first, so data is set after it.
-type GraphqlResponse<TData> = {
-  data: TData;
-  errors?: GraphqlError[];
-};
-
-// Sends one query; throws on a non-OK status or any GraphQL error, so callers only see real data.
-// `name` labels the error ("product query failed: ...").
-async function postGraphql<TData>(
-  name: string,
-  query: string,
-  variables: Record<string, unknown>,
-): Promise<TData> {
-  const response = await fetch(`${env.API_URL}${GRAPHQL_PATH}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      // GraphQL over HTTP: with this media type, a query the server can't run answers 400, not 200.
-      Accept: "application/graphql-response+json",
-    },
-    body: JSON.stringify({ query, variables }),
-    // no-store: a re-seed shows up on the next reload.
-    cache: "no-store",
-  });
-  if (!response.ok) {
-    throw new Error(`POST ${GRAPHQL_PATH} failed with status ${response.status}`);
-  }
-
-  const body = (await response.json()) as GraphqlResponse<TData>;
-  // A failed resolver still answers 200, so the errors array is the only sign something went wrong.
-  if (body.errors) {
-    const messages = body.errors.map((error) => error.message).join("; ");
-    throw new Error(`${name} query failed: ${messages}`);
-  }
-  return body.data;
-}
 
 // Server-only: the browser never calls the API. Newest products first, PRODUCTS_PAGE_SIZE per page.
 export async function getProductPage(page: number): Promise<ProductSummaryPage> {

@@ -59,3 +59,20 @@ export async function findProductById(id: string): Promise<Product | null> {
 export function countProducts(): Promise<number> {
   return ProductModel.countDocuments();
 }
+
+// Products whose id is in the list; ids with no product are simply missing from the result.
+export async function findProductsByIds(ids: string[]): Promise<Product[]> {
+  const docs = await ProductModel.find({ _id: { $in: ids.filter((id) => isValidObjectId(id)) } })
+    .select(PRODUCT_FIELDS)
+    .lean();
+  return docs.map(toProduct);
+}
+
+// Atomic: reduces stock only if at least `quantity` is left. false = not enough stock (nothing changed).
+export async function decrementStock(id: string, quantity: number): Promise<boolean> {
+  const result = await ProductModel.updateOne(
+    { _id: id, stock: { $gte: quantity } },
+    { $inc: { stock: -quantity } },
+  );
+  return result.modifiedCount === 1;
+}

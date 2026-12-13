@@ -1,12 +1,24 @@
-// Replaces every product with the samples below. Local development only: `npm run seed -w api`.
+// Replaces every product with the samples below and resets the demo buyer (with an empty cart). Local development only: `npm run seed -w api`.
 import mongoose from "mongoose";
 import { env } from "../config/env.ts";
 import { DB_SERVER_SELECTION_TIMEOUT_MS } from "../constants/server.ts";
+import { CartModel } from "../modules/cart/cart.model.ts";
 import { ProductModel } from "../modules/products/products.model.ts";
+import { DEMO_USER_ID } from "../modules/users/users.constants.ts";
+import { UserModel } from "../modules/users/users.model.ts";
 
 function imageFor(slug: string) {
   return `https://picsum.photos/seed/${slug}/600/600`;
 }
+
+// "The signed-in user" until sign-in exists (see users.constants.ts).
+const DEMO_USER = {
+  _id: DEMO_USER_ID,
+  name: "Asha Verma",
+  email: "asha@example.com",
+  phone: "9876543210",
+  address: "12 MG Road, Indiranagar, Bengaluru 560038",
+};
 
 const SAMPLE_PRODUCTS = [
   {
@@ -243,7 +255,10 @@ async function seed() {
     await ProductModel.deleteMany({});
     await ProductModel.insertMany(SAMPLE_PRODUCTS);
     await ProductModel.createIndexes();
-    console.info(`Seeded ${SAMPLE_PRODUCTS.length} products`);
+    await UserModel.deleteMany({ _id: DEMO_USER_ID });
+    await UserModel.create(DEMO_USER);
+    await CartModel.deleteMany({ userId: DEMO_USER_ID });
+    console.info(`Seeded ${SAMPLE_PRODUCTS.length} products and the demo buyer`);
   } catch (err) {
     console.error(err);
     process.exitCode = 1;

@@ -1,0 +1,76 @@
+"use client";
+
+import { useActionState } from "react";
+import { placeOrderAction } from "@/features/checkout/checkout.actions";
+import {
+  ADDRESS_MAX_LENGTH,
+  CHECKOUT_LABELS,
+  NAME_MAX_LENGTH,
+  PHONE_PATTERN,
+} from "@/features/checkout/checkout.constants";
+import type { Customer, PlaceOrderState } from "@/features/checkout/checkout.types";
+import styles from "./CheckoutForm.module.css";
+
+const INITIAL_STATE: PlaceOrderState = { error: null };
+
+type CheckoutFormProps = {
+  customer: Customer;
+};
+
+// LATER: field-by-field error messages; today the browser's required/pattern checks and one API message.
+export function CheckoutForm({ customer }: CheckoutFormProps) {
+  const [state, formAction, isPending] = useActionState(placeOrderAction, INITIAL_STATE);
+
+  return (
+    <form action={formAction} className={styles.form}>
+      <h2 className={styles.title}>{CHECKOUT_LABELS.delivery}</h2>
+      <label className={styles.field}>
+        {CHECKOUT_LABELS.name}
+        <input
+          name="name"
+          defaultValue={customer.name}
+          required
+          maxLength={NAME_MAX_LENGTH}
+          autoComplete="name"
+          className={styles.input}
+        />
+      </label>
+      <label className={styles.field}>
+        {CHECKOUT_LABELS.phone}
+        <input
+          name="phone"
+          type="tel"
+          defaultValue={customer.phone}
+          required
+          pattern={PHONE_PATTERN}
+          inputMode="numeric"
+          autoComplete="tel-national"
+          className={styles.input}
+        />
+      </label>
+      <label className={styles.field}>
+        {CHECKOUT_LABELS.address}
+        <textarea
+          name="address"
+          defaultValue={customer.address}
+          required
+          maxLength={ADDRESS_MAX_LENGTH}
+          rows={3}
+          autoComplete="street-address"
+          className={styles.input}
+        />
+      </label>
+      <p className={styles.payment}>
+        {CHECKOUT_LABELS.payment}: <strong>{CHECKOUT_LABELS.cashOnDelivery}</strong>
+      </p>
+      {state.error && (
+        <p role="alert" className={styles.error}>
+          {state.error}
+        </p>
+      )}
+      <button type="submit" className={styles.submit} disabled={isPending}>
+        {isPending ? CHECKOUT_LABELS.placing : CHECKOUT_LABELS.placeOrder}
+      </button>
+    </form>
+  );
+}

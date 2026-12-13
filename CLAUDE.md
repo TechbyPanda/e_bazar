@@ -11,6 +11,10 @@ in `docs/README.md`).
 - npm workspaces + Turborepo, Node >= 24: `apps/api` (Express + Mongoose), `apps/web` (Next.js),
   `packages/*` (shared code and configs).
 - Plan: `docs/roadmap.md` (milestones), `docs/features/<milestone>.md` (spec + tickets, via `plan-feature`).
+- What's built and why: `docs/features/README.md` (one log of shipped milestones; read it first in a new
+  session). A shipped spec is summarised there, then deleted.
+- Speed: fast first. Launch features (list, detail, cart, checkout) before infrastructure; simplest working
+  version, shortcuts marked `// LATER:` and listed in `docs/later.md`. New API work is GraphQL only.
 
 ## Commands (from the repo root)
 

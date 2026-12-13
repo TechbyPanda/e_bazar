@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { Product } from "@repo/shared";
 import { FIRST_PAGE, PRODUCT_DETAIL_LABELS } from "@/features/products/products.constants";
 import { formatPrice } from "@/features/products/utils/formatPrice";
@@ -13,9 +14,11 @@ const BACK_HREF = getPageHref(FIRST_PAGE);
 
 type ProductDetailProps = {
   product: Pick<Product, "name" | "description" | "pricePaise" | "imageUrl" | "stock">;
+  // Buttons shown under the stock line (the page passes Add to cart).
+  actions?: ReactNode;
 };
 
-export function ProductDetail({ product }: ProductDetailProps) {
+export function ProductDetail({ product, actions }: ProductDetailProps) {
   const isOutOfStock = product.stock === 0;
 
   return (
@@ -43,6 +46,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
           ) : (
             <p className={styles.inStock}>{PRODUCT_DETAIL_LABELS.inStock}</p>
           )}
+          {actions}
           <p className={styles.description}>{product.description}</p>
         </div>
       </div>

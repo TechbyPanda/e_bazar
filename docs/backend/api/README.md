@@ -35,8 +35,11 @@ Every error, from any endpoint, has the same shape:
 | ------ | ------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | 400    | `VALIDATION_ERROR`  | Query or path has a bad value, or the query an unknown parameter; `details` lists each field | `Invalid query` / `Invalid path parameters`                  |
 | 400    | `INVALID_JSON`      | Body is not valid JSON                                                                       | `Request body is not valid JSON`                             |
+| 401    | `UNAUTHENTICATED`   | (GraphQL) The signed-in user doesn't exist; today: the demo buyer isn't seeded               | `Sign in required`                                           |
 | 404    | `NOT_FOUND`         | No route matches the method and path; or the resource doesn't exist                          | `Route <METHOD> <path> not found` / e.g. `Product not found` |
 | 413    | `PAYLOAD_TOO_LARGE` | Body is over 100 KB                                                                          | `Request body is too large`                                  |
+| 409    | `OUT_OF_STOCK`      | (GraphQL) Cart or order quantity above the stock                                             | e.g. `Only 2 left of Tote`                                   |
+| 400    | `EMPTY_CART`        | (GraphQL) Place order with an empty cart                                                     | `Your cart is empty`                                         |
 | 500    | `INTERNAL_ERROR`    | Anything unexpected; the real error is only logged                                           | `Something went wrong`                                       |
 | 503    | `NOT_READY`         | The database is not reachable (from `/ready`)                                                | `Database is not reachable`                                  |
 
@@ -45,13 +48,14 @@ doesn't exist.
 
 ## Endpoints
 
-| Method | Path                   | Purpose                                                                           | Auth   | Docs                                           |
-| ------ | ---------------------- | --------------------------------------------------------------------------------- | ------ | ---------------------------------------------- |
-| GET    | `/health`              | Liveness: the process is up                                                       | public | [health.md](health.md#get-health)              |
-| GET    | `/ready`               | Readiness: MongoDB is connected                                                   | public | [health.md](health.md#get-ready)               |
-| GET    | `/api/v1/products`     | Newest products, paged (`page`; `limit` default 20, max 50)                       | public | [products.md](products.md#get-apiv1products)   |
-| GET    | `/api/v1/products/:id` | One product; 404 when unknown                                                     | public | [products.md](products.md#get-apiv1productsid) |
-| POST   | `/graphql`             | GraphQL: `productPage`, `product(id)`, `products` (deprecated); `GET ?query=` too | public | [graphql.md](graphql.md#post-graphql)          |
+| Method | Path                   | Purpose                                                                                                          | Auth      | Docs                                           |
+| ------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------- | --------- | ---------------------------------------------- |
+| GET    | `/health`              | Liveness: the process is up                                                                                      | public    | [health.md](health.md#get-health)              |
+| GET    | `/ready`               | Readiness: MongoDB is connected                                                                                  | public    | [health.md](health.md#get-ready)               |
+| GET    | `/api/v1/products`     | Newest products, paged (`page`; `limit` default 20, max 50)                                                      | public    | [products.md](products.md#get-apiv1products)   |
+| GET    | `/api/v1/products/:id` | One product; 404 when unknown                                                                                    | public    | [products.md](products.md#get-apiv1productsid) |
+| POST   | `/graphql`             | GraphQL: `productPage`, `product(id)`, `products` (deprecated); `GET ?query=` too                                | public    | [graphql.md](graphql.md#post-graphql)          |
+| POST   | `/graphql`             | Cart, checkout, orders: `me`, `cart`, `order(id)`, `addToCart`, `updateCartItem`, `removeFromCart`, `placeOrder` | demo user | [cart-orders.md](cart-orders.md)               |
 
 Adding a resource: create `<resource>.md` (format in
 [`.claude/skills/DOCUMENTING.md`](../../../.claude/skills/DOCUMENTING.md)) and add its rows here.

@@ -24,8 +24,8 @@ export const listProductsQuerySchema = z.strictObject({
 
 export type ListProductsQuery = z.infer<typeof listProductsQuerySchema>;
 
-export const productIdParamsSchema = z.object({
-  id: z.string().regex(PRODUCT_ID_PATTERN, { error: PRODUCT_ID_MESSAGE }),
-});
+export const productIdSchema = z.string().regex(PRODUCT_ID_PATTERN, { error: PRODUCT_ID_MESSAGE });
+
+export const productIdParamsSchema = z.object({ id: productIdSchema });
 
 export type ProductIdParams = z.infer<typeof productIdParamsSchema>;

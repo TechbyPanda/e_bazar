@@ -200,7 +200,9 @@ Backend contracts are usually known up front, so most backend work can be test-f
 | Bug fix | Failing test first, always | It reproduces the bug, then passes |
 | Spike / experiment | No test; delete it after | — |
 
-- Whatever the order, a change isn't done until a test proves it.
+- **Fast first (default, see `plan-feature`):** a first version needs new tests only for logic where a bug
+  costs money or data (prices, totals, stock, auth, orders): happy path + one failure. Existing tests must
+  still pass. The table above is for careful mode and for logic that needs it.
 - Never edit a test just to make it pass. A test that changes needs its own reason.
 - **Before writing or fixing tests, read [testing.md](testing.md)** in this skill's folder: setup, naming,
   examples per layer, and how to debug a failure.
@@ -241,10 +243,11 @@ Run `git diff <base-branch>` and read every line as the reviewer:
   and its README's endpoint/error tables updated in this change, from the code.
 - [ ] New setting → `.env.example` and the README's run section.
 - [ ] Stack, folder, DB or test setup changed → `docs/backend/README.md`.
-- [ ] Something unexpected took real effort → new `docs/journal/` entry + index row.
+- [ ] Docs are updated once per feature, at its end; journal entries only when the user asks.
 
 **Proof**
-- [ ] Type-check and lint pass; tests added or updated, including failure paths, and passing.
+- [ ] Type-check and lint pass; existing tests pass; new tests for money/data logic (fast first).
+- [ ] Shortcuts taken are marked `// LATER:` and listed in `docs/later.md`.
 
 ## Lessons
 <!-- Rules learned from real work, added only after the user approves (see .claude/skills/GROWING.md).

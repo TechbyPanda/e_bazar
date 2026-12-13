@@ -26,3 +26,31 @@ export class NotFoundError extends AppError {
     this.name = "NotFoundError";
   }
 }
+
+export class ValidationError extends AppError {
+  constructor(message: string) {
+    super(400, ERROR_CODES.VALIDATION_ERROR, message);
+    this.name = "ValidationError";
+  }
+}
+
+export class UnauthenticatedError extends AppError {
+  constructor(message: string) {
+    super(401, ERROR_CODES.UNAUTHENTICATED, message);
+    this.name = "UnauthenticatedError";
+  }
+}
+
+export class OutOfStockError extends AppError {
+  constructor(message: string) {
+    super(409, ERROR_CODES.OUT_OF_STOCK, message);
+    this.name = "OutOfStockError";
+  }
+}
+
+export class EmptyCartError extends AppError {
+  constructor(message: string) {
+    super(400, ERROR_CODES.EMPTY_CART, message);
+    this.name = "EmptyCartError";
+  }
+}

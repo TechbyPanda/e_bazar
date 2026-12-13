@@ -2,8 +2,10 @@
 
 A multi-vendor marketplace: sellers list products, buyers shop from many sellers in one cart.
 
-Each milestone is planned in detail (`docs/features/<milestone>.md`) only when it is next, after we agree
-on its scope. Each ticket inside it is small (about 1–3 files) and ends with something you can run and check.
+Each milestone is planned (`docs/features/<milestone>.md`) only when it is next, after we agree on its scope.
+**Fast first:** launch features (list → detail → cart → checkout) come before infrastructure; each is built
+as the simplest working version, and refinements go to [later.md](later.md). Tickets are vertical slices
+(data → API → page) that you can click through.
 
 ## Decisions (from the kickoff)
 
@@ -19,29 +21,26 @@ on its scope. Each ticket inside it is small (about 1–3 files) and ends with s
 
 Status: `done` · `next` · `planned` · `later`
 
-| #   | Milestone                     | Goal: what you can check when it's done                                                    | Status |
-| --- | ----------------------------- | ------------------------------------------------------------------------------------------ | ------ |
-| M1  | Repo skeleton                 | `npm install`, build, lint, type-check pass; MongoDB starts in Docker                      | done   |
-| M2  | Web runs                      | `npm run dev` → `localhost:3000` shows a navbar and a banner (dummy content)               | done   |
-| M3  | API runs                      | `npm run dev` → `GET localhost:4000/health` answers `{ "status": "ok" }`                   | done   |
-| M4  | API error handling            | Unknown route → 404, broken JSON → 400, too large → 413, crash → 500, one error shape      | done   |
-| M5  | API settings check            | API refuses to start with a clear message when a setting is missing                        | done   |
-| M6  | Database connection           | API connects to MongoDB; `GET /ready` says whether the DB is reachable                     | done   |
-| M7  | API tests setup               | `npm run test` runs API tests for `/health` and `/ready` (no Docker needed)                | done   |
-| M8  | Products: list (simplest)     | Seeded products come from `GET /api/v1/products`; bad query → 400 with field details (Zod) | done   |
-| M9  | Products on the web           | Home page lists products from the API (loading / error / empty states)                     | done   |
-| M10 | Web tests setup               | `npm run test` runs one web component test                                                 | done   |
-| M11 | GraphQL: products query       | `POST /graphql` answers a `products` query; the home page reads products through it        | done   |
-| M12 | Products: detail + pagination | Product page by id; list is paginated                                                      | done   |
-| M13 | CI                            | Every push runs lint, type-check, tests and build on GitHub                                | done   |
-| M14 | Auth                          | Sign up, sign in, sign out; protected pages                                                | later  |
-| M15 | Seller onboarding             | A buyer can become a seller with a store profile                                           | later  |
-| M16 | Seller product management     | Sellers create, edit and remove their own products (with images)                           | later  |
-| M17 | Search and categories         | Buyers filter and search products                                                          | later  |
-| M18 | Cart                          | Add items from several sellers to one cart                                                 | later  |
-| M19 | Checkout and payments         | Place an order and pay (test mode)                                                         | later  |
-| M20 | Orders                        | Orders split per seller; buyer order history; seller order management                      | later  |
-| M21 | Reviews, admin, payouts       | Ratings, moderation, seller payouts                                                        | later  |
+| #   | Milestone                                  | Goal: what you can check when it's done                                                                           | Status |
+| --- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | ------ |
+| M1  | Repo skeleton                              | `npm install`, build, lint, type-check pass; MongoDB starts in Docker                                             | done   |
+| M2  | Web runs                                   | `npm run dev` → `localhost:3000` shows a navbar and a banner (dummy content)                                      | done   |
+| M3  | API runs                                   | `npm run dev` → `GET localhost:4000/health` answers `{ "status": "ok" }`                                          | done   |
+| M4  | API error handling                         | Unknown route → 404, broken JSON → 400, too large → 413, crash → 500, one error shape                             | done   |
+| M5  | API settings check                         | API refuses to start with a clear message when a setting is missing                                               | done   |
+| M6  | Database connection                        | API connects to MongoDB; `GET /ready` says whether the DB is reachable                                            | done   |
+| M7  | API tests setup                            | `npm run test` runs API tests for `/health` and `/ready` (no Docker needed)                                       | done   |
+| M8  | Products: list (simplest)                  | Seeded products come from `GET /api/v1/products`; bad query → 400 with field details (Zod)                        | done   |
+| M9  | Products on the web                        | Home page lists products from the API (loading / error / empty states)                                            | done   |
+| M10 | Web tests setup                            | `npm run test` runs one web component test                                                                        | done   |
+| M11 | GraphQL: products query                    | `POST /graphql` answers a `products` query; the home page reads products through it                               | done   |
+| M12 | Products: detail + pagination              | Product page by id; list is paginated                                                                             | done   |
+| M13 | CI                                         | Every push runs format, lint, type-check, tests and build on GitHub; README shows the badge                       | done   |
+| M14 | Cart, checkout and place order             | Add to cart; cart page; checkout with delivery details (cash on delivery); place order saves it and reduces stock | done   |
+| M15 | Auth                                       | Sign up, sign in, sign out; replaces the demo buyer                                                               | next   |
+| M17 | Sellers and their products                 | A buyer becomes a seller; sellers add, edit and remove their products (with images)                               | later  |
+| M18 | Search and categories                      | Buyers filter and search products                                                                                 | later  |
+| M19 | Orders per seller, reviews, admin, payouts | Seller order management, ratings, moderation, payouts                                                             | later  |
 
 The design system (Clean Material tokens) grows with M2 and M9. A Claude setup milestone (`CLAUDE.md`,
 hooks) is added once the API and web both run.
@@ -69,5 +68,12 @@ hooks) is added once the API and web both run.
   (`page`, totals; `productPage`, `products` deprecated) and product detail (`GET /api/v1/products/:id`,
   `product(id)`); the home page pages 12 at a time with a numbered pager; `/products/<id>` with loading, error
   and not-found states (a soft 404, chosen over losing the loading state); seed of 30 products. M13 is next.
-- 2026-12-11 — M13 done (`docs/features/m13-ci.md`): CI workflow on every push, `npm run verify`, README CI
-  badge and section with the steps to require CI on `main`.
+- 2026-12-10 — Switched to fast first (`plan-feature`): launch features before infrastructure, short specs,
+  vertical-slice tickets built back to back, tests only for money/data logic, shortcuts in `docs/later.md`,
+  new API work in GraphQL only. M13 closed with T3 (README CI docs) and the ESLint-TypeScript gap moved to
+  `later.md`. Milestones regrouped by launch order: Cart (M14), Auth (M15), Checkout and orders (M16), then
+  sellers, search, and the rest.
+- 2026-12-10 — M14 done (`docs/features/m14-cart-checkout-orders.md`), the first fast-first feature: cart in
+  MongoDB, checkout and place order over GraphQL, a seeded demo buyer in place of sign-in, Server Actions on
+  the web. Former M16 (checkout and orders) merged into it; Auth is next and replaces the demo buyer.
+- 2026-12-11 — M13 T3 done: README CI badge and section (`npm run verify`, steps to require CI on `main`).
