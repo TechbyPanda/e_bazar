@@ -19,17 +19,17 @@ comes later, when client state (the cart) needs it.
 
 ## Folders (`apps/web`)
 
-| Path                 | What                                                                                                                 |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `app/`               | Routes and the root layout only                                                                                      |
-| `app/globals.css`    | Design tokens (colours, spacing, radius, shadow, font) and base styles                                               |
-| `app/fonts/`         | Self-hosted Roboto                                                                                                   |
-| `components/ui/`     | Small shared form pieces: `TextField`, `SubmitButton`, `FormError`                                                   |
-| `components/layout/` | App-wide chrome rendered by the root layout (`Navbar`)                                                               |
-| `features/<name>/`   | Code for one feature, e.g. `features/home/components/HomeBanner`                                                     |
-| `constants/`         | Shared constants, `routes.ts`, `app.ts` (the shop's name)                                                            |
-| `lib/`               | App-wide helpers: `graphql.ts`, `session.ts` (the session cookie), `toErrorMessage.ts`, `hooks/useDebouncedValue.ts` |
-| `config/env.ts`      | Settings: the only place that reads `process.env`                                                                    |
+| Path                 | What                                                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `app/`               | Routes and the root layout only                                                                                                       |
+| `app/globals.css`    | Design tokens (colours, spacing, radius, shadow, font) and base styles                                                                |
+| `app/fonts/`         | Self-hosted Roboto                                                                                                                    |
+| `components/ui/`     | Small shared form pieces: `TextField`, `TextAreaField` (both on `FieldShell`), `SubmitButton`, `FormError`                            |
+| `components/layout/` | App-wide chrome rendered by the root layout (`Navbar`)                                                                                |
+| `features/<name>/`   | Code for one feature, e.g. `features/home/components/HomeBanner`                                                                      |
+| `constants/`         | Shared constants, `routes.ts`, `app.ts` (the shop's name)                                                                             |
+| `lib/`               | App-wide helpers: `graphql.ts`, `session.ts` (the session cookie), `toErrorMessage.ts`, `formatDate.ts`, `hooks/useDebouncedValue.ts` |
+| `config/env.ts`      | Settings: the only place that reads `process.env`                                                                                     |
 
 Types shared with the API (e.g. `Product`) come from `@repo/shared` (`packages/shared/src`).
 
@@ -37,16 +37,20 @@ Each component is a folder: `Name/Name.tsx` + `Name/Name.module.css`.
 
 ## Pages
 
-| Path             | What                                                      | Status                  |
-| ---------------- | --------------------------------------------------------- | ----------------------- |
-| `/`              | Home: banner, latest products, 12 per page (`?page=N`)    | done (M9, paged in M12) |
-| `/products`      | All products, 12 per page, with search (`?q=`, `?page=N`) | done (M18a)             |
-| `/products/<id>` | Product detail                                            | done (M12)              |
-| `/sign-in`       | Sign in (`?next=` is the path to return to)               | done (M15)              |
-| `/sign-up`       | Create an account (`?next=` too)                          | done (M15)              |
-| `/cart`          | Cart                                                      | done (M14)              |
-| `/checkout`      | Delivery details, place order                             | done (M14)              |
-| `/orders/<id>`   | A placed order                                            | done (M14)              |
+| Path                               | What                                                         | Status                  |
+| ---------------------------------- | ------------------------------------------------------------ | ----------------------- |
+| `/`                                | Home: banner, latest products, 12 per page (`?page=N`)       | done (M9, paged in M12) |
+| `/products`                        | All products, 12 per page, with search (`?q=`, `?page=N`)    | done (M18a)             |
+| `/products/<id>`                   | Product detail                                               | done (M12)              |
+| `/sign-in`                         | Sign in (`?next=` is the path to return to)                  | done (M15)              |
+| `/sign-up`                         | Create an account (`?next=` too)                             | done (M15)              |
+| `/cart`                            | Cart                                                         | done (M14)              |
+| `/checkout`                        | Delivery details, place order                                | done (M14)              |
+| `/orders/<id>`                     | A placed order                                               | done (M14)              |
+| `/admin`                           | Overview: orders, sales, products, customers, running low    | done (M16)              |
+| `/admin/products`, `/new`, `/<id>` | List, add and edit products; add stock; hide                 | done (M16)              |
+| `/admin/orders`                    | Everyone's orders (`?status=`), one button for the next step | done (M16)              |
+| `/admin/customers`                 | Customers and their number of orders                         | done (M16)              |
 
 Every link path comes from `constants/routes.ts`; never hard-code a path in a component.
 
@@ -112,6 +116,19 @@ Two columns from 48rem, one below.
 - **Pages that need an account** (`/cart`, `/checkout`, `/orders/<id>`) start with `requireSignIn(path)`; Server Actions use
   `redirectIfSignedOut`. Both go to `/sign-in?next=<path>`. From `Add to cart`, that is the product page.
 - **Sign out:** ends the session in the API and deletes the cookie. If the API is down, the cookie still goes.
+
+### Admin (`features/admin`, `app/admin`)
+
+- **Access:** every page starts with `requireAdminPage(path)`: guests go to sign in, customers get a real 404. The tab title
+  (`getAdminMetadata`) and the menu (`app/admin/layout.tsx`) also appear only for an admin. That only decides what to
+  show; the API checks the role on every operation.
+- **No `loading.tsx` there:** it would start streaming before the check, and a customer would get status 200. Each page
+  puts `<Suspense>` around its table instead. `app/admin/error.tsx` shows `Try again`.
+- **Product form:** `parseProductForm` checks everything typed and gives each field its own message; the first wrong field
+  gets focus and the typed values stay. `parsePrice` turns `1,299.50` into paise without decimal maths.
+- **Pictures:** `ProductImage` lets Next.js resize only hosts approved in `next.config.js`. Any other link loads as it is, so
+  our server never fetches an address someone typed in.
+- **Tables** become cards below 64rem (`styles/admin.module.css`).
 
 ## Design
 

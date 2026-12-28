@@ -74,3 +74,27 @@ export async function saveAdmin({
   ).lean();
   return doc._id.toString();
 }
+
+// What the admin sees of a customer.
+export type Customer = Pick<User, "id" | "name" | "email"> & { createdAt: Date };
+
+const CUSTOMER_FILTER = { role: "CUSTOMER" } as const;
+
+export async function listCustomers(option: { skip: number; limit: number }): Promise<Customer[]> {
+  const docs = await UserModel.find(CUSTOMER_FILTER)
+    .select("name email createdAt")
+    .sort({ createdAt: -1, _id: -1 })
+    .skip(option.skip)
+    .limit(option.limit)
+    .lean();
+  return docs.map(({ _id, name, email, createdAt }) => ({
+    id: _id.toString(),
+    name,
+    email,
+    createdAt,
+  }));
+}
+
+export function countCustomers(): Promise<number> {
+  return UserModel.countDocuments(CUSTOMER_FILTER);
+}

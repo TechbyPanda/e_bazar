@@ -8,23 +8,23 @@ shortcuts: [later.md](../later.md). API details: [backend/api/](../backend/api/R
 the `plan-feature` skill. When it ships, its outcomes and decisions are summarised here, its shortcuts go to
 `later.md`, and the spec is deleted. Specs for M8–M13 can still be read with
 `git show 6100cbc:docs/features/<file>` (e.g. `m12-products-detail-pagination.md`); M14's spec was never
-committed, so this page is its only record. M15's: `git show 3bc0873:docs/features/m15-auth.md`.
+committed, so this page is its only record. M15's: `git show 3bc0873:docs/features/m15-auth.md`; M16's: the same with `m16-admin-dashboard.md`.
 
 ## At a glance
 
-| #       | Milestone                   | What a user can do or check                                                                           |
-| ------- | --------------------------- | ----------------------------------------------------------------------------------------------------- |
-| M1–M7   | Foundations                 | Monorepo builds; API with health/ready, error shape, settings check, MongoDB, tests                   |
-| M8      | Products list (REST)        | `GET /api/v1/products` returns seeded products; bad query → 400 with field details                    |
-| M9      | Products on the web         | Home page grid with loading, empty and error states                                                   |
-| M10     | Web tests                   | `npm run test` runs web unit and component tests too                                                  |
-| M11     | GraphQL                     | `POST /graphql` with a products query; the web reads through it                                       |
-| M12     | Product detail + pagination | `/?page=N` with a pager, `/products/<id>`; REST and GraphQL both                                      |
-| M13     | CI                          | Every push runs format, lint, type-check, test, build on GitHub; `npm run verify`                     |
-| M14     | Cart, checkout, place order | Add to cart, `/cart`, `/checkout` (cash on delivery), `/orders/<id>`; stock goes down                 |
-| M18a    | Product search              | `/products?q=` searches every product as you type; works without JavaScript                           |
-| M15     | Sign up, sign in, roles     | `/sign-up`, `/sign-in`, sign out; everyone has their own cart and orders; one admin made by a command |
-| **M16** | **Admin dashboard (next)**  | One admin manages products, stock and orders                                                          |
+| #     | Milestone                   | What a user can do or check                                                                           |
+| ----- | --------------------------- | ----------------------------------------------------------------------------------------------------- |
+| M1–M7 | Foundations                 | Monorepo builds; API with health/ready, error shape, settings check, MongoDB, tests                   |
+| M8    | Products list (REST)        | `GET /api/v1/products` returns seeded products; bad query → 400 with field details                    |
+| M9    | Products on the web         | Home page grid with loading, empty and error states                                                   |
+| M10   | Web tests                   | `npm run test` runs web unit and component tests too                                                  |
+| M11   | GraphQL                     | `POST /graphql` with a products query; the web reads through it                                       |
+| M12   | Product detail + pagination | `/?page=N` with a pager, `/products/<id>`; REST and GraphQL both                                      |
+| M13   | CI                          | Every push runs format, lint, type-check, test, build on GitHub; `npm run verify`                     |
+| M14   | Cart, checkout, place order | Add to cart, `/cart`, `/checkout` (cash on delivery), `/orders/<id>`; stock goes down                 |
+| M18a  | Product search              | `/products?q=` searches every product as you type; works without JavaScript                           |
+| M15   | Sign up, sign in, roles     | `/sign-up`, `/sign-in`, sign out; everyone has their own cart and orders; one admin made by a command |
+| M16   | Admin dashboard             | `/admin`: numbers, products and stock, orders, customers; only for the admin                          |
 
 ## Project-wide decisions
 
@@ -154,6 +154,22 @@ Covered: `formatPrice`, the products service, `ProductCard`. Async Server Compon
 - **Before going public:** limit sign-in attempts ([later.md](../later.md)).
 
 Reference: [API](../backend/api/auth.md), [web](../frontend/README.md#accounts-featuresauth).
+
+## M16 — Admin dashboard
+
+- **What works:** `/admin` (orders, sales, products, customers, running low), add / edit / hide products, add stock, move
+  orders placed → shipped → delivered, customer list. The buyer's order page shows the status.
+- **Access twice:** the web shows customers a 404; the API refuses every admin operation without the role.
+- **`AdminProduct` is its own GraphQL type,** so `isHidden` never appears in the shop's `Product`.
+- **Hide, don't delete:** past orders point at products. Hidden products are taken out of carts when the cart is read;
+  otherwise an unseen line made every checkout fail.
+- **Stock changes by an amount** in one conditional update; a typed total could wipe out a sale made a second earlier.
+- **Sales is a `Float`** in GraphQL: `Int` stops at about ₹2.1 crore.
+- **Pictures are links** that must start with `https://`; unapproved hosts skip Next.js resizing.
+- **Found in the browser:** the tab title gave admin pages away on a customer's 404, and the menu crashed the page when the
+  API was down.
+
+Reference: [API](../backend/api/admin.md), [web](../frontend/README.md#admin-featuresadmin-appadmin).
 
 ## M18a — Product search
 

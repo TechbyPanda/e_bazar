@@ -38,7 +38,7 @@ Status: `done` · `next` · `planned` · `later`
 | M13 | CI                                         | Every push runs format, lint, type-check, tests and build on GitHub; README shows the badge                       | done   |
 | M14 | Cart, checkout and place order             | Add to cart; cart page; checkout with delivery details (cash on delivery); place order saves it and reduces stock | done   |
 | M15 | Auth and roles                             | Sign up, sign in, sign out; customer and admin roles; replaces the demo buyer                                     | done   |
-| M16 | Admin dashboard                            | One admin adds products and stock, manages orders, sees customers and sales                                       | next   |
+| M16 | Admin dashboard                            | One admin adds products and stock, manages orders, sees customers and sales                                       | done   |
 | M17 | Sellers and their products                 | A buyer becomes a seller; sellers add, edit and remove their products (with images)                               | later  |
 | M18 | Search and categories                      | Buyers search products (M18a, done) and filter them by category (later)                                           | later  |
 | M19 | Orders per seller, reviews, admin, payouts | Seller order management, ratings, moderation, payouts                                                             | later  |
@@ -83,3 +83,4 @@ hooks) is added once the API and web both run.
 - 2026-12-28 — Planned M15 (auth and roles) and a new M16 (admin dashboard, one admin). Many sellers stay in M17.
 - 2026-12-28 — M15 done: sign up, sign in, sign out, own cart and orders, customer and admin roles; the demo buyer is
   gone. M16 (admin dashboard) is next.
+- 2026-12-28 — M16 done: the admin dashboard (overview, products and stock, orders, customers).

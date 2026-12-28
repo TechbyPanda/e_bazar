@@ -41,8 +41,7 @@ type Order {
   address: String!
   "COD (cash on delivery) for now."
   paymentMethod: String!
-  "placed for now."
-  status: String!
+  status: OrderStatus! # placed, shipped, delivered
   "ISO 8601, UTC."
   createdAt: String!
 }

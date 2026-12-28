@@ -1,4 +1,4 @@
-import { isValidObjectId, type Types } from "mongoose";
+import { isValidObjectId, mongo, type Types } from "mongoose";
 import type { OrderStatus } from "./orders.constants.ts";
 import { OrderModel, type OrderFields } from "./orders.model.ts";
 
@@ -98,4 +98,23 @@ export async function changeOrderStatus(
     { returnDocument: "after" },
   ).lean();
   return doc ? toOrder(doc) : null;
+}
+
+// Every order ever placed; nothing can be cancelled yet.
+export async function sumSalesPaise(): Promise<number> {
+  const [result] = await OrderModel.aggregate<{ salesPaise: number }>([
+    { $group: { _id: null, salesPaise: { $sum: "$totalPaise" } } },
+  ]);
+  return result?.salesPaise ?? 0;
+}
+
+// Orders per user, in one query for all of them. Users without orders are missing from the result.
+export async function countOrdersByUser(userIds: string[]): Promise<Map<string, number>> {
+  // aggregate() doesn't turn text into ObjectIds the way find() does.
+  const ids = userIds.map((id) => new mongo.ObjectId(id));
+  const counts = await OrderModel.aggregate<{ _id: Types.ObjectId; count: number }>([
+    { $match: { userId: { $in: ids } } },
+    { $group: { _id: "$userId", count: { $sum: 1 } } },
+  ]);
+  return new Map(counts.map(({ _id, count }) => [_id.toString(), count]));
 }

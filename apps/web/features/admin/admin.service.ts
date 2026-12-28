@@ -1,6 +1,8 @@
 import type {
+  AdminCustomer,
   AdminOrder,
   AdminProduct,
+  AdminSummary,
   Page,
   ProductDetailsInput,
 } from "@/features/admin/admin.types";
@@ -11,6 +13,10 @@ import { postGraphql } from "@/lib/graphql";
 
 const PRODUCT_FIELDS = "id name description pricePaise imageUrl stock isHidden";
 
+const SUMMARY_QUERY =
+  "query AdminSummary { adminSummary { orderCount salesPaise productCount customerCount lowStock { id name stock } } }";
+const CUSTOMERS_QUERY =
+  "query AdminCustomers($page: Int!) { adminCustomers(page: $page) { page total totalPages items { id name email createdAt orderCount } } }";
 const PRODUCTS_QUERY = `query AdminProducts($page: Int!, $search: String) { adminProducts(page: $page, search: $search) { page total totalPages items { ${PRODUCT_FIELDS} } } }`;
 const ORDERS_QUERY =
   "query AdminOrders($page: Int!, $status: OrderStatus) { adminOrders(page: $page, status: $status) { page total totalPages items { id createdAt status totalPaise name phone address items { productId name quantity } } } }";
@@ -25,6 +31,20 @@ const ADJUST_STOCK_MUTATION =
   "mutation AdjustStock($id: ID!, $change: Int!) { adjustStock(id: $id, change: $change) { stock } }";
 const SET_HIDDEN_MUTATION =
   "mutation SetProductHidden($id: ID!, $isHidden: Boolean!) { setProductHidden(id: $id, isHidden: $isHidden) { id } }";
+
+export async function getAdminSummary(): Promise<AdminSummary> {
+  const data = await postGraphql<{ adminSummary: AdminSummary }>("admin summary", SUMMARY_QUERY);
+  return data.adminSummary;
+}
+
+export async function getAdminCustomers(page: number): Promise<Page<AdminCustomer>> {
+  const data = await postGraphql<{ adminCustomers: Page<AdminCustomer> }>(
+    "admin customers",
+    CUSTOMERS_QUERY,
+    { page },
+  );
+  return data.adminCustomers;
+}
 
 export async function getAdminOrders(variables: {
   page: number;

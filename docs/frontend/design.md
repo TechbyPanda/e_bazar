@@ -17,8 +17,13 @@ or shadows. Add a token when a component needs one, by role (`--color-muted`), n
 
 ## Component variants
 
-No shared components yet: the navbar, banner and product cards style themselves with tokens. Shared
-variants (e.g. Button primary / secondary) are recorded here when the first shared component arrives.
+Shared form pieces are in `components/ui`; the navbar, banner and product cards style themselves with tokens.
+
+- **Form field** (`FieldShell`): label above, 40px control with `--color-border`, muted hint, and `--color-error` text and
+  border when invalid.
+- **Admin buttons** (`admin.module.css`): one `.primary` (filled) per page, the rest `.secondary` (outlined).
+- **Admin tiles:** muted label over a bold number on `--color-surface`; two per row on a phone, four on a wide screen.
+- **Admin tables:** a table from 64rem; below that, one card per row with the column names in the cells.
 
 - **ProductCard** (`features/products`): one link per card, on the name, stretched over the whole card
   (`::after`); keyboard focus draws the `--color-focus` ring around the card, hover underlines the name.

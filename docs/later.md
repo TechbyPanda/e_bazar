@@ -42,6 +42,12 @@ When an item is done, delete its line.
 - Forgot password, email verification, Google sign-in; changing a name, email or password.
 - A cart for guests, merged into their own when they sign in.
 
+## Admin (from M16)
+
+- Upload pictures instead of pasting links (storage such as Cloudinary or S3); today a linked picture can disappear.
+- Delete products, cancel or refund orders, sales by day or month (a chart), several admins, many sellers (M17).
+- A record of who changed stock, prices and orders.
+
 ## Cart, checkout and orders (from M14)
 
 - Place order in one MongoDB transaction (stock, order, cart). Today a buyer who loses a race for the last
@@ -49,7 +55,7 @@ When an item is done, delete its line.
 - Tell the shopper when a product in their cart was removed or its price changed (the line is skipped today).
 - Checkout: field-by-field error messages (today the browser's required/pattern checks and one API
   message); structured address (city, state, pincode); save the edited address back to the user.
-- Payments, discounts, coupons, tax, shipping fee; order history, cancel, statuses beyond `placed`; emails.
+- Payments, discounts, coupons, tax, shipping fee; an order history page for shoppers (today they can only reopen an order by its link), cancel; emails.
 - Loading and error pages (`loading.tsx`, `error.tsx`) for `/cart`, `/checkout`, `/orders/<id>`.
 - One shared not-found component (orders copy the product one's styles); `formatPrice` and `toErrorMessage`
   move to a shared folder (cart, checkout and orders import them across features).

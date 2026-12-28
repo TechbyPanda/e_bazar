@@ -3,6 +3,7 @@ import { createSchema, createYoga, maskError, type MaskError } from "graphql-yog
 import { env } from "../config/env.ts";
 import { AppError } from "../errors/AppError.ts";
 import { ERROR_CODES, INTERNAL_ERROR_MESSAGE } from "../errors/errorCodes.ts";
+import * as admin from "../modules/admin/admin.graphql.ts";
 import * as auth from "../modules/auth/auth.graphql.ts";
 import * as cart from "../modules/cart/cart.graphql.ts";
 import * as adminOrders from "../modules/orders/orders.admin.graphql.ts";
@@ -15,7 +16,7 @@ import { createContext } from "./context.ts";
 export const GRAPHQL_ENDPOINT = "/graphql";
 
 // One schema built from every module's type definitions and resolvers.
-const modules = [products, users, auth, cart, orders, adminProducts, adminOrders];
+const modules = [products, users, auth, cart, orders, adminProducts, adminOrders, admin];
 const schema = createSchema({
   typeDefs: modules.map((module) => module.typeDefs),
   resolvers: modules.map((module) => module.resolvers),

@@ -1,0 +1,42 @@
+# Admin
+
+GraphQL only (`POST /graphql`). Every operation here needs an admin (`Authorization: Bearer <token>`, see
+[auth.md](auth.md)): a guest gets `UNAUTHENTICATED`, a customer `FORBIDDEN`. Code: `modules/products/products.admin.graphql.ts`,
+`modules/orders/orders.admin.graphql.ts`, `modules/admin/`.
+
+## Queries
+
+| Query            | Arguments                 | Answers                                                                                                                                                        |
+| ---------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `adminSummary`   | none                      | `orderCount`, `salesPaise` (a `Float`: it can outgrow `Int`), `productCount` (without hidden ones), `customerCount`, `lowStock` (5 units or fewer, at most 10) |
+| `adminProducts`  | `page`, `limit`, `search` | A page of `AdminProduct`, hidden ones included                                                                                                                 |
+| `adminProduct`   | `id`                      | `AdminProduct`, or null                                                                                                                                        |
+| `adminOrders`    | `page`, `limit`, `status` | A page of everyone's `Order`s, newest first                                                                                                                    |
+| `adminCustomers` | `page`, `limit`           | A page of customers with `orderCount`; never a password hash                                                                                                   |
+
+Paging is the same as `productPage`: `page` from 1, `limit` 1–50 (default 20).
+
+## Mutations
+
+| Mutation           | Arguments                                                   | Rules                                                                                                                               |
+| ------------------ | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `createProduct`    | `input: { name, description, pricePaise, imageUrl, stock }` | name 1–120 characters; description up to 2000; price 1–10000000 paise (₹1,00,000); `imageUrl` starts with `https://`; stock 0–10000 |
+| `updateProduct`    | `id`, the same `input` without `stock`                      | `NOT_FOUND` for an unknown id                                                                                                       |
+| `adjustStock`      | `id`, `change`                                              | Adds to the current stock (`20`, `-3`); `VALIDATION_ERROR` when it would go below 0                                                 |
+| `setProductHidden` | `id`, `isHidden`                                            | A hidden product leaves the shop, search and carts; past orders keep it                                                             |
+| `advanceOrder`     | `id`, `to`                                                  | `placed` → `shipped` → `delivered`, one step; anything else is a `VALIDATION_ERROR`                                                 |
+
+## Try it
+
+After the seed, sign in as `admin@example.com` (password `chowkly-demo`) and use the token:
+
+```bash
+curl localhost:4000/graphql -H "Content-Type: application/json" -H "Authorization: Bearer <token>" -d '{"query":"{ adminSummary { orderCount salesPaise lowStock { name stock } } }"}'
+```
+
+## How it works
+
+- **Stock** changes with one conditional `$inc`, so a sale at the same moment is never overwritten.
+- **Order status** changes only if the order still has the previous status, so two open tabs can't both move it.
+- **Carts:** reading a cart takes out products that are no longer in the shop. If one is hidden while the shopper is at
+  checkout, `placeOrder` refuses once with a message, and the next try orders the rest.

@@ -166,3 +166,13 @@ export async function changeStock(id: string, change: number): Promise<AdminProd
     .lean();
   return doc ? toAdminProduct(doc) : null;
 }
+
+// Products in the shop with at most `maxStock` units left, the emptiest first.
+export async function listLowStock(maxStock: number, limit: number): Promise<AdminProduct[]> {
+  const docs = await ProductModel.find({ stock: { $lte: maxStock }, ...IN_SHOP })
+    .select(ADMIN_PRODUCT_FIELDS)
+    .sort({ stock: 1, _id: 1 })
+    .limit(limit)
+    .lean();
+  return docs.map(toAdminProduct);
+}

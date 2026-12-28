@@ -6,13 +6,32 @@ export const MAX_STOCK_CHANGE = 10_000;
 
 export const ADMIN_LABELS = {
   navigation: "Admin",
+  overview: "Overview",
   products: "Products",
   orders: "Orders",
+  customers: "Customers",
+  actions: "Actions",
   loading: "Loading…",
   error: "We couldn't load this page.",
   retry: "Try again",
   noPage: "This page doesn't exist.",
   firstPage: "Go to the first page",
+} as const;
+
+export const OVERVIEW_LABELS = {
+  sales: "Sales",
+  lowStock: "Running low",
+  noneLow: "Every product has more than 5 units left.",
+  product: "Product",
+  left: "Units left",
+} as const;
+
+export const CUSTOMER_LABELS = {
+  empty: "No customers yet.",
+  name: "Name",
+  email: "Email",
+  joined: "Joined",
+  orders: "Orders",
 } as const;
 
 export const ADMIN_PRODUCT_LABELS = {

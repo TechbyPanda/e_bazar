@@ -12,6 +12,23 @@ export type AdminOrder = Omit<Order, "items"> & {
   items: Pick<OrderItem, "productId" | "name" | "quantity">[];
 };
 
+export type AdminSummary = {
+  orderCount: number;
+  salesPaise: number;
+  productCount: number;
+  customerCount: number;
+  lowStock: Pick<AdminProduct, "id" | "name" | "stock">[];
+};
+
+export type AdminCustomer = {
+  id: string;
+  name: string;
+  email: string;
+  /** ISO 8601, UTC. */
+  createdAt: string;
+  orderCount: number;
+};
+
 export type Page<TItem> = {
   items: TItem[];
   page: number;

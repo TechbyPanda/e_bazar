@@ -61,6 +61,7 @@ doesn't exist.
 | POST   | `/graphql`             | GraphQL: `productPage` (with `search`), `product(id)`, `products` (deprecated); `GET ?query=` too          | public    | [graphql.md](graphql.md#post-graphql)          |
 | POST   | `/graphql`             | Accounts: `signUp`, `signIn`, `signOut`, `me`                                                              | public    | [auth.md](auth.md)                             |
 | POST   | `/graphql`             | Cart, checkout, orders: `cart`, `order(id)`, `addToCart`, `updateCartItem`, `removeFromCart`, `placeOrder` | signed in | [cart-orders.md](cart-orders.md)               |
+| POST   | `/graphql`             | Admin: products and stock, orders, customers, summary                                                      | admin     | [admin.md](admin.md)                           |
 
 Adding a resource: create `<resource>.md` (format in
 [`.claude/skills/DOCUMENTING.md`](../../../.claude/skills/DOCUMENTING.md)) and add its rows here.

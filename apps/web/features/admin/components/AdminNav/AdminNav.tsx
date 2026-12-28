@@ -7,8 +7,10 @@ import { ADMIN_LABELS } from "@/features/admin/admin.constants";
 import styles from "./AdminNav.module.css";
 
 const LINKS: { href: string; label: string }[] = [
+  { href: ROUTES.admin, label: ADMIN_LABELS.overview },
   { href: ROUTES.adminProducts, label: ADMIN_LABELS.products },
   { href: ROUTES.adminOrders, label: ADMIN_LABELS.orders },
+  { href: ROUTES.adminCustomers, label: ADMIN_LABELS.customers },
 ];
 
 export function AdminNav() {
