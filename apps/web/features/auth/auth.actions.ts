@@ -6,6 +6,7 @@ import { ROUTES } from "@/constants/routes";
 import { signIn, signOut, signUp } from "@/features/auth/auth.service";
 import type { AuthFormState } from "@/features/auth/auth.types";
 import { getSafePath } from "@/features/auth/utils/getSafePath";
+import { getStartPage } from "@/features/auth/utils/roles";
 import { clearSession, getRefreshToken, saveSession } from "@/lib/session";
 import { toErrorMessage } from "@/lib/toErrorMessage";
 
@@ -20,13 +21,16 @@ export async function signInAction(
   formData: FormData,
 ): Promise<AuthFormState> {
   const email = String(formData.get("email"));
+  let startPage: string;
   try {
-    const tokens = await signIn({ email, password: String(formData.get("password")) });
+    const { user, ...tokens } = await signIn({ email, password: String(formData.get("password")) });
     await saveSession(tokens);
+    startPage = getStartPage(user.role);
   } catch (error) {
     return { error: toErrorMessage(error), name: "", email };
   }
-  leaveTo(getSafePath(formData.get("next")));
+  const next = getSafePath(formData.get("next"));
+  leaveTo(next === ROUTES.home ? startPage : next);
 }
 
 export async function signUpAction(

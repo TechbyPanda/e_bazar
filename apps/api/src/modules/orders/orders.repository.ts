@@ -163,3 +163,70 @@ export async function countOrdersByUser(userIds: string[]): Promise<Map<string, 
   ]);
   return new Map(counts.map(({ _id, count }) => [_id.toString(), count]));
 }
+
+// "2026-12-28": the day in India, whatever the server's time zone.
+const INDIAN_DAY = {
+  $dateToString: { date: "$createdAt", format: "%Y-%m-%d", timezone: "Asia/Kolkata" },
+};
+
+export type DaySales = {
+  day: string;
+  /** null: sold online. */
+  storeId: string | null;
+  totalPaise: number;
+  orderCount: number;
+};
+
+// Sales since `from`, per day and per place. Days without orders are missing.
+export async function sumSalesByDayAndStore(from: Date): Promise<DaySales[]> {
+  const rows = await OrderModel.aggregate<{
+    _id: { day: string; storeId?: Types.ObjectId | null };
+    totalPaise: number;
+    orderCount: number;
+  }>([
+    { $match: { createdAt: { $gte: from } } },
+    {
+      $group: {
+        _id: { day: INDIAN_DAY, storeId: "$storeId" },
+        totalPaise: { $sum: "$totalPaise" },
+        orderCount: { $sum: 1 },
+      },
+    },
+  ]);
+  return rows.map(({ _id, totalPaise, orderCount }) => ({
+    day: _id.day,
+    storeId: _id.storeId?.toString() ?? null,
+    totalPaise,
+    orderCount,
+  }));
+}
+
+export type ProductSales = {
+  productId: string;
+  name: string;
+  quantity: number;
+  totalPaise: number;
+};
+
+// The products that sold the most units since `from`.
+export async function listBestSellers(from: Date, limit: number): Promise<ProductSales[]> {
+  const rows = await OrderModel.aggregate<
+    Omit<ProductSales, "productId"> & { _id: Types.ObjectId }
+  >([
+    { $match: { createdAt: { $gte: from } } },
+    // So $last is the product's newest name.
+    { $sort: { createdAt: 1 } },
+    { $unwind: "$items" },
+    {
+      $group: {
+        _id: "$items.productId",
+        name: { $last: "$items.name" },
+        quantity: { $sum: "$items.quantity" },
+        totalPaise: { $sum: "$items.lineTotalPaise" },
+      },
+    },
+    { $sort: { quantity: -1, totalPaise: -1, _id: 1 } },
+    { $limit: limit },
+  ]);
+  return rows.map(({ _id, ...sales }) => ({ productId: _id.toString(), ...sales }));
+}

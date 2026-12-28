@@ -114,7 +114,9 @@
 }
 
 .table td {
-  overflow-wrap: anywhere;
+  /* Breaks only a word that is longer than its column, such as an email. `anywhere` would also narrow the column and
+     split short ones: "Delivere-d". */
+  overflow-wrap: break-word;
 }
 
 .table td[data-label]::before {

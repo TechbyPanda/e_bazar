@@ -46,9 +46,18 @@ When an item is done, delete its line.
 ## Admin (from M16)
 
 - Upload pictures instead of pasting links (storage such as Cloudinary or S3); today a linked picture can disappear.
-- Delete products, cancel or refund orders, sales by day or month (a chart), several admins, many sellers (M17).
+- Delete products, cancel or refund orders, many sellers (M17).
+- Admin and analytics accounts can't be turned off on the page yet; a second admin is made with `npm run create-admin`.
 - Export orders and customers as CSV, with filters and progress for large lists.
 - A record of who changed stock, prices and orders.
+
+## Stores and walk-ins (from M22)
+
+- Stock per store: all stores and the website share one stock number.
+- A login per staff member (an order shows the store, not the person), shifts, returns in the store.
+- Linking a walk-in to an online account with the same phone number: anyone could type any number.
+- Closing forgotten walk-ins automatically.
+- Resetting a store's or analytics account's password: today the admin can't.
 
 ## Cart, checkout and orders (from M14)
 

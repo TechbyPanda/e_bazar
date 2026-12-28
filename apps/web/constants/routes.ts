@@ -9,6 +9,7 @@ export const ROUTES = {
   order: (id: string) => `/orders/${encodeURIComponent(id)}`,
   products: "/products",
   walkIns: "/walk-ins",
+  analytics: "/analytics",
   admin: "/admin",
   adminCustomers: "/admin/customers",
   adminOrders: "/admin/orders",

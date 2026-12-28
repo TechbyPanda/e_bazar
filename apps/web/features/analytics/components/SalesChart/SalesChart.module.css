@@ -1,0 +1,87 @@
+.chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Room for two lines on a phone, so the chart doesn't jump when the text changes. */
+.hint,
+.readout {
+  min-height: 3rem;
+}
+
+.hint {
+  color: var(--color-muted);
+}
+
+.readout {
+  font-weight: var(--font-weight-bold);
+}
+
+/* The top padding holds the highest tick's label. */
+.plot {
+  position: relative;
+  height: 14rem;
+  margin-top: var(--space-4);
+}
+
+.tick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--color-border);
+  pointer-events: none;
+}
+
+/* On its line, above it, at the left. The columns start to the right of it. */
+.tickLabel {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.columns {
+  position: absolute;
+  inset: 0 0 0 4.5rem;
+  display: flex;
+  touch-action: pan-y;
+}
+
+.slot {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* The gap between days is part of the slot: 2px, or less when 90 days share a phone's width. */
+.column,
+.activeColumn {
+  width: calc(100% - min(2px, 30%));
+  max-width: 1.5rem;
+  border-radius: 4px 4px 0 0;
+  background: var(--color-primary);
+}
+
+.activeColumn {
+  background: var(--color-text);
+}
+
+.dates {
+  display: flex;
+  justify-content: space-between;
+  padding-left: 4.5rem;
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}
+
+@media (min-width: 40rem) {
+  .hint,
+  .readout {
+    min-height: 1.5rem;
+  }
+}

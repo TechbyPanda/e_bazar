@@ -15,3 +15,11 @@ export function formatDateTime(iso: string): string {
 export function formatDate(iso: string): string {
   return date.format(new Date(iso));
 }
+
+// UTC, because "2026-12-28" is read as midnight UTC: any zone behind it would show the day before.
+const day = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+
+/** "2026-12-28" → "28 Dec". */
+export function formatDay(isoDay: string): string {
+  return day.format(new Date(isoDay));
+}

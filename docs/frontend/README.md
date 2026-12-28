@@ -50,6 +50,7 @@ Each component is a folder: `Name/Name.tsx` + `Name/Name.module.css`.
 | `/orders`                               | My orders: newest first, 10 per page, with status                                              | done (M16)              |
 | `/orders/<id>`                          | A placed order                                                                                 | done (M14)              |
 | `/walk-ins`                             | Store staff: add, choose or close a customer being served (`?next=`)                           | done (M22)              |
+| `/analytics`                            | Sales for 7, 30 or 90 days (`?days=`); admin and analytics accounts                            | done (M22)              |
 | `/admin`                                | Overview: orders, sales, products, customers, running low                                      | done (M16)              |
 | `/admin/products`, `/new`, `/<id>`      | List, add and edit products; add stock; hide                                                   | done (M16)              |
 | `/admin/orders`                         | Everyone's orders (`?status=`, `?source=online` or a store's id), one button for the next step | done (M16)              |
@@ -136,6 +137,13 @@ Two columns from 48rem, one below.
 - **Nobody chosen yet:** `Add to cart`, the cart and checkout go to `/walk-ins?next=…` and come back afterwards.
 - **Checkout** (`StoreCheckout`) asks for no address: staff take the payment and press `Complete sale`.
 - **Shared login:** `/orders` is called `Store orders` and shows the customer's name on each sale.
+
+### Sales reports (`features/analytics`, `app/analytics`)
+
+- **Access:** `requireReportsPage`: admin and analytics accounts; everyone else gets a real 404. Analytics accounts land here
+  after signing in, and store staff on `/walk-ins` (`getStartPage`), unless they were on their way to another page.
+- **The chart** is plain HTML columns, no chart library. Pointing, tapping or the arrow keys choose a day, which is shown in a
+  fixed line above it, so nothing floats off a phone's screen. The same numbers are in a table under it.
 
 ### Admin (`features/admin`, `app/admin`)
 

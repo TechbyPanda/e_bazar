@@ -4,6 +4,7 @@ import { env } from "#config/env";
 import { AppError } from "#errors/AppError";
 import { ERROR_CODES, INTERNAL_ERROR_MESSAGE } from "#errors/errorCodes";
 import * as admin from "#modules/admin/admin.graphql";
+import * as analytics from "#modules/analytics/analytics.graphql";
 import * as auth from "#modules/auth/auth.graphql";
 import * as cart from "#modules/cart/cart.graphql";
 import * as adminOrders from "#modules/orders/orders.admin.graphql";
@@ -29,6 +30,7 @@ const modules = [
   adminProducts,
   adminOrders,
   admin,
+  analytics,
 ];
 const schema = createSchema({
   typeDefs: modules.map((module) => module.typeDefs),

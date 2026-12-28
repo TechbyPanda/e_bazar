@@ -16,6 +16,8 @@ export const AUTH_LABELS = {
   profile: "Profile",
   adminDashboard: "Admin dashboard",
   adminDashboardHint: "Products, stock, orders and customers",
+  salesReports: "Sales reports",
+  salesReportsHint: "Sales per day, per store and per product",
   ordersHint: "See what you bought and where it is",
   storeOrdersHint: "What this store has sold",
   name: "Full name",
