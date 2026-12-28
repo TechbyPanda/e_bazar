@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { DEFAULT_LIMIT, DEFAULT_PAGE, MAX_LIMIT } from "../../constants/pagination.ts";
-import { SEARCH_MAX_LENGTH } from "./products.constants.ts";
+import {
+  DESCRIPTION_MAX_LENGTH,
+  IMAGE_URL_MAX_LENGTH,
+  MAX_PRICE_PAISE,
+  MAX_STOCK_CHANGE,
+  NAME_MAX_LENGTH,
+  SEARCH_MAX_LENGTH,
+} from "./products.constants.ts";
 
 const PAGE_MESSAGE = "must be a whole number of 1 or more";
 const LIMIT_MESSAGE = `must be a whole number between 1 and ${MAX_LIMIT}`;
@@ -44,3 +51,63 @@ export const productIdSchema = z.string().regex(PRODUCT_ID_PATTERN, { error: PRO
 export const productIdParamsSchema = z.object({ id: productIdSchema });
 
 export type ProductIdParams = z.infer<typeof productIdParamsSchema>;
+
+// Arguments of the admin's operations (GraphQL only).
+
+const PRICE_MESSAGE = `must be a whole number of paise from 1 to ${MAX_PRICE_PAISE}`;
+const IMAGE_URL_MESSAGE = "must be a link that starts with https://";
+const STOCK_MESSAGE = `must be a whole number from 0 to ${MAX_STOCK_CHANGE}`;
+const STOCK_CHANGE_MESSAGE = `must be a whole number from -${MAX_STOCK_CHANGE} to ${MAX_STOCK_CHANGE}, but not 0`;
+
+const productDetailsSchema = z.strictObject({
+  name: z
+    .string()
+    .trim()
+    .min(1, { error: "is required" })
+    .max(NAME_MAX_LENGTH, { error: `must be at most ${NAME_MAX_LENGTH} characters` }),
+  description: z
+    .string()
+    .trim()
+    .max(DESCRIPTION_MAX_LENGTH, { error: `must be at most ${DESCRIPTION_MAX_LENGTH} characters` }),
+  pricePaise: z
+    .number()
+    .int({ error: PRICE_MESSAGE })
+    .min(1, { error: PRICE_MESSAGE })
+    .max(MAX_PRICE_PAISE, { error: PRICE_MESSAGE }),
+  // Shown in every shopper's browser, so only encrypted links and never "javascript:" or "data:".
+  imageUrl: z
+    .string()
+    .trim()
+    .max(IMAGE_URL_MAX_LENGTH, { error: IMAGE_URL_MESSAGE })
+    .pipe(z.url({ protocol: /^https$/, error: IMAGE_URL_MESSAGE })),
+});
+
+export const createProductArgsSchema = z.strictObject({
+  input: productDetailsSchema.extend({
+    stock: z
+      .number()
+      .int({ error: STOCK_MESSAGE })
+      .min(0, { error: STOCK_MESSAGE })
+      .max(MAX_STOCK_CHANGE, { error: STOCK_MESSAGE }),
+  }),
+});
+
+export const updateProductArgsSchema = z.strictObject({
+  id: productIdSchema,
+  input: productDetailsSchema,
+});
+
+export const adjustStockArgsSchema = z.strictObject({
+  id: productIdSchema,
+  change: z
+    .number()
+    .int({ error: STOCK_CHANGE_MESSAGE })
+    .min(-MAX_STOCK_CHANGE, { error: STOCK_CHANGE_MESSAGE })
+    .max(MAX_STOCK_CHANGE, { error: STOCK_CHANGE_MESSAGE })
+    .refine((change) => change !== 0, { error: STOCK_CHANGE_MESSAGE }),
+});
+
+export const setProductHiddenArgsSchema = z.strictObject({
+  id: productIdSchema,
+  isHidden: z.boolean(),
+});

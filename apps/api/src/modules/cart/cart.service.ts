@@ -46,8 +46,13 @@ function assertQuantityAllowed(product: Product, quantity: number) {
     throw new OutOfStockError(outOfStockMessage(product.name, product.stock));
 }
 
-async function loadCart(lines: CartLine[]): Promise<Cart> {
+// Lines whose product has left the shop (hidden) are taken out for good. Otherwise they would stay in the
+// cart unseen and make checkout fail.
+async function loadCart(userId: string, lines: CartLine[]): Promise<Cart> {
   const products = await productsRepository.findProductsByIds(lines.map((line) => line.productId));
+  const inShop = new Set(products.map((product) => product.id));
+  const goneIds = lines.map((line) => line.productId).filter((id) => !inShop.has(id));
+  if (goneIds.length > 0) await cartRepository.removeCartLines(userId, goneIds);
   return buildCart(lines, products);
 }
 
@@ -57,11 +62,11 @@ async function setQuantity(userId: string, product: Product, lines: CartLine[], 
   const others = lines.filter((line) => line.productId !== product.id);
   const updated = [...others, { productId: product.id, quantity }];
   await cartRepository.saveCartLines(userId, updated);
-  return loadCart(updated);
+  return loadCart(userId, updated);
 }
 
 export async function getCart(userId: string): Promise<Cart> {
-  return loadCart(await cartRepository.findCartLines(userId));
+  return loadCart(userId, await cartRepository.findCartLines(userId));
 }
 
 // Adds to whatever quantity is already in the cart.
@@ -91,5 +96,5 @@ export async function removeFromCart(userId: string, productId: string): Promise
   const lines = await cartRepository.findCartLines(userId);
   const updated = lines.filter((line) => line.productId !== productId);
   await cartRepository.saveCartLines(userId, updated);
-  return loadCart(updated);
+  return loadCart(userId, updated);
 }

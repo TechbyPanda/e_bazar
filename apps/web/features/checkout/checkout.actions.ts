@@ -23,6 +23,8 @@ export async function placeOrderAction(
     orderId = await placeOrder(details);
   } catch (error) {
     redirectIfSignedOut(error, ROUTES.checkout);
+    // The API may have taken a product that is no longer sold out of the cart: show the new summary.
+    revalidatePath("/", "layout");
     return { error: toErrorMessage(error), details };
   }
   // The cart is now empty: refresh the Navbar count. redirect() throws, so it stays outside the try.

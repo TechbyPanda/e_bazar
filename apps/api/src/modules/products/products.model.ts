@@ -1,7 +1,6 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
 
-const NAME_MAX_LENGTH = 120;
-const DESCRIPTION_MAX_LENGTH = 2000;
+import { DESCRIPTION_MAX_LENGTH, NAME_MAX_LENGTH } from "./products.constants.ts";
 
 const productSchema = new Schema(
   {
@@ -21,6 +20,8 @@ const productSchema = new Schema(
       default: 0,
       validate: { validator: Number.isInteger, message: "stock must be a whole number" },
     },
+    // Out of the shop, but kept: past orders point at it.
+    isHidden: { type: Boolean, default: false },
   },
   { timestamps: true },
 );

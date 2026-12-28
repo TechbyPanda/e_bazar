@@ -24,3 +24,8 @@ export async function saveCartLines(userId: string, lines: CartLine[]): Promise<
 export async function clearCart(userId: string): Promise<void> {
   await CartModel.updateOne({ userId }, { $set: { items: [] } });
 }
+
+// Takes out only these products, so a product added at the same moment isn't lost.
+export async function removeCartLines(userId: string, productIds: string[]): Promise<void> {
+  await CartModel.updateOne({ userId }, { $pull: { items: { productId: { $in: productIds } } } });
+}

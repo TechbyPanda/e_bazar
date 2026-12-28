@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { ROUTES } from "@/constants/routes";
 import type { CurrentUser, SignInDetails, SignUpDetails } from "@/features/auth/auth.types";
@@ -22,10 +22,28 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   return data.me;
 });
 
+// For the menus around a page: when the API is down they show a guest's version, and the page itself reports it.
+export async function findCurrentUser(): Promise<CurrentUser | null> {
+  try {
+    return await getCurrentUser();
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+
 // For pages that need an account. `path` is the page itself: a guest comes back to it after signing in.
 export async function requireSignIn(path: string): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) redirect(getAuthHref(ROUTES.signIn, path));
+  return user;
+}
+
+// For admin pages. A customer gets "not found", so the page doesn't reveal that it exists. The API checks the
+// role again on every operation: this only decides what to show.
+export async function requireAdminPage(path: string): Promise<CurrentUser> {
+  const user = await requireSignIn(path);
+  if (user.role !== "ADMIN") notFound();
   return user;
 }
 

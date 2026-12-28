@@ -1,0 +1,66 @@
+// Same limits as the API (products.constants.ts there).
+export const NAME_MAX_LENGTH = 120;
+export const DESCRIPTION_MAX_LENGTH = 2000;
+export const MAX_PRICE_RUPEES = 1_00_000;
+export const MAX_STOCK_CHANGE = 10_000;
+
+export const ADMIN_LABELS = {
+  navigation: "Admin",
+  products: "Products",
+  loading: "Loading…",
+  error: "We couldn't load this page.",
+  retry: "Try again",
+} as const;
+
+export const ADMIN_PRODUCT_LABELS = {
+  search: "Search products",
+  submitSearch: "Search",
+  add: "Add product",
+  editTitle: "Edit product",
+  saved: "Product saved.",
+  empty: "No products yet. Add the first one.",
+  noMatch: (search: string) => `No products match “${search}”.`,
+  noPage: "This page doesn't exist.",
+  firstPage: "Go to the first page",
+  picture: "Picture",
+  name: "Name",
+  price: "Price",
+  stock: "Stock",
+  actions: "Actions",
+  hidden: "Hidden",
+  edit: "Edit",
+  editNamed: (name: string) => `Edit ${name}`,
+  hide: "Hide",
+  show: "Show",
+  hideNamed: (name: string) => `Hide ${name} from the shop`,
+  showNamed: (name: string) => `Show ${name} in the shop`,
+  change: "Units",
+  changeNamed: (name: string) => `Units to add to ${name}`,
+  addStock: "Add stock",
+  addStockHint: "To take units out, enter a minus number, for example -3.",
+  stockNow: (stock: number) => `Stock is now ${stock}.`,
+} as const;
+
+export const PRODUCT_FORM_LABELS = {
+  name: "Name",
+  description: "Description",
+  price: "Price in ₹",
+  imageUrl: "Picture link",
+  imageUrlHint: "Starts with https://. Use a picture you are allowed to show.",
+  stock: "Units in stock",
+  save: "Save product",
+  saving: "Saving…",
+  cancel: "Cancel",
+  previewAlt: "The picture shoppers will see",
+  previewFailed: "This picture can't be loaded. Check the link.",
+} as const;
+
+export const PRODUCT_FORM_ERRORS = {
+  nameRequired: "Enter a name.",
+  nameTooLong: `Use at most ${NAME_MAX_LENGTH} characters.`,
+  descriptionTooLong: `Use at most ${DESCRIPTION_MAX_LENGTH} characters.`,
+  price: "Enter a price from ₹0.01 to ₹1,00,000, for example 499 or 499.50.",
+  imageUrl: "Enter a link that starts with https://.",
+  stock: "Enter a whole number from 0 to 10,000.",
+  stockChange: "Enter a whole number, such as 10 or -3.",
+} as const;

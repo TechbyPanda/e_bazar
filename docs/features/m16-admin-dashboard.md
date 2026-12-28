@@ -1,6 +1,6 @@
 # M16 — Admin dashboard
 
-Status: draft (after M15)
+Status: in progress
 Requested: 2026-12-28 · "a user can add stock and new products … only one user, which has the admin role … create a proper dashboard"
 
 Mode: careful for stock and access; fast for the rest.
@@ -83,7 +83,7 @@ type Mutation {
 
 ### T1 — Add and manage products and stock
 
-- **Status:** todo · **Skill:** node-ts + react-ts
+- **Status:** done · **Skill:** node-ts + react-ts
 - **Goal:** the admin lists, adds, edits, restocks and hides products.
 - **Where:** `modules/products/`, `app/admin/`, `features/admin/` (new)
 - **Follow:** `decrementStock` (atomic update), `CheckoutForm`

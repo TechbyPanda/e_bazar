@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useActionState } from "react";
 import { ROUTES } from "@/constants/routes";
 import { changeCartItemAction } from "@/features/cart/cart.actions";
 import { CART_LABELS, MAX_QUANTITY_PER_ITEM } from "@/features/cart/cart.constants";
 import type { CartActionState, CartItem } from "@/features/cart/cart.types";
+import { ProductImage } from "@/features/products/components/ProductImage/ProductImage";
 import { formatPrice } from "@/features/products/utils/formatPrice";
 import styles from "./CartItemRow.module.css";
 
@@ -24,7 +24,7 @@ export function CartItemRow({ item }: CartItemRowProps) {
 
   return (
     <li className={styles.row}>
-      <Image
+      <ProductImage
         src={product.imageUrl}
         alt=""
         width={IMAGE_SIZE}

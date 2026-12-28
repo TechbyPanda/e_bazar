@@ -1,9 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Product } from "@repo/shared";
 import { ROUTES } from "@/constants/routes";
 import { FIRST_PAGE, PRODUCT_DETAIL_LABELS } from "@/features/products/products.constants";
+import { ProductImage } from "@/features/products/components/ProductImage/ProductImage";
 import { formatPrice } from "@/features/products/utils/formatPrice";
 import { getPageHref } from "@/features/products/utils/getPageHref";
 import styles from "./ProductDetail.module.css";
@@ -30,7 +30,7 @@ export function ProductDetail({ product, actions }: ProductDetailProps) {
       <div className={styles.layout}>
         <div className={styles.media}>
           {/* The main image is above the fold on every screen size: load it straight away. */}
-          <Image
+          <ProductImage
             src={product.imageUrl}
             alt={product.name}
             fill

@@ -1,0 +1,60 @@
+import type { AdminProduct, Page, ProductDetailsInput } from "@/features/admin/admin.types";
+import { postGraphql } from "@/lib/graphql";
+
+// The API refuses all of these unless the signed-in user is an admin.
+
+const PRODUCT_FIELDS = "id name description pricePaise imageUrl stock isHidden";
+
+const PRODUCTS_QUERY = `query AdminProducts($page: Int!, $search: String) { adminProducts(page: $page, search: $search) { page total totalPages items { ${PRODUCT_FIELDS} } } }`;
+const PRODUCT_QUERY = `query AdminProduct($id: ID!) { adminProduct(id: $id) { ${PRODUCT_FIELDS} } }`;
+const CREATE_PRODUCT_MUTATION =
+  "mutation CreateProduct($input: ProductInput!) { createProduct(input: $input) { id } }";
+const UPDATE_PRODUCT_MUTATION =
+  "mutation UpdateProduct($id: ID!, $input: ProductDetailsInput!) { updateProduct(id: $id, input: $input) { id } }";
+const ADJUST_STOCK_MUTATION =
+  "mutation AdjustStock($id: ID!, $change: Int!) { adjustStock(id: $id, change: $change) { stock } }";
+const SET_HIDDEN_MUTATION =
+  "mutation SetProductHidden($id: ID!, $isHidden: Boolean!) { setProductHidden(id: $id, isHidden: $isHidden) { id } }";
+
+export async function getAdminProducts(variables: {
+  page: number;
+  search?: string;
+}): Promise<Page<AdminProduct>> {
+  const data = await postGraphql<{ adminProducts: Page<AdminProduct> }>(
+    "admin products",
+    PRODUCTS_QUERY,
+    variables,
+  );
+  return data.adminProducts;
+}
+
+export async function getAdminProduct(id: string): Promise<AdminProduct | null> {
+  const data = await postGraphql<{ adminProduct: AdminProduct | null }>(
+    "admin product",
+    PRODUCT_QUERY,
+    { id },
+  );
+  return data.adminProduct;
+}
+
+export async function createProduct(input: ProductDetailsInput & { stock: number }) {
+  await postGraphql("create product", CREATE_PRODUCT_MUTATION, { input });
+}
+
+export async function updateProduct(id: string, input: ProductDetailsInput) {
+  await postGraphql("update product", UPDATE_PRODUCT_MUTATION, { id, input });
+}
+
+// Returns the new stock.
+export async function adjustStock(id: string, change: number): Promise<number> {
+  const data = await postGraphql<{ adjustStock: { stock: number } }>(
+    "adjust stock",
+    ADJUST_STOCK_MUTATION,
+    { id, change },
+  );
+  return data.adjustStock.stock;
+}
+
+export async function setProductHidden(id: string, isHidden: boolean) {
+  await postGraphql("set product hidden", SET_HIDDEN_MUTATION, { id, isHidden });
+}

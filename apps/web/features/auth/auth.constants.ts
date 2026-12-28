@@ -12,6 +12,7 @@ export const AUTH_LABELS = {
   signUp: "Create account",
   signingUp: "Creating account…",
   signOut: "Sign out",
+  admin: "Admin",
   name: "Full name",
   email: "Email",
   password: "Password",

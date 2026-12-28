@@ -1,31 +1,12 @@
-import { useId, type ComponentProps } from "react";
-import styles from "./TextField.module.css";
+import type { ComponentProps } from "react";
+import { FieldShell, type FieldProps } from "@/components/ui/FieldShell/FieldShell";
 
-type TextFieldProps = Omit<ComponentProps<"input">, "id" | "className"> & {
-  label: string;
-  hint?: string;
-};
+type TextFieldProps = FieldProps & Omit<ComponentProps<"input">, "id" | "className">;
 
-export function TextField({ label, hint, ...inputProps }: TextFieldProps) {
-  const id = useId();
-  const hintId = `${id}-hint`;
-
+export function TextField({ label, hint, error, ...inputProps }: TextFieldProps) {
   return (
-    <div className={styles.field}>
-      <label htmlFor={id} className={styles.label}>
-        {label}
-      </label>
-      <input
-        {...inputProps}
-        id={id}
-        className={styles.input}
-        aria-describedby={hint ? hintId : undefined}
-      />
-      {hint && (
-        <p id={hintId} className={styles.hint}>
-          {hint}
-        </p>
-      )}
-    </div>
+    <FieldShell label={label} hint={hint} error={error}>
+      {(control) => <input {...inputProps} {...control} />}
+    </FieldShell>
   );
 }

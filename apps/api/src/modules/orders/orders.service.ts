@@ -1,10 +1,10 @@
 import { EmptyCartError, NotFoundError, OutOfStockError } from "../../errors/AppError.ts";
 import type { CartLine } from "../cart/cart.repository.ts";
 import * as cartRepository from "../cart/cart.repository.ts";
-import { outOfStockMessage, PRODUCT_NOT_FOUND_MESSAGE } from "../products/products.constants.ts";
+import { outOfStockMessage } from "../products/products.constants.ts";
 import type { Product } from "../products/products.repository.ts";
 import * as productsRepository from "../products/products.repository.ts";
-import { EMPTY_CART_MESSAGE } from "./orders.constants.ts";
+import { EMPTY_CART_MESSAGE, PRODUCT_GONE_MESSAGE } from "./orders.constants.ts";
 import type { Order, OrderItem } from "./orders.repository.ts";
 import * as ordersRepository from "./orders.repository.ts";
 import type { DeliveryDetails } from "./orders.validator.ts";
@@ -15,7 +15,7 @@ export function buildOrderItems(lines: CartLine[], products: Product[]): OrderIt
   const productsById = new Map(products.map((product) => [product.id, product]));
   return lines.map((line) => {
     const product = productsById.get(line.productId);
-    if (!product) throw new NotFoundError(PRODUCT_NOT_FOUND_MESSAGE);
+    if (!product) throw new NotFoundError(PRODUCT_GONE_MESSAGE);
     if (line.quantity > product.stock) {
       throw new OutOfStockError(outOfStockMessage(product.name, product.stock));
     }
@@ -43,6 +43,11 @@ export async function placeOrder(userId: string, details: DeliveryDetails): Prom
   if (lines.length === 0) throw new EmptyCartError(EMPTY_CART_MESSAGE);
 
   const products = await productsRepository.findProductsByIds(lines.map((line) => line.productId));
+  // Hidden since the shopper opened the page: the next try, without it, matches what they then see.
+  const goneIds = lines
+    .map((line) => line.productId)
+    .filter((id) => !products.some((product) => product.id === id));
+  if (goneIds.length > 0) await cartRepository.removeCartLines(userId, goneIds);
   const items = buildOrderItems(lines, products);
   await reduceStock(items);
 

@@ -1,0 +1,9 @@
+.image {
+  border-radius: var(--radius);
+  background: var(--color-skeleton);
+  object-fit: cover;
+}
+
+.failed {
+  color: var(--color-error);
+}

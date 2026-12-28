@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@repo/shared";
 import { ROUTES } from "@/constants/routes";
+import { ProductImage } from "@/features/products/components/ProductImage/ProductImage";
 import { formatPrice } from "@/features/products/utils/formatPrice";
 import styles from "./ProductCard.module.css";
 
@@ -18,7 +18,7 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <article className={styles.card}>
       <div className={styles.media}>
-        <Image
+        <ProductImage
           src={product.imageUrl}
           alt={product.name}
           fill

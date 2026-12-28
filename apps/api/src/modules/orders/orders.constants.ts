@@ -9,3 +9,5 @@ export const ADDRESS_MAX_LENGTH = 300;
 export const PHONE_PATTERN = /^\d{10}$/;
 
 export const EMPTY_CART_MESSAGE = "Your cart is empty";
+export const PRODUCT_GONE_MESSAGE =
+  "Something in your cart is no longer sold, so we removed it. Check your order and try again.";

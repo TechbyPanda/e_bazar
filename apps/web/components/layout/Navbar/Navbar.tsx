@@ -2,8 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { APP_NAME } from "@/constants/app";
 import { ROUTES } from "@/constants/routes";
-import { getCurrentUser } from "@/features/auth/auth.service";
-import type { CurrentUser } from "@/features/auth/auth.types";
+import { findCurrentUser } from "@/features/auth/auth.service";
 import { signOutAction } from "@/features/auth/auth.actions";
 import { AUTH_LABELS } from "@/features/auth/auth.constants";
 import { getCart } from "@/features/cart/cart.service";
@@ -20,19 +19,10 @@ async function getCartCount(): Promise<number | null> {
   }
 }
 
-async function getNavbarUser(): Promise<CurrentUser | null> {
-  try {
-    return await getCurrentUser();
-  } catch (error) {
-    console.error(error);
-    return null;
-  }
-}
-
 export async function Navbar() {
   // Different for every visitor, so never part of a page built in advance.
   await connection();
-  const user = await getNavbarUser();
+  const user = await findCurrentUser();
   const cartCount = user ? await getCartCount() : null;
 
   return (
@@ -47,6 +37,13 @@ export async function Navbar() {
               Products
             </Link>
           </li>
+          {user?.role === "ADMIN" && (
+            <li>
+              <Link href={ROUTES.admin} className={styles.link}>
+                {AUTH_LABELS.admin}
+              </Link>
+            </li>
+          )}
           {user ? (
             <>
               <li className={styles.userName}>{user.name.split(" ")[0]}</li>

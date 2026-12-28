@@ -1,0 +1,10 @@
+.image {
+  display: block;
+  border-radius: var(--radius);
+  background: var(--color-skeleton);
+  object-fit: cover;
+}
+
+.name {
+  font-weight: var(--font-weight-medium);
+}
