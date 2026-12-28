@@ -1,4 +1,4 @@
-/* The grid, then the pager below it. */
+/* The results summary (when shown), the grid, then the pager. */
 .page {
   display: flex;
   flex-direction: column;

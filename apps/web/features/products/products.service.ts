@@ -4,7 +4,7 @@ import { postGraphql } from "@/lib/graphql";
 
 // Only what the home page shows: ProductCard's fields plus id for the list key, and the page numbers.
 export const PRODUCT_PAGE_QUERY =
-  "query HomeProducts($page: Int!, $limit: Int!) { productPage(page: $page, limit: $limit) { page total totalPages items { id name pricePaise imageUrl stock } } }";
+  "query HomeProducts($page: Int!, $limit: Int!) { productPage(page: $page, limit: $limit) { page limit total totalPages items { id name pricePaise imageUrl stock } } }";
 
 // Everything the detail page shows (it has no use for createdAt).
 export const PRODUCT_DETAIL_QUERY =
@@ -15,6 +15,8 @@ export type ProductSummary = Pick<Product, "id" | "name" | "pricePaise" | "image
 export type ProductSummaryPage = {
   items: ProductSummary[];
   page: number;
+  /** The page size the API used. */
+  limit: number;
   total: number;
   totalPages: number;
 };

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Pager } from "@/features/products/components/Pager/Pager";
 import { ProductCard } from "@/features/products/components/ProductCard/ProductCard";
+import { ResultsSummary } from "@/features/products/components/ResultsSummary/ResultsSummary";
 import { FIRST_PAGE } from "@/features/products/products.constants";
 import { getProductPage } from "@/features/products/products.service";
 import { getPageHref } from "@/features/products/utils/getPageHref";
@@ -10,9 +11,11 @@ import styles from "./ProductGrid.module.css";
 type ProductGridProps = {
   page: number;
   basePath: string;
+  /** Shows "Showing 13–24 of 40 products" above the grid. */
+  showSummary?: boolean;
 };
 
-export async function ProductGrid({ page, basePath }: ProductGridProps) {
+export async function ProductGrid({ page, basePath, showSummary = false }: ProductGridProps) {
   // Render per request, so `next build` never calls the API.
   await connection();
   const productPage = await getProductPage(page);
@@ -34,6 +37,13 @@ export async function ProductGrid({ page, basePath }: ProductGridProps) {
 
   return (
     <div className={styles.page}>
+      {showSummary && (
+        <ResultsSummary
+          page={productPage.page}
+          pageSize={productPage.limit}
+          total={productPage.total}
+        />
+      )}
       <ul className={styles.grid}>
         {productPage.items.map((product) => (
           <li key={product.id}>

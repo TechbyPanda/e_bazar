@@ -20,6 +20,12 @@ export const PAGER_LABELS = {
   next: "Next ›",
 } as const;
 
+export const RESULTS_SUMMARY_LABELS = {
+  single: "Showing 1 product",
+  range: (start: number, end: number, total: number) =>
+    `Showing ${start}–${end} of ${total} products`,
+} as const;
+
 export const PRODUCT_DETAIL_LABELS = {
   back: "‹ Back to products",
   inStock: "In stock",

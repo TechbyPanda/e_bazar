@@ -24,6 +24,7 @@ const PRODUCT_PAGE: ProductSummaryPage = {
     },
   ],
   page: 2,
+  limit: 12,
   total: 13,
   totalPages: 2,
 };
@@ -69,7 +70,7 @@ describe("getProductPage", () => {
 
   it("asks only for the card's fields and the page numbers it needs", () => {
     expect(PRODUCT_PAGE_QUERY).toContain(
-      "{ page total totalPages items { id name pricePaise imageUrl stock } }",
+      "{ page limit total totalPages items { id name pricePaise imageUrl stock } }",
     );
   });
 
