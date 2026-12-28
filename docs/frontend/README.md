@@ -38,6 +38,7 @@ Each component is a folder: `Name/Name.tsx` + `Name/Name.module.css`.
 | Path             | What                                                   | Status                  |
 | ---------------- | ------------------------------------------------------ | ----------------------- |
 | `/`              | Home: banner, latest products, 12 per page (`?page=N`) | done (M9, paged in M12) |
+| `/products`      | All products, 12 per page (`?page=N`)                  | done                    |
 | `/products/<id>` | Product detail                                         | done (M12)              |
 | `/sign-in`       | Sign in (linked from the navbar)                       | 404 until auth (M14)    |
 | `/cart`          | Cart (linked from the navbar)                          | 404 until cart (M18)    |
