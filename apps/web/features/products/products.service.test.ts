@@ -52,7 +52,7 @@ describe("getProductPage", () => {
   it("posts the page query with the page and page size, without caching", async () => {
     const fetchMock = stubFetch(async () => Response.json({ data: { productPage: PRODUCT_PAGE } }));
 
-    await getProductPage(2);
+    await getProductPage({ page: 2 });
 
     expect(fetchMock).toHaveBeenCalledWith(GRAPHQL_URL, {
       method: "POST",
@@ -77,7 +77,7 @@ describe("getProductPage", () => {
   it("returns the page the API sends", async () => {
     stubFetch(async () => Response.json({ data: { productPage: PRODUCT_PAGE } }));
 
-    const productPage = await getProductPage(2);
+    const productPage = await getProductPage({ page: 2 });
 
     expect(productPage).toEqual(PRODUCT_PAGE);
   });
@@ -85,7 +85,7 @@ describe("getProductPage", () => {
   it("rejects when the API answers with a server error", async () => {
     stubFetch(async () => new Response(null, { status: 500 }));
 
-    await expect(getProductPage(1)).rejects.toThrow("status 500");
+    await expect(getProductPage({ page: 1 })).rejects.toThrow("status 500");
   });
 
   it("rejects when the response has GraphQL errors, even with status 200", async () => {
@@ -96,7 +96,7 @@ describe("getProductPage", () => {
       }),
     );
 
-    await expect(getProductPage(1)).rejects.toThrow(
+    await expect(getProductPage({ page: 1 })).rejects.toThrow(
       "product page query failed: Something went wrong",
     );
   });
@@ -106,7 +106,7 @@ describe("getProductPage", () => {
       throw new TypeError("fetch failed");
     });
 
-    await expect(getProductPage(1)).rejects.toThrow("fetch failed");
+    await expect(getProductPage({ page: 1 })).rejects.toThrow("fetch failed");
   });
 });
 

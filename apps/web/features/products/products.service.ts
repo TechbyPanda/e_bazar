@@ -27,7 +27,7 @@ export type ProductDetails = Pick<
 >;
 
 // Server-only: the browser never calls the API. Newest products first, PRODUCTS_PAGE_SIZE per page.
-export async function getProductPage(page: number): Promise<ProductSummaryPage> {
+export async function getProductPage({ page }: { page: number }): Promise<ProductSummaryPage> {
   const data = await postGraphql<{ productPage: ProductSummaryPage }>(
     "product page",
     PRODUCT_PAGE_QUERY,

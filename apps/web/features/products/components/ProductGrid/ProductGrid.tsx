@@ -26,7 +26,7 @@ export async function ProductGrid({
 }: ProductGridProps) {
   // Render per request, so `next build` never calls the API.
   await connection();
-  const productPage = await getProductPage(page);
+  const productPage = await getProductPage({ page });
 
   if (productPage.items.length === 0 && productPage.total > 0) {
     return (
