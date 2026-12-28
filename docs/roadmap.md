@@ -42,9 +42,9 @@ Status: `done` · `next` · `planned` · `later`
 | M17 | Sellers and their products                 | A buyer becomes a seller; sellers add, edit and remove their products (with images)                               | later  |
 | M18 | Search and categories                      | Buyers search products (M18a, done) and filter them by category (later)                                           | later  |
 | M19 | Orders per seller, reviews, admin, payouts | Seller order management, ratings, moderation, payouts                                                             | later  |
-| M20 | Access and refresh tokens                  | 15-minute access token, refresh token stored hashed and replaced on every use                                     | next   |
+| M20 | Access and refresh tokens                  | 15-minute access token, refresh token stored hashed and replaced on every use                                     | done   |
 | M21 | Invoices, worker and CSV export            | Invoice as PDF and by email through a Redis worker; admin exports orders as CSV                                   | later  |
-| M22 | Stores, walk-ins, analytics role           | Staff sell to walk-in customers; orders split into online and store; sales dashboard                              | later  |
+| M22 | Stores, walk-ins, analytics role           | Staff sell to walk-in customers; orders split into online and store; sales dashboard                              | next   |
 | M23 | Coupons and gift cards                     | One main and several extra coupons per order; gift cards for one user or anyone                                   | later  |
 | M24 | Online payments                            | Demo gateway, Razorpay and Stripe in test mode, next to cash on delivery                                          | later  |
 | M25 | Simpler code, more hooks                   | Toasts, sliding tab line, instant cart quantity; a readability review against official guides                     | later  |
@@ -97,3 +97,4 @@ hooks) is added once the API and web both run.
   order: M20, M22, M23, M21, M24. Invoices and the CSV (M21) must show stores and discounts, and payments (M24) need M21's
   worker to release unpaid orders.
 - 2026-12-28 — Planned M25 (simpler code and hooks) and M26 (security lab). They come last: M20, M22, M23, M21, M24, M25, M26.
+- 2026-12-28 — M20 done: access and refresh tokens. M22 (stores, walk-ins, analytics) is next.

@@ -39,6 +39,7 @@ When an item is done, delete its line.
 
 - **Before the site is public:** limit repeated sign-in and sign-up attempts, per account and per address
   (`auth.service.ts`). Today a password can be guessed without a limit.
+- A list of signed-in devices with `Sign out everywhere`; ending an access token before its 15 minutes are over.
 - Forgot password, email verification, Google sign-in; changing a name, email or password.
 - A cart for guests, merged into their own when they sign in.
 

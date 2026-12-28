@@ -1,5 +1,5 @@
 import { env } from "@/config/env";
-import { getSessionToken } from "@/lib/session";
+import { getAccessToken } from "@/lib/session";
 
 const GRAPHQL_PATH = "/graphql";
 
@@ -25,21 +25,38 @@ export class GraphqlRequestError extends Error {
   }
 }
 
-// Server-only: the browser never calls the API. Sends one query or mutation as the signed-in user; throws on a non-OK status or
-// any GraphQL error, so callers only see real data. `name` labels the error ("product query failed: ...").
+type GraphqlCall = {
+  // Labels the error ("product query failed: ...").
+  name: string;
+  query: string;
+  variables?: Record<string, unknown>;
+  accessToken?: string | undefined;
+};
+
+// Sends one query or mutation as the signed-in user.
 export async function postGraphql<TData>(
   name: string,
   query: string,
   variables: Record<string, unknown> = {},
 ): Promise<TData> {
-  const token = await getSessionToken();
+  return sendGraphql<TData>({ name, query, variables, accessToken: await getAccessToken() });
+}
+
+// Server-only: the browser never calls the API. Throws on a non-OK status or any GraphQL error, so callers only see
+// real data.
+export async function sendGraphql<TData>({
+  name,
+  query,
+  variables = {},
+  accessToken,
+}: GraphqlCall): Promise<TData> {
   const response = await fetch(`${env.API_URL}${GRAPHQL_PATH}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       // GraphQL over HTTP: with this media type, a query the server can't run answers 400, not 200.
       Accept: "application/graphql-response+json",
-      ...(token && { Authorization: `Bearer ${token}` }),
+      ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
     },
     body: JSON.stringify({ query, variables }),
     // no-store: a re-seed or a cart change shows up on the next render.

@@ -25,6 +25,7 @@ committed, so this page is its only record. M15's: `git show 3bc0873:docs/featur
 | M18a  | Product search              | `/products?q=` searches every product as you type; works without JavaScript                           |
 | M15   | Sign up, sign in, roles     | `/sign-up`, `/sign-in`, sign out; everyone has their own cart and orders; one admin made by a command |
 | M16   | Admin dashboard             | `/admin`: numbers, products and stock, orders, customers; only for the admin                          |
+| M20   | Access and refresh tokens   | Signing in lasts while you keep visiting; a stolen, reused refresh token ends the sign-in             |
 
 ## Project-wide decisions
 
@@ -145,8 +146,7 @@ Covered: `formatPrice`, the products service, `ProductCard`. Async Server Compon
 - **Header:** a guest sees `Products` and `Sign in`; a signed-in person sees `Products`, `Cart` and a profile icon with a
   dropdown (name, email, `Profile`, `My orders`, `Sign out`). An admin reaches the dashboard from `/profile`, so the
   shop's header stays the same for everyone.
-- **Sessions in the database, not JWT:** signing out works at once. Cost: one small read per request. The API returns a
-  random token and stores only its hash; sessions end after 7 days.
+- **Tokens:** first one session token in the database; replaced in M20 by access and refresh tokens.
 - **The cookie belongs to the web app** (`httpOnly`, `SameSite=Lax`, `Secure` in production). Next.js forwards the token;
   browser JavaScript never sees it.
 - **Passwords:** scrypt from Node, no new dependency. Of OWASP's equally strong settings, the one that needs least memory.
@@ -199,3 +199,15 @@ The search half of M18, built before auth; categories are still to come.
 - M12: the pager and detail page in a browser at 360px and desktop, keyboard focus, `Try again` once the API
   is back (checked with curl only).
 - M13: cancel-in-progress (configured, never observed; also in `later.md`).
+
+## M20 — Access and refresh tokens
+
+- **What works:** a 15-minute access token (JWT) and a 7-day refresh token (random, stored hashed). `apps/web/proxy.ts` renews
+  them, so shoppers notice nothing. Works without JavaScript.
+- **Each refresh token works once.** An old one that comes back after 30 seconds ends that whole sign-in.
+- **Why 30 seconds:** Next.js loads several things at once, and two of them can refresh with the same token.
+- **Trade-off:** a stolen access token keeps working for up to 15 minutes after signing out. The user is still read from the
+  database on every request, so a changed role or a deleted user counts at once.
+- **`JWT_SECRET`** is required. Only `NODE_ENV=development` has a built-in one, so a public secret isn't used by accident.
+
+Reference: [API](../backend/api/auth.md), [web](../frontend/README.md#accounts-featuresauth).

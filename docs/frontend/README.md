@@ -19,17 +19,17 @@ comes later, when client state (the cart) needs it.
 
 ## Folders (`apps/web`)
 
-| Path                 | What                                                                                                                                  |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `app/`               | Routes and the root layout only                                                                                                       |
-| `app/globals.css`    | Design tokens (colours, spacing, radius, shadow, font) and base styles                                                                |
-| `app/fonts/`         | Self-hosted Roboto                                                                                                                    |
-| `components/ui/`     | Small shared form pieces: `TextField`, `TextAreaField` (both on `FieldShell`), `SubmitButton`, `FormError`                            |
-| `components/layout/` | App-wide chrome rendered by the root layout (`Navbar`)                                                                                |
-| `features/<name>/`   | Code for one feature, e.g. `features/home/components/HomeBanner`                                                                      |
-| `constants/`         | Shared constants, `routes.ts`, `app.ts` (the shop's name)                                                                             |
-| `lib/`               | App-wide helpers: `graphql.ts`, `session.ts` (the session cookie), `toErrorMessage.ts`, `formatDate.ts`, `hooks/useDebouncedValue.ts` |
-| `config/env.ts`      | Settings: the only place that reads `process.env`                                                                                     |
+| Path                 | What                                                                                                                                     |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `app/`               | Routes and the root layout only                                                                                                          |
+| `app/globals.css`    | Design tokens (colours, spacing, radius, shadow, font) and base styles                                                                   |
+| `app/fonts/`         | Self-hosted Roboto                                                                                                                       |
+| `components/ui/`     | Small shared form pieces: `TextField`, `TextAreaField` (both on `FieldShell`), `SubmitButton`, `FormError`                               |
+| `components/layout/` | App-wide chrome rendered by the root layout (`Navbar`)                                                                                   |
+| `features/<name>/`   | Code for one feature, e.g. `features/home/components/HomeBanner`                                                                         |
+| `constants/`         | Shared constants, `routes.ts`, `app.ts` (the shop's name)                                                                                |
+| `lib/`               | App-wide helpers: `graphql.ts`, `session.ts` (the two token cookies), `toErrorMessage.ts`, `formatDate.ts`, `hooks/useDebouncedValue.ts` |
+| `config/env.ts`      | Settings: the only place that reads `process.env`                                                                                        |
 
 Types shared with the API (e.g. `Product`) come from `@repo/shared` (`packages/shared/src`).
 
@@ -112,9 +112,11 @@ Two columns from 48rem, one below.
 
 ### Accounts (`features/auth`)
 
-- **Session:** after `signIn` or `signUp`, the Server Action stores the API's token in the `session` cookie
-  (`lib/session.ts`: `httpOnly`, `SameSite=Lax`, `Secure` in production, 7 days). `postGraphql` sends it to the API
-  as `Authorization: Bearer <token>`. Browser JavaScript never sees it.
+- **Session:** after `signIn` or `signUp`, the Server Action stores the API's tokens in two cookies, `access` (15 minutes)
+  and `refresh` (7 days) (`lib/session.ts`: `httpOnly`, `SameSite=Lax`, `Secure` in production). `postGraphql` sends the
+  access token as `Authorization: Bearer <accessToken>`. Browser JavaScript never sees either.
+- **Renewing:** `proxy.ts` runs before every page and Server Action. If the access cookie is gone and the refresh cookie isn't,
+  it gets a new pair, for the page that renders now and for the browser. If the API is down, the cookies stay.
 - **Who is signed in:** `getCurrentUser()` asks the API (`me`), once per request (React `cache`).
 - **Failed sign-in:** one message above the button; the email stays, the password doesn't. The forms work without
   JavaScript.
@@ -123,7 +125,7 @@ Two columns from 48rem, one below.
   `redirectIfSignedOut`. Both go to `/sign-in?next=<path>`. From `Add to cart`, that is the product page.
 - **Profile icon** (`AccountMenu`): a native `popover`, so it opens without JavaScript, closes on `Escape` or a click
   outside, and returns focus. Only closing it after a link is our code, because the header outlives the page change.
-- **Sign out:** ends the session in the API and deletes the cookie. If the API is down, the cookie still goes.
+- **Sign out:** ends the refresh token in the API and deletes both cookies. If the API is down, the cookies still go.
 
 ### Admin (`features/admin`, `app/admin`)
 

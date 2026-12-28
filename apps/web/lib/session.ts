@@ -1,27 +1,64 @@
 import { cookies } from "next/headers";
 import { env } from "@/config/env";
 
-const SESSION_COOKIE = "session";
-// The API's tokens are base64url. Anything else was tampered with and could break the request header.
-const TOKEN_PATTERN = /^[\w-]+$/;
+export const ACCESS_COOKIE = "access";
+export const REFRESH_COOKIE = "refresh";
+// The API's tokens use only these characters. Anything else was tampered with and could break the request header.
+const TOKEN_PATTERN = /^[\w.-]+$/;
+// The cookie goes a little before the token does, so a token never expires on its way to the API.
+const EXPIRY_MARGIN_SECONDS = 30;
 
-export async function getSessionToken(): Promise<string | undefined> {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  return token && TOKEN_PATTERN.test(token) ? token : undefined;
-}
+// What the API answers to signIn, signUp and refreshSession. Dates are ISO 8601.
+export type SessionTokens = {
+  accessToken: string;
+  accessExpiresAt: string;
+  refreshToken: string;
+  refreshExpiresAt: string;
+};
 
-// Only in Server Actions: a page can't set cookies while it renders.
-export async function saveSession(token: string, expiresAt: string): Promise<void> {
-  (await cookies()).set(SESSION_COOKIE, token, {
-    expires: new Date(expiresAt),
+export const SESSION_TOKEN_FIELDS = "accessToken accessExpiresAt refreshToken refreshExpiresAt";
+
+function toCookie(name: string, value: string, expiresAt: string) {
+  const secondsLeft = Math.floor((Date.parse(expiresAt) - Date.now()) / 1000);
+  return {
+    name,
+    value,
+    // Counted from now, so a wrong clock on the visitor's computer doesn't matter.
+    maxAge: secondsLeft - EXPIRY_MARGIN_SECONDS,
+    path: "/",
     // Browser JavaScript can't read it, so an injected script can't steal the session.
     httpOnly: true,
     // Not sent with form posts from other sites (CSRF).
-    sameSite: "lax",
+    sameSite: "lax" as const,
     secure: env.IS_PRODUCTION,
-  });
+  };
+}
+
+export function toSessionCookies(tokens: SessionTokens) {
+  return [
+    toCookie(ACCESS_COOKIE, tokens.accessToken, tokens.accessExpiresAt),
+    toCookie(REFRESH_COOKIE, tokens.refreshToken, tokens.refreshExpiresAt),
+  ];
+}
+
+// proxy.ts has already renewed it if it had run out.
+export async function getAccessToken(): Promise<string | undefined> {
+  const token = (await cookies()).get(ACCESS_COOKIE)?.value;
+  return token && TOKEN_PATTERN.test(token) ? token : undefined;
+}
+
+export async function getRefreshToken(): Promise<string | undefined> {
+  return (await cookies()).get(REFRESH_COOKIE)?.value;
+}
+
+// Only in Server Actions: a page can't set cookies while it renders.
+export async function saveSession(tokens: SessionTokens): Promise<void> {
+  const store = await cookies();
+  for (const cookie of toSessionCookies(tokens)) store.set(cookie);
 }
 
 export async function clearSession(): Promise<void> {
-  (await cookies()).delete(SESSION_COOKIE);
+  const store = await cookies();
+  store.delete(ACCESS_COOKIE);
+  store.delete(REFRESH_COOKIE);
 }
