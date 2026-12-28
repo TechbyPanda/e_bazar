@@ -1,5 +1,5 @@
 import { env } from "@/config/env";
-import { getAccessToken } from "@/lib/session";
+import { getAccessToken, getWalkInId } from "@/lib/session";
 
 const GRAPHQL_PATH = "/graphql";
 
@@ -31,6 +31,8 @@ type GraphqlCall = {
   query: string;
   variables?: Record<string, unknown>;
   accessToken?: string | undefined;
+  // For store staff: whose cart this is about.
+  walkInId?: string | undefined;
 };
 
 // Sends one query or mutation as the signed-in user.
@@ -39,7 +41,8 @@ export async function postGraphql<TData>(
   query: string,
   variables: Record<string, unknown> = {},
 ): Promise<TData> {
-  return sendGraphql<TData>({ name, query, variables, accessToken: await getAccessToken() });
+  const [accessToken, walkInId] = await Promise.all([getAccessToken(), getWalkInId()]);
+  return sendGraphql<TData>({ name, query, variables, accessToken, walkInId });
 }
 
 // Server-only: the browser never calls the API. Throws on a non-OK status or any GraphQL error, so callers only see
@@ -49,6 +52,7 @@ export async function sendGraphql<TData>({
   query,
   variables = {},
   accessToken,
+  walkInId,
 }: GraphqlCall): Promise<TData> {
   const response = await fetch(`${env.API_URL}${GRAPHQL_PATH}`, {
     method: "POST",
@@ -57,6 +61,7 @@ export async function sendGraphql<TData>({
       // GraphQL over HTTP: with this media type, a query the server can't run answers 400, not 200.
       Accept: "application/graphql-response+json",
       ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
+      ...(walkInId && { "Walk-In-Id": walkInId }),
     },
     body: JSON.stringify({ query, variables }),
     // no-store: a re-seed or a cart change shows up on the next render.

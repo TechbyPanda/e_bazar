@@ -15,11 +15,16 @@ export type Order = {
   totalPaise: number;
   name: string;
   phone: string;
-  address: string;
+  /** null for a store sale: the customer took the goods with them. */
+  address: string | null;
+  paymentMethod: "COD" | "COUNTER";
 };
 
 // One order in a list.
-export type OrderListItem = Pick<Order, "id" | "status" | "totalPaise"> & {
+export type OrderListItem = Pick<
+  Order,
+  "id" | "status" | "totalPaise" | "name" | "paymentMethod"
+> & {
   /** ISO 8601, UTC. */
   createdAt: string;
   items: Pick<OrderItem, "productId" | "name" | "quantity">[];

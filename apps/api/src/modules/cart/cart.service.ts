@@ -4,7 +4,7 @@ import type { Product } from "#modules/products/products.repository";
 import * as productsRepository from "#modules/products/products.repository";
 import * as productsService from "#modules/products/products.service";
 import { MAX_QUANTITY_MESSAGE, MAX_QUANTITY_PER_ITEM } from "./cart.constants.ts";
-import type { CartLine } from "./cart.repository.ts";
+import type { CartLine, CartOwner } from "./cart.repository.ts";
 import * as cartRepository from "./cart.repository.ts";
 
 export type CartItem = {
@@ -48,53 +48,58 @@ function assertQuantityAllowed(product: Product, quantity: number) {
 
 // Lines whose product has left the shop (hidden) are taken out for good. Otherwise they would stay in the
 // cart unseen and make checkout fail.
-async function loadCart(userId: string, lines: CartLine[]): Promise<Cart> {
+async function loadCart(owner: CartOwner, lines: CartLine[]): Promise<Cart> {
   const products = await productsRepository.findProductsByIds(lines.map((line) => line.productId));
   const inShop = new Set(products.map((product) => product.id));
   const goneIds = lines.map((line) => line.productId).filter((id) => !inShop.has(id));
-  if (goneIds.length > 0) await cartRepository.removeCartLines(userId, goneIds);
+  if (goneIds.length > 0) await cartRepository.removeCartLines(owner, goneIds);
   return buildCart(lines, products);
 }
 
 // Sets one product's quantity, adding the line if it isn't in the cart yet.
-async function setQuantity(userId: string, product: Product, lines: CartLine[], quantity: number) {
+async function setQuantity(
+  owner: CartOwner,
+  product: Product,
+  lines: CartLine[],
+  quantity: number,
+) {
   assertQuantityAllowed(product, quantity);
   const others = lines.filter((line) => line.productId !== product.id);
   const updated = [...others, { productId: product.id, quantity }];
-  await cartRepository.saveCartLines(userId, updated);
-  return loadCart(userId, updated);
+  await cartRepository.saveCartLines(owner, updated);
+  return loadCart(owner, updated);
 }
 
-export async function getCart(userId: string): Promise<Cart> {
-  return loadCart(userId, await cartRepository.findCartLines(userId));
+export async function getCart(owner: CartOwner): Promise<Cart> {
+  return loadCart(owner, await cartRepository.findCartLines(owner));
 }
 
 // Adds to whatever quantity is already in the cart.
 export async function addToCart(
-  userId: string,
+  owner: CartOwner,
   productId: string,
   quantity: number,
 ): Promise<Cart> {
   const product = await productsService.getProduct(productId);
-  const lines = await cartRepository.findCartLines(userId);
+  const lines = await cartRepository.findCartLines(owner);
   const current = lines.find((line) => line.productId === productId)?.quantity ?? 0;
-  return setQuantity(userId, product, lines, current + quantity);
+  return setQuantity(owner, product, lines, current + quantity);
 }
 
 export async function updateCartItem(
-  userId: string,
+  owner: CartOwner,
   productId: string,
   quantity: number,
 ): Promise<Cart> {
   const product = await productsService.getProduct(productId);
-  const lines = await cartRepository.findCartLines(userId);
-  return setQuantity(userId, product, lines, quantity);
+  const lines = await cartRepository.findCartLines(owner);
+  return setQuantity(owner, product, lines, quantity);
 }
 
 // Removing a product that isn't in the cart leaves the cart as it is.
-export async function removeFromCart(userId: string, productId: string): Promise<Cart> {
-  const lines = await cartRepository.findCartLines(userId);
+export async function removeFromCart(owner: CartOwner, productId: string): Promise<Cart> {
+  const lines = await cartRepository.findCartLines(owner);
   const updated = lines.filter((line) => line.productId !== productId);
-  await cartRepository.saveCartLines(userId, updated);
-  return loadCart(userId, updated);
+  await cartRepository.saveCartLines(owner, updated);
+  return loadCart(owner, updated);
 }

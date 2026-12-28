@@ -1,5 +1,5 @@
 import { isValidObjectId, mongo, type Types } from "mongoose";
-import type { OrderStatus } from "./orders.constants.ts";
+import type { OrderChannel, OrderStatus } from "./orders.constants.ts";
 import { OrderModel, type OrderFields } from "./orders.model.ts";
 
 export type OrderItem = {
@@ -16,16 +16,26 @@ export type NewOrder = {
   totalPaise: number;
   name: string;
   phone: string;
-  address: string;
+  /** null for a store order: nothing is delivered. */
+  address: string | null;
+  channel: OrderChannel;
+  storeId: string | null;
+  walkInId?: string;
   paymentMethod: OrderFields["paymentMethod"];
   status: OrderFields["status"];
 };
 
 // What the API returns for an order (userId stays on the server).
-export type Order = Omit<NewOrder, "userId"> & { id: string; createdAt: Date };
+export type Order = Omit<NewOrder, "userId" | "walkInId"> & { id: string; createdAt: Date };
 
-type OrderDocument = Omit<OrderFields, "items" | "userId"> & {
+type OrderDocument = Omit<
+  OrderFields,
+  "items" | "userId" | "address" | "channel" | "storeId" | "walkInId"
+> & {
   _id: Types.ObjectId;
+  address?: string | null | undefined;
+  channel?: OrderChannel;
+  storeId?: Types.ObjectId | null | undefined;
   items: (Omit<OrderItem, "productId"> & { productId: Types.ObjectId })[];
 };
 
@@ -42,7 +52,10 @@ function toOrder(doc: OrderDocument): Order {
     totalPaise: doc.totalPaise,
     name: doc.name,
     phone: doc.phone,
-    address: doc.address,
+    address: doc.address ?? null,
+    // lean() skips the model's defaults, so an order from before stores existed has no channel here.
+    channel: doc.channel ?? "ONLINE",
+    storeId: doc.storeId?.toString() ?? null,
     paymentMethod: doc.paymentMethod,
     status: doc.status,
     createdAt: doc.createdAt,

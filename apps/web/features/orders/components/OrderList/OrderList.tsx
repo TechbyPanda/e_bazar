@@ -7,14 +7,20 @@ import { formatPrice } from "@/features/products/utils/formatPrice";
 import { formatDate } from "@/lib/formatDate";
 import styles from "./OrderList.module.css";
 
-export function OrderList({ orderPage }: { orderPage: OrderPage }) {
+type OrderListProps = {
+  orderPage: OrderPage;
+  /** Shown when there are no orders at all. */
+  emptyMessage: string;
+};
+
+export function OrderList({ orderPage, emptyMessage }: OrderListProps) {
   const { items, page, total, totalPages } = orderPage;
 
   if (items.length === 0) {
     const isPastTheEnd = total > 0;
     return (
       <div className={styles.empty}>
-        <p>{isPastTheEnd ? ORDER_LABELS.noPage : ORDER_LABELS.noOrders}</p>
+        <p>{isPastTheEnd ? ORDER_LABELS.noPage : emptyMessage}</p>
         <Link href={isPastTheEnd ? ROUTES.orders : ROUTES.products} className={styles.action}>
           {isPastTheEnd ? ORDER_LABELS.firstPage : ORDER_LABELS.browse}
         </Link>
@@ -36,6 +42,11 @@ export function OrderList({ orderPage }: { orderPage: OrderPage }) {
               </h2>
               <span className={styles.status}>{ORDER_LABELS.status[order.status]}</span>
             </div>
+            {order.paymentMethod === "COUNTER" && (
+              <p>
+                {ORDER_LABELS.customer}: {order.name}
+              </p>
+            )}
             <p className={styles.items}>
               {order.items.map((item) => `${item.name} × ${item.quantity}`).join(", ")}
             </p>

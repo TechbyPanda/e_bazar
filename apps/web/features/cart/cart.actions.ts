@@ -5,6 +5,7 @@ import { ROUTES } from "@/constants/routes";
 import { redirectIfSignedOut } from "@/features/auth/utils/redirectIfSignedOut";
 import { addToCart, removeFromCart, updateCartItem } from "@/features/cart/cart.service";
 import type { CartActionState } from "@/features/cart/cart.types";
+import { redirectIfNoWalkIn } from "@/features/walkIns/utils/redirectIfNoWalkIn";
 import { toErrorMessage } from "@/lib/toErrorMessage";
 
 // Every page shows the Navbar's cart count, so the whole layout re-renders after a change.
@@ -22,6 +23,7 @@ export async function addToCartAction(
     await addToCart(productId);
   } catch (error) {
     redirectIfSignedOut(error, ROUTES.productDetail(productId));
+    redirectIfNoWalkIn(error, ROUTES.productDetail(productId));
     return { error: toErrorMessage(error), added: false };
   }
   refreshPages();
@@ -39,6 +41,7 @@ export async function changeCartItemAction(
     else await updateCartItem(productId, Number(formData.get("quantity")));
   } catch (error) {
     redirectIfSignedOut(error, ROUTES.cart);
+    redirectIfNoWalkIn(error, ROUTES.cart);
     return { error: toErrorMessage(error), added: false };
   }
   refreshPages();

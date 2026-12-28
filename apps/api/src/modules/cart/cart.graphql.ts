@@ -1,7 +1,7 @@
 import type { GraphqlContext } from "#graphql/context";
 import { parseArgs } from "#graphql/errors";
 import { toGraphqlProduct } from "#modules/products/products.graphql";
-import { requireUser } from "#modules/users/users.service";
+import { findCartOwner } from "#modules/walkIns/walkIns.service";
 import type { Cart } from "./cart.service.ts";
 import * as cartService from "./cart.service.ts";
 import { cartItemArgsSchema, removeFromCartArgsSchema } from "./cart.validator.ts";
@@ -22,7 +22,7 @@ export const typeDefs = /* GraphQL */ `
   }
 
   extend type Query {
-    "The signed-in user's cart; empty until something is added."
+    "The signed-in user's cart; empty until something is added. For store staff, every cart operation is about the walk-in in the Walk-In-Id header."
     cart: Cart!
   }
 
@@ -45,23 +45,23 @@ function toGraphqlCart(cart: Cart) {
 export const resolvers = {
   Query: {
     cart: async (_parent: unknown, _args: unknown, context: GraphqlContext) =>
-      toGraphqlCart(await cartService.getCart(requireUser(context.user).id)),
+      toGraphqlCart(await cartService.getCart(await findCartOwner(context.user, context.walkInId))),
   },
   Mutation: {
     addToCart: async (_parent: unknown, args: unknown, context: GraphqlContext) => {
-      const user = requireUser(context.user);
+      const owner = await findCartOwner(context.user, context.walkInId);
       const { productId, quantity } = parseArgs(cartItemArgsSchema, args);
-      return toGraphqlCart(await cartService.addToCart(user.id, productId, quantity));
+      return toGraphqlCart(await cartService.addToCart(owner, productId, quantity));
     },
     updateCartItem: async (_parent: unknown, args: unknown, context: GraphqlContext) => {
-      const user = requireUser(context.user);
+      const owner = await findCartOwner(context.user, context.walkInId);
       const { productId, quantity } = parseArgs(cartItemArgsSchema, args);
-      return toGraphqlCart(await cartService.updateCartItem(user.id, productId, quantity));
+      return toGraphqlCart(await cartService.updateCartItem(owner, productId, quantity));
     },
     removeFromCart: async (_parent: unknown, args: unknown, context: GraphqlContext) => {
-      const user = requireUser(context.user);
+      const owner = await findCartOwner(context.user, context.walkInId);
       const { productId } = parseArgs(removeFromCartArgsSchema, args);
-      return toGraphqlCart(await cartService.removeFromCart(user.id, productId));
+      return toGraphqlCart(await cartService.removeFromCart(owner, productId));
     },
   },
 };

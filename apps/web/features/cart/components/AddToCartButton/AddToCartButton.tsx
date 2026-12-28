@@ -6,28 +6,33 @@ import { ROUTES } from "@/constants/routes";
 import { addToCartAction } from "@/features/cart/cart.actions";
 import { CART_LABELS } from "@/features/cart/cart.constants";
 import type { CartActionState } from "@/features/cart/cart.types";
+import { WALK_IN_LABELS } from "@/features/walkIns/walkIns.constants";
 import styles from "./AddToCartButton.module.css";
 
 const INITIAL_STATE: CartActionState = { error: null, added: false };
 
-function getButtonLabel(isOutOfStock: boolean, isPending: boolean) {
+function getButtonLabel({ isOutOfStock, customerName }: AddToCartButtonProps, isPending: boolean) {
   if (isOutOfStock) return CART_LABELS.outOfStock;
-  return isPending ? CART_LABELS.adding : CART_LABELS.addToCart;
+  if (isPending) return CART_LABELS.adding;
+  return customerName ? WALK_IN_LABELS.addToCart(customerName) : CART_LABELS.addToCart;
 }
 
 type AddToCartButtonProps = {
   productId: string;
   isOutOfStock: boolean;
+  /** For store staff: whose cart this fills. */
+  customerName?: string | undefined;
 };
 
-export function AddToCartButton({ productId, isOutOfStock }: AddToCartButtonProps) {
+export function AddToCartButton(props: AddToCartButtonProps) {
+  const { productId, isOutOfStock } = props;
   const [state, formAction, isPending] = useActionState(addToCartAction, INITIAL_STATE);
 
   return (
     <form action={formAction} className={styles.form}>
       <input type="hidden" name="productId" value={productId} />
       <button type="submit" className={styles.button} disabled={isOutOfStock || isPending}>
-        {getButtonLabel(isOutOfStock, isPending)}
+        {getButtonLabel(props, isPending)}
       </button>
       {state.added && (
         <p role="status" className={styles.added}>

@@ -82,3 +82,10 @@ export class EmptyCartError extends AppError {
     this.name = "EmptyCartError";
   }
 }
+
+export class WalkInRequiredError extends AppError {
+  constructor(message: string) {
+    super(409, ERROR_CODES.WALK_IN_REQUIRED, message);
+    this.name = "WalkInRequiredError";
+  }
+}

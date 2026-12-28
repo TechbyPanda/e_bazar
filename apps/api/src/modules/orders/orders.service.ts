@@ -1,11 +1,21 @@
 import { runInTransaction } from "#config/transaction";
 import type { Page } from "#constants/pagination";
-import { EmptyCartError, NotFoundError, OutOfStockError, ValidationError } from "#errors/AppError";
-import type { CartLine } from "#modules/cart/cart.repository";
+import {
+  EmptyCartError,
+  NotFoundError,
+  OutOfStockError,
+  ValidationError,
+  WalkInRequiredError,
+} from "#errors/AppError";
+import type { CartLine, CartOwner } from "#modules/cart/cart.repository";
 import * as cartRepository from "#modules/cart/cart.repository";
 import { outOfStockMessage } from "#modules/products/products.constants";
 import type { Product } from "#modules/products/products.repository";
 import * as productsRepository from "#modules/products/products.repository";
+import { WALK_IN_REQUIRED_MESSAGE } from "#modules/walkIns/walkIns.constants";
+import type { WalkIn } from "#modules/walkIns/walkIns.repository";
+import * as walkInsRepository from "#modules/walkIns/walkIns.repository";
+import type { StoreStaff } from "#modules/walkIns/walkIns.service";
 import {
   EMPTY_CART_MESSAGE,
   ORDER_NOT_FOUND_MESSAGE,
@@ -14,7 +24,7 @@ import {
   wrongStepMessage,
   type OrderStatus,
 } from "./orders.constants.ts";
-import type { Order, OrderItem } from "./orders.repository.ts";
+import type { NewOrder, Order, OrderItem } from "./orders.repository.ts";
 import * as ordersRepository from "./orders.repository.ts";
 import type { DeliveryDetails } from "./orders.validator.ts";
 
@@ -47,39 +57,67 @@ async function reduceStock(items: OrderItem[]) {
 
 // Products hidden since the shopper opened the page: refuse once, and take them out of the cart, so the next try
 // matches what the shopper then sees. Outside the transaction, because refusing would undo the taking out.
-async function refuseGoneProducts(userId: string) {
-  const lines = await cartRepository.findCartLines(userId);
+async function refuseGoneProducts(owner: CartOwner) {
+  const lines = await cartRepository.findCartLines(owner);
   const products = await productsRepository.findProductsByIds(lines.map((line) => line.productId));
   const inShop = new Set(products.map((product) => product.id));
   const goneIds = lines.map((line) => line.productId).filter((id) => !inShop.has(id));
   if (goneIds.length === 0) return;
-  await cartRepository.removeCartLines(userId, goneIds);
+  await cartRepository.removeCartLines(owner, goneIds);
   throw new NotFoundError(PRODUCT_GONE_MESSAGE);
 }
 
+// Turns a cart into an order. Only call it inside runInTransaction: stock, order and cart change together or not at
+// all. The cart is read here too, so pressing the button twice can't order the same cart twice.
+async function orderCart(
+  owner: CartOwner,
+  details: Omit<NewOrder, "items" | "totalPaise">,
+): Promise<Order> {
+  const lines = await cartRepository.findCartLines(owner);
+  if (lines.length === 0) throw new EmptyCartError(EMPTY_CART_MESSAGE);
+
+  const products = await productsRepository.findProductsByIds(lines.map((line) => line.productId));
+  const items = buildOrderItems(lines, products);
+  await reduceStock(items);
+  const totalPaise = items.reduce((sum, item) => sum + item.lineTotalPaise, 0);
+  const order = await ordersRepository.createOrder({ ...details, items, totalPaise });
+  await cartRepository.clearCart(owner);
+  return order;
+}
+
 export async function placeOrder(userId: string, details: DeliveryDetails): Promise<Order> {
-  await refuseGoneProducts(userId);
-
-  // Stock, order and cart change together or not at all. The cart is read inside too, so pressing the button twice
-  // can't order the same cart twice.
-  return runInTransaction(async () => {
-    const lines = await cartRepository.findCartLines(userId);
-    if (lines.length === 0) throw new EmptyCartError(EMPTY_CART_MESSAGE);
-
-    const products = await productsRepository.findProductsByIds(
-      lines.map((line) => line.productId),
-    );
-    const items = buildOrderItems(lines, products);
-    await reduceStock(items);
-    const order = await ordersRepository.createOrder({
-      userId,
-      items,
-      totalPaise: items.reduce((sum, item) => sum + item.lineTotalPaise, 0),
+  const owner: CartOwner = { type: "user", id: userId };
+  await refuseGoneProducts(owner);
+  return runInTransaction(() =>
+    orderCart(owner, {
       ...details,
+      userId,
+      channel: "ONLINE",
+      storeId: null,
       paymentMethod: "COD",
       status: "placed",
+    }),
+  );
+}
+
+// The customer pays at the counter and takes the goods, so the order is already delivered. Ends the walk-in.
+export async function placeStoreOrder(staff: StoreStaff, walkIn: WalkIn): Promise<Order> {
+  const owner: CartOwner = { type: "walkIn", id: walkIn.id };
+  await refuseGoneProducts(owner);
+  return runInTransaction(async () => {
+    const order = await orderCart(owner, {
+      userId: staff.id,
+      name: walkIn.name,
+      phone: walkIn.phone,
+      address: null,
+      channel: "STORE",
+      storeId: staff.storeId,
+      walkInId: walkIn.id,
+      paymentMethod: "COUNTER",
+      status: "delivered",
     });
-    await cartRepository.clearCart(userId);
+    const ended = await walkInsRepository.markWalkInOrdered(walkIn.id, staff.storeId, order.id);
+    if (!ended) throw new WalkInRequiredError(WALK_IN_REQUIRED_MESSAGE);
     return order;
   });
 }

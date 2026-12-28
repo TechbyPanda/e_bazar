@@ -49,6 +49,7 @@ Each component is a folder: `Name/Name.tsx` + `Name/Name.module.css`.
 | `/checkout`                             | Delivery details, place order                                            | done (M14)              |
 | `/orders`                               | My orders: newest first, 10 per page, with status                        | done (M16)              |
 | `/orders/<id>`                          | A placed order                                                           | done (M14)              |
+| `/walk-ins`                             | Store staff: add, choose or close a customer being served (`?next=`)     | done (M22)              |
 | `/admin`                                | Overview: orders, sales, products, customers, running low                | done (M16)              |
 | `/admin/products`, `/new`, `/<id>`      | List, add and edit products; add stock; hide                             | done (M16)              |
 | `/admin/orders`                         | Everyone's orders (`?status=`), one button for the next step             | done (M16)              |
@@ -127,6 +128,14 @@ Two columns from 48rem, one below.
 - **Profile icon** (`AccountMenu`): a native `popover`, so it opens without JavaScript, closes on `Escape` or a click
   outside, and returns focus. Only closing it after a link is our code, because the header outlives the page change.
 - **Sign out:** ends the refresh token in the API and deletes both cookies. If the API is down, the cookies still go.
+
+### Store staff (`features/walkIns`, `app/walk-ins`)
+
+- **Who is being served:** the bar under the header (`WalkInBar`) shows it on every page, for store staff only. The choice is a
+  cookie on that device (`lib/session.ts`), so two tills serve different people. `postGraphql` sends it as `Walk-In-Id`.
+- **Nobody chosen yet:** `Add to cart`, the cart and checkout go to `/walk-ins?next=…` and come back afterwards.
+- **Checkout** (`StoreCheckout`) asks for no address: staff take the payment and press `Complete sale`.
+- **Shared login:** `/orders` is called `Store orders` and shows the customer's name on each sale.
 
 ### Admin (`features/admin`, `app/admin`)
 

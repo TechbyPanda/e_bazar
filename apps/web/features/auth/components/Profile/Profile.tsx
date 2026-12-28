@@ -4,7 +4,7 @@ import { signOutAction } from "@/features/auth/auth.actions";
 import { AUTH_LABELS } from "@/features/auth/auth.constants";
 import type { CurrentUser } from "@/features/auth/auth.types";
 import { Avatar } from "@/features/auth/components/Avatar/Avatar";
-import { ORDER_LABELS } from "@/features/orders/orders.constants";
+import { getOrdersTitle } from "@/features/orders/orders.constants";
 import styles from "./Profile.module.css";
 
 export function Profile({ user }: { user: CurrentUser }) {
@@ -29,8 +29,10 @@ export function Profile({ user }: { user: CurrentUser }) {
         )}
         <li>
           <Link href={ROUTES.orders} className={styles.card}>
-            <span className={styles.cardTitle}>{ORDER_LABELS.myOrders}</span>
-            <span className={styles.muted}>{AUTH_LABELS.ordersHint}</span>
+            <span className={styles.cardTitle}>{getOrdersTitle(user.role)}</span>
+            <span className={styles.muted}>
+              {user.role === "STORE_STAFF" ? AUTH_LABELS.storeOrdersHint : AUTH_LABELS.ordersHint}
+            </span>
           </Link>
         </li>
       </ul>

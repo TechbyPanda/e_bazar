@@ -1,7 +1,7 @@
 import { model, Schema } from "mongoose";
 
 // Only ids and quantities: names, prices and stock are read live from the products.
-const cartItemSchema = new Schema(
+export const cartItemSchema = new Schema(
   {
     productId: { type: Schema.Types.ObjectId, ref: "Product", required: true },
     quantity: { type: Number, required: true, min: 1 },

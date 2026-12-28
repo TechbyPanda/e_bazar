@@ -1,5 +1,5 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
-import { ORDER_STATUSES, PAYMENT_METHODS } from "./orders.constants.ts";
+import { ORDER_CHANNELS, ORDER_STATUSES, PAYMENT_METHODS } from "./orders.constants.ts";
 
 // Name and price are copied at order time, so later product changes don't rewrite past orders.
 const orderItemSchema = new Schema(
@@ -15,12 +15,19 @@ const orderItemSchema = new Schema(
 
 const orderSchema = new Schema(
   {
+    // Who placed it: the shopper, or the store's login.
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     items: { type: [orderItemSchema], required: true },
     totalPaise: { type: Number, required: true },
     name: { type: String, required: true },
     phone: { type: String, required: true },
-    address: { type: String, required: true },
+    // Missing on a store order: the customer took the goods with them.
+    address: { type: String },
+    // The default is for orders from before stores existed.
+    channel: { type: String, enum: ORDER_CHANNELS, required: true, default: "ONLINE" },
+    // Only on store orders.
+    storeId: { type: Schema.Types.ObjectId, ref: "Store" },
+    walkInId: { type: Schema.Types.ObjectId, ref: "WalkIn" },
     paymentMethod: { type: String, enum: PAYMENT_METHODS, required: true },
     status: { type: String, enum: ORDER_STATUSES, required: true },
   },

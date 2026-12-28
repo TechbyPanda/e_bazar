@@ -10,28 +10,33 @@ type OrderPlacedProps = {
 };
 
 export function OrderPlaced({ order }: OrderPlacedProps) {
+  const isStoreSale = order.paymentMethod === "COUNTER";
   const lines = order.items.map((item) => ({ key: item.productId, ...item }));
 
   return (
     <section className={styles.placed}>
       <Link href={ROUTES.orders} className={styles.back}>
-        {ORDER_LABELS.backToOrders}
+        ‹ {isStoreSale ? ORDER_LABELS.storeOrders : ORDER_LABELS.myOrders}
       </Link>
-      <h1 className={styles.title}>{ORDER_LABELS.title[order.status]}</h1>
+      <h1 className={styles.title}>
+        {isStoreSale ? ORDER_LABELS.saleTitle : ORDER_LABELS.title[order.status]}
+      </h1>
       <p className={styles.muted}>
         {ORDER_LABELS.orderId}: {order.id}
       </p>
       <OrderSummary lines={lines} totalPaise={order.totalPaise} />
       <div className={styles.delivery}>
-        <h2 className={styles.subtitle}>{ORDER_LABELS.deliverTo}</h2>
+        <h2 className={styles.subtitle}>
+          {isStoreSale ? ORDER_LABELS.customer : ORDER_LABELS.deliverTo}
+        </h2>
         <p>
           {order.name} · {order.phone}
         </p>
-        <p className={styles.address}>{order.address}</p>
-        <p className={styles.muted}>{ORDER_LABELS.payment}</p>
+        {order.address && <p className={styles.address}>{order.address}</p>}
+        <p className={styles.muted}>{ORDER_LABELS.payment[order.paymentMethod]}</p>
       </div>
-      <Link href={ROUTES.home} className={styles.action}>
-        {ORDER_LABELS.continueShopping}
+      <Link href={isStoreSale ? ROUTES.walkIns : ROUTES.home} className={styles.action}>
+        {isStoreSale ? ORDER_LABELS.nextCustomer : ORDER_LABELS.continueShopping}
       </Link>
     </section>
   );

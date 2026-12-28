@@ -4,7 +4,8 @@ Cart, checkout and place order, on `POST /graphql` (no REST routes). Code: `apps
 `modules/cart`, `modules/orders` (each has `*.graphql.ts` with its types and resolvers).
 
 **Auth:** every operation here needs a signed-in user (`Authorization: Bearer <token>`, see [auth.md](auth.md)) and
-works only on that user's own cart and orders. A guest gets `UNAUTHENTICATED`.
+works only on that user's own cart and orders. A guest gets `UNAUTHENTICATED`. Store staff have no cart of their own: see
+[Walk-ins](#walk-ins-store-staff).
 
 ## Schema
 
@@ -38,8 +39,9 @@ type Order {
   totalPaise: Int!
   name: String!
   phone: String!
-  address: String!
-  "COD (cash on delivery) for now."
+  "null for a store order: the customer took the goods with them."
+  address: String
+  "COD (cash on delivery) or COUNTER (paid in the store)."
   paymentMethod: String!
   status: OrderStatus! # placed, shipped, delivered
   "ISO 8601, UTC."
@@ -71,6 +73,38 @@ type Mutation {
   placeOrder(input: PlaceOrderInput!): Order!
 }
 ```
+
+**All or nothing:** stock, order and cart change in one MongoDB transaction (`config/transaction.ts`). When something fails
+halfway, everything is undone. Two buyers can't get the last unit, and pressing the button twice makes one order.
+
+## Walk-ins (store staff)
+
+A walk-in is a customer in a physical store. Code: `modules/walkIns`.
+
+```graphql
+type WalkIn {
+  id: ID!
+  name: String!
+  phone: String!
+  itemCount: Int!
+}
+
+extend type Query {
+  walkIns: [WalkIn!]! # the open ones of this store
+}
+
+extend type Mutation {
+  openWalkIn(input: { name, phone }): WalkIn!
+  closeWalkIn(id: ID!): Boolean! # left without buying
+  placeStoreOrder: Order! # paid at the counter, already delivered; ends the walk-in
+}
+```
+
+- **Whose cart:** staff send the walk-in's id as the `Walk-In-Id` header, and all cart operations then work on that customer's
+  cart. The API checks on every request that the walk-in is open and belongs to that store. For anyone else the header
+  does nothing.
+- **States:** `open` → `ordered` (they bought something) or `closed` (they left). An ended one can't be used again.
+- `myOrders` and `order` show store staff the orders of their store.
 
 ## Examples
 
@@ -109,13 +143,15 @@ mutation {
 
 In `errors[0]`, with `data: null` and HTTP 200, like the [product queries](graphql.md#errors):
 
-| `extensions.code`  | When                                                            | Message (example)                                     |
-| ------------------ | --------------------------------------------------------------- | ----------------------------------------------------- |
-| `UNAUTHENTICATED`  | The demo user isn't in the database (seed not run)              | `Sign in required`                                    |
-| `VALIDATION_ERROR` | Bad product id, quantity not 1–10, a bad name / phone / address | `input.phone must be a 10-digit mobile number`        |
-| `VALIDATION_ERROR` | Adding would take one product past 10 in the cart               | `You can have at most 10 of one product in your cart` |
-| `NOT_FOUND`        | No product has this id (add, update, place order)               | `Product not found`                                   |
-| `OUT_OF_STOCK`     | Cart or order quantity above the stock; nothing is changed      | `Only 2 left of Tote` / `Tote is out of stock`        |
-| `EMPTY_CART`       | `placeOrder` with nothing in the cart                           | `Your cart is empty`                                  |
+| `extensions.code`  | When                                                                      | Message (example)                                     |
+| ------------------ | ------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `UNAUTHENTICATED`  | The demo user isn't in the database (seed not run)                        | `Sign in required`                                    |
+| `VALIDATION_ERROR` | Bad product id, quantity not 1–10, a bad name / phone / address           | `input.phone must be a 10-digit mobile number`        |
+| `VALIDATION_ERROR` | Adding would take one product past 10 in the cart                         | `You can have at most 10 of one product in your cart` |
+| `NOT_FOUND`        | No product has this id (add, update, place order)                         | `Product not found`                                   |
+| `OUT_OF_STOCK`     | Cart or order quantity above the stock; nothing is changed                | `Only 2 left of Tote` / `Tote is out of stock`        |
+| `WALK_IN_REQUIRED` | Store staff: no `Walk-In-Id` header, or not an open walk-in of this store | `Add or choose a walk-in customer first`              |
+| `FORBIDDEN`        | `placeOrder` as store staff; walk-in operations as anyone else            | `Only store staff can do this`                        |
+| `EMPTY_CART`       | `placeOrder` with nothing in the cart                                     | `Your cart is empty`                                  |
 
 [← API reference](README.md)

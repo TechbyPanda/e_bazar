@@ -1,7 +1,10 @@
+import { ForbiddenError } from "#errors/AppError";
 import type { GraphqlContext } from "#graphql/context";
 import { parseArgs } from "#graphql/errors";
 import { listProductsQuerySchema } from "#modules/products/products.validator";
 import { requireUser } from "#modules/users/users.service";
+import { USE_STORE_ORDER_MESSAGE } from "#modules/walkIns/walkIns.constants";
+import { requireStoreStaff, requireWalkIn } from "#modules/walkIns/walkIns.service";
 import type { Order } from "./orders.repository.ts";
 import * as ordersService from "./orders.service.ts";
 import { orderIdArgsSchema, placeOrderArgsSchema } from "./orders.validator.ts";
@@ -28,8 +31,9 @@ export const typeDefs = /* GraphQL */ `
     totalPaise: Int!
     name: String!
     phone: String!
-    address: String!
-    "COD (cash on delivery) for now."
+    "null for a store order: the customer took the goods with them."
+    address: String
+    "COD (cash on delivery) or COUNTER (paid in the store)."
     paymentMethod: String!
     status: OrderStatus!
     "ISO 8601, UTC."
@@ -61,6 +65,8 @@ export const typeDefs = /* GraphQL */ `
   extend type Mutation {
     "Orders everything in the cart: checks and reduces stock, saves the order, empties the cart."
     placeOrder(input: PlaceOrderInput!): Order!
+    "Store staff only. Orders the cart of the walk-in in the Walk-In-Id header, paid at the counter, and ends the walk-in."
+    placeStoreOrder: Order!
   }
 `;
 
@@ -86,8 +92,14 @@ export const resolvers = {
   Mutation: {
     placeOrder: async (_parent: unknown, args: unknown, context: GraphqlContext) => {
       const user = requireUser(context.user);
+      if (user.role === "STORE_STAFF") throw new ForbiddenError(USE_STORE_ORDER_MESSAGE);
       const { input } = parseArgs(placeOrderArgsSchema, args);
       return toGraphqlOrder(await ordersService.placeOrder(user.id, input));
+    },
+    placeStoreOrder: async (_parent: unknown, _args: unknown, context: GraphqlContext) => {
+      const staff = requireStoreStaff(context.user);
+      const walkIn = await requireWalkIn(staff, context.walkInId);
+      return toGraphqlOrder(await ordersService.placeStoreOrder(staff, walkIn));
     },
   },
 };

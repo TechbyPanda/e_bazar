@@ -12,12 +12,24 @@ import * as adminProducts from "#modules/products/products.admin.graphql";
 import * as products from "#modules/products/products.graphql";
 import * as stores from "#modules/stores/stores.graphql";
 import * as users from "#modules/users/users.graphql";
+import * as walkIns from "#modules/walkIns/walkIns.graphql";
 import { createContext } from "./context.ts";
 
 export const GRAPHQL_ENDPOINT = "/graphql";
 
 // One schema built from every module's type definitions and resolvers.
-const modules = [products, users, auth, cart, orders, stores, adminProducts, adminOrders, admin];
+const modules = [
+  products,
+  users,
+  auth,
+  cart,
+  orders,
+  stores,
+  walkIns,
+  adminProducts,
+  adminOrders,
+  admin,
+];
 const schema = createSchema({
   typeDefs: modules.map((module) => module.typeDefs),
   resolvers: modules.map((module) => module.resolvers),

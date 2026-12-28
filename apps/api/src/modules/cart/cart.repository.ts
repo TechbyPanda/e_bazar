@@ -1,3 +1,6 @@
+import { WalkInRequiredError } from "#errors/AppError";
+import { WALK_IN_REQUIRED_MESSAGE } from "#modules/walkIns/walkIns.constants";
+import { WalkInModel } from "#modules/walkIns/walkIns.model";
 import { CartModel } from "./cart.model.ts";
 
 // One line of the stored cart.
@@ -6,9 +9,15 @@ export type CartLine = {
   quantity: number;
 };
 
-// A user with no cart yet has an empty one.
-export async function findCartLines(userId: string): Promise<CartLine[]> {
-  const doc = await CartModel.findOne({ userId }).select("items").lean();
+// A shopper's own cart, or that of a customer in a store. walkIns.service.ts `findCartOwner` decides which.
+export type CartOwner = { type: "user" | "walkIn"; id: string };
+
+// Someone with no cart yet has an empty one.
+export async function findCartLines(owner: CartOwner): Promise<CartLine[]> {
+  const doc =
+    owner.type === "user"
+      ? await CartModel.findOne({ userId: owner.id }).select("items").lean()
+      : await WalkInModel.findOne({ _id: owner.id, status: "open" }).select("items").lean();
   if (!doc) return [];
   return doc.items.map((item) => ({
     productId: item.productId.toString(),
@@ -16,16 +25,30 @@ export async function findCartLines(userId: string): Promise<CartLine[]> {
   }));
 }
 
-// Replaces the user's cart lines, creating the cart on first use.
-export async function saveCartLines(userId: string, lines: CartLine[]): Promise<void> {
-  await CartModel.updateOne({ userId }, { $set: { items: lines } }, { upsert: true });
+type CartUpdate =
+  { $set: { items: CartLine[] } } | { $pull: { items: { productId: { $in: string[] } } } };
+
+async function updateCart(owner: CartOwner, update: CartUpdate): Promise<void> {
+  if (owner.type === "user") {
+    // upsert: creates the cart on first use.
+    await CartModel.updateOne({ userId: owner.id }, update, { upsert: true });
+    return;
+  }
+  // The walk-in may have ended a moment ago, in another tab or on another till.
+  const result = await WalkInModel.updateOne({ _id: owner.id, status: "open" }, update);
+  if (result.matchedCount === 0) throw new WalkInRequiredError(WALK_IN_REQUIRED_MESSAGE);
 }
 
-export async function clearCart(userId: string): Promise<void> {
-  await CartModel.updateOne({ userId }, { $set: { items: [] } });
+// Replaces the cart lines.
+export async function saveCartLines(owner: CartOwner, lines: CartLine[]): Promise<void> {
+  await updateCart(owner, { $set: { items: lines } });
+}
+
+export async function clearCart(owner: CartOwner): Promise<void> {
+  await saveCartLines(owner, []);
 }
 
 // Takes out only these products, so a product added at the same moment isn't lost.
-export async function removeCartLines(userId: string, productIds: string[]): Promise<void> {
-  await CartModel.updateOne({ userId }, { $pull: { items: { productId: { $in: productIds } } } });
+export async function removeCartLines(owner: CartOwner, productIds: string[]): Promise<void> {
+  await updateCart(owner, { $pull: { items: { productId: { $in: productIds } } } });
 }

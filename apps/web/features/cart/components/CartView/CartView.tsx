@@ -8,12 +8,13 @@ import styles from "./CartView.module.css";
 
 type CartViewProps = {
   cart: Cart;
+  title: string;
 };
 
-export function CartView({ cart }: CartViewProps) {
+export function CartView({ cart, title }: CartViewProps) {
   return (
     <section className={styles.cart}>
-      <h1 className={styles.title}>{CART_LABELS.title}</h1>
+      <h1 className={styles.title}>{title}</h1>
       {cart.items.length === 0 ? (
         <div className={styles.empty}>
           <p>{CART_LABELS.empty}</p>

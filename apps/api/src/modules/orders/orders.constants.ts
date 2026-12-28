@@ -1,5 +1,8 @@
-// LATER: online payment; cash on delivery is the only method for now.
-export const PAYMENT_METHODS = ["COD"] as const;
+// COD: cash on delivery. COUNTER: paid in the store. LATER: online payment.
+export const PAYMENT_METHODS = ["COD", "COUNTER"] as const;
+// Where an order was placed: by the shopper on the website, or by a store's staff.
+export const ORDER_CHANNELS = ["ONLINE", "STORE"] as const;
+export type OrderChannel = (typeof ORDER_CHANNELS)[number];
 // In this order, one step at a time and never back. LATER: cancelled.
 export const ORDER_STATUSES = ["placed", "shipped", "delivered"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];

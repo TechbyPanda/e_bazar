@@ -11,11 +11,11 @@ and what was sold in each store.
 ## Outcomes (what the user checks)
 
 - [x] The admin creates a store (`Mumbai`) with its login email and password, and an analytics account.
-- [ ] Signed in as a store, `Add to cart` first asks for a walk-in: the customer's name and phone.
-- [ ] A store can have several walk-ins open and switch between them. Each has its own cart, and the button says whose:
+- [x] Signed in as a store, `Add to cart` first asks for a walk-in: the customer's name and phone.
+- [x] A store can have several walk-ins open and switch between them. Each has its own cart, and the button says whose:
       `Add to Ravi's cart`.
-- [ ] A walk-in ends when its order is placed, or when staff close it because the customer left. Its cart can't be used again.
-- [ ] A store can't open or change another store's walk-ins.
+- [x] A walk-in ends when its order is placed, or when staff close it because the customer left. Its cart can't be used again.
+- [x] A store can't open or change another store's walk-ins.
 - [ ] `/admin/orders` shows `Online` or the store's name on each order, and can filter by it.
 - [ ] `/analytics` shows sales, number of orders and average order for 7, 30 or 90 days, split into online and each store, with
       sales per day and the best-selling products.
@@ -79,7 +79,7 @@ and what was sold in each store.
 
 ### T2 — Walk-ins and selling in the store
 
-- **Status:** todo
+- **Status:** done
 - **Skill:** node-ts + react-ts
 - **Goal:** Staff open a walk-in, fill its cart and place the order.
 - **Where:** `modules/walkIns/*`, `modules/cart/*`, `modules/orders/*`, `graphql/context.ts`, web `features/walkIns`, `Navbar`,
@@ -106,3 +106,7 @@ and what was sold in each store.
 - **Done when:** outcomes 7–8; tests that the parts add up to the total and that days follow Indian time
 
 ## Changelog
+
+- T2: "Who is being served" is a slim bar under the header instead of a menu inside it, so the header stays one row at 360px.
+- T2: a walk-in's cart is kept on the walk-in, not in `carts`, so it ends with the walk-in. `placeStoreOrder` is separate from
+  `placeOrder`, because it asks for no name, phone or address.

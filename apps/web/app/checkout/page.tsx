@@ -7,12 +7,15 @@ import { CHECKOUT_LABELS } from "@/features/checkout/checkout.constants";
 import { getCustomer } from "@/features/checkout/checkout.service";
 import { CheckoutForm } from "@/features/checkout/components/CheckoutForm/CheckoutForm";
 import { OrderSummary } from "@/features/orders/components/OrderSummary/OrderSummary";
+import { StoreCheckout } from "@/features/walkIns/components/StoreCheckout/StoreCheckout";
+import { requireWalkInIfStaff } from "@/features/walkIns/walkIns.service";
 import styles from "./checkout.module.css";
 
 export const metadata: Metadata = { title: "Checkout" };
 
 export default async function CheckoutPage() {
-  await requireSignIn(ROUTES.checkout);
+  const user = await requireSignIn(ROUTES.checkout);
+  const walkIn = await requireWalkInIfStaff(user, ROUTES.checkout);
   const [cart, customer] = await Promise.all([getCart(), getCustomer()]);
   if (cart.items.length === 0) redirect(ROUTES.cart);
 
@@ -27,7 +30,7 @@ export default async function CheckoutPage() {
     <main className={styles.checkout}>
       <h1 className={styles.title}>{CHECKOUT_LABELS.title}</h1>
       <div className={styles.layout}>
-        <CheckoutForm customer={customer} />
+        {walkIn ? <StoreCheckout walkIn={walkIn} /> : <CheckoutForm customer={customer} />}
         <OrderSummary lines={lines} totalPaise={cart.totalPaise} />
       </div>
     </main>
