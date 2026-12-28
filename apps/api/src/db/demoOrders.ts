@@ -4,8 +4,8 @@ import { DEMO_CUSTOMERS, DEMO_STORE_LOGINS } from "./demoAccounts.ts";
 export const DEMO_ORDER_DAYS = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
 // Online orders younger than this are still on their way.
-const SHIPPED_AFTER_DAYS = 2;
-const DELIVERED_AFTER_DAYS = 5;
+const SHIPPED_AFTER_DAYS = 4;
+const DELIVERED_AFTER_DAYS = 9;
 const ONLINE_SHARE = 0.6;
 const WALK_IN_NAMES = [
   "Rahul",
@@ -38,7 +38,7 @@ function getOnlineStatus(ageDays: number): OrderStatus {
 
 /** Three months of orders up to `now`, a few a day and slowly growing. The same on every run, apart from the dates. */
 export function buildDemoOrders(products: DemoProduct[], now: Date) {
-  const random = createRandom(2026);
+  const random = createRandom(4);
   const pick = <TItem>(items: TItem[]) => items[Math.floor(random() * items.length)]!;
   // The last customer has no orders, to show what that looks like.
   const buyers = DEMO_CUSTOMERS.slice(0, -1);

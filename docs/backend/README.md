@@ -109,7 +109,7 @@ Local values: copy `apps/api/.env.example` to `apps/api/.env`. Real environment 
   Run it again to change the password; that also signs the account out everywhere. Works in production.
 - The seed's accounts all have the password `chowkly-demo`. Main ones: `admin@example.com`, `analytics@example.com`,
   `mumbai@example.com` (store staff) and `asha@example.com` (customer). It prints the rest; they are in `db/demoAccounts.ts`.
-- It also makes about 230 orders over the last 90 days (`db/demoOrders.ts`), the same ones each time. Running it again replaces only
+- It also makes about 240 orders over the last 90 days (`db/demoOrders.ts`), the same ones each time. Running it again replaces only
   the demo orders: other accounts, and orders that were really placed, stay.
 - `npm run seed -w api` deletes every product and inserts 30 samples (placeholder images from
   picsum.photos). It connects once and fails fast if MongoDB is down; it refuses when `NODE_ENV` is

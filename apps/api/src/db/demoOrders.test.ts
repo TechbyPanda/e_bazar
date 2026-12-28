@@ -1,11 +1,10 @@
 import { expect, it } from "vitest";
 import { buildDemoOrders, DEMO_ORDER_DAYS } from "./demoOrders.ts";
+import { SAMPLE_PRODUCTS } from "./sampleProducts.ts";
 
 const NOW = new Date("2026-12-28T12:00:00Z");
-const PRODUCTS = [
-  { id: "p1", name: "Tote", pricePaise: 49_900 },
-  { id: "p2", name: "Diya", pricePaise: 9_900 },
-];
+// The real ones: the number of products changes which orders are made.
+const PRODUCTS = SAMPLE_PRODUCTS.map((product, index) => ({ id: `p${index}`, ...product }));
 const orders = buildDemoOrders(PRODUCTS, NOW);
 
 it("makes the same orders on every run, each with its own id", () => {
@@ -21,15 +20,13 @@ it("covers the whole period, never the future", () => {
   expect(Math.min(...times)).toBeGreaterThanOrEqual(firstDay);
 });
 
-it("shows every status, online and in stores", () => {
-  const kinds = new Set(orders.map((order) => `${order.channel} ${order.status}`));
-
-  expect([...kinds].sort()).toEqual([
-    "ONLINE delivered",
-    "ONLINE placed",
-    "ONLINE shipped",
-    "STORE delivered",
-  ]);
+it("has several orders to look at in every status", () => {
+  for (const status of ["placed", "shipped", "delivered"]) {
+    expect(orders.filter((order) => order.status === status).length, status).toBeGreaterThan(3);
+  }
+  // Goods sold in a store are already with the customer.
+  const storeOrders = orders.filter((order) => order.channel === "STORE");
+  expect(new Set(storeOrders.map((order) => order.status))).toEqual(new Set(["delivered"]));
 });
 
 it("adds up", () => {
