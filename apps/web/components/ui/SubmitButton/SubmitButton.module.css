@@ -1,0 +1,26 @@
+/* Same look as the banner's call to action; min-height keeps the ~40px click target from ui.md. */
+.button {
+  align-self: flex-start;
+  min-height: 2.5rem;
+  padding: 0 var(--space-6);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  box-shadow: none;
+  filter: brightness(0.92);
+}
+
+.button:disabled {
+  background: var(--color-border);
+  color: var(--color-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}

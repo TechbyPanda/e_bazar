@@ -1,4 +1,5 @@
 import { env } from "@/config/env";
+import { getSessionToken } from "@/lib/session";
 
 const GRAPHQL_PATH = "/graphql";
 
@@ -24,19 +25,21 @@ export class GraphqlRequestError extends Error {
   }
 }
 
-// Server-only: the browser never calls the API. Sends one query or mutation; throws on a non-OK status or
+// Server-only: the browser never calls the API. Sends one query or mutation as the signed-in user; throws on a non-OK status or
 // any GraphQL error, so callers only see real data. `name` labels the error ("product query failed: ...").
 export async function postGraphql<TData>(
   name: string,
   query: string,
   variables: Record<string, unknown> = {},
 ): Promise<TData> {
+  const token = await getSessionToken();
   const response = await fetch(`${env.API_URL}${GRAPHQL_PATH}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       // GraphQL over HTTP: with this media type, a query the server can't run answers 400, not 200.
       Accept: "application/graphql-response+json",
+      ...(token && { Authorization: `Bearer ${token}` }),
     },
     body: JSON.stringify({ query, variables }),
     // no-store: a re-seed or a cart change shows up on the next render.

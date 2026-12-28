@@ -18,7 +18,6 @@ When an item is done, delete its line.
 
 - The home page's loading skeleton shows 8 cards for a 12-card page (`ProductGridSkeleton`).
 - Real 404 status for unknown product ids (today a soft 404: 200 + `noindex`, to keep the loading state).
-- The navbar is cut off at 360px wide since it has a Products link (`Navbar`): "Cart" runs off the screen.
 - Per-product page titles and SEO; cursor pagination if lists get large.
 
 ## Search
@@ -35,6 +34,13 @@ When an item is done, delete its line.
 
 - REST and GraphQL are both kept for products; new features are GraphQL only. Decide later whether to drop
   the REST product routes or keep them in step.
+
+## Accounts (from M15)
+
+- **Before the site is public:** limit repeated sign-in and sign-up attempts, per account and per address
+  (`auth.service.ts`). Today a password can be guessed without a limit.
+- Forgot password, email verification, Google sign-in; changing a name, email or password.
+- A cart for guests, merged into their own when they sign in.
 
 ## Cart, checkout and orders (from M14)
 

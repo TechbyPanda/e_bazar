@@ -23,4 +23,5 @@ function loadApiUrl(): string {
 
 export const env = {
   API_URL: loadApiUrl(),
+  IS_PRODUCTION: process.env.NODE_ENV === "production",
 };

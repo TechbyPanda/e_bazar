@@ -1,0 +1,12 @@
+export const GENERIC_ERROR_MESSAGE = "Something went wrong. Please try again.";
+
+// Errors the API sends on purpose, with a message written for people; anything else gets the generic one.
+export const SHOWN_ERROR_CODES = [
+  "OUT_OF_STOCK",
+  "NOT_FOUND",
+  "VALIDATION_ERROR",
+  "EMPTY_CART",
+  "UNAUTHENTICATED",
+  "INVALID_CREDENTIALS",
+  "EMAIL_TAKEN",
+] as const;

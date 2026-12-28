@@ -1,4 +1,4 @@
-import { GENERIC_ERROR_MESSAGE, SHOWN_ERROR_CODES } from "@/features/cart/cart.constants";
+import { GENERIC_ERROR_MESSAGE, SHOWN_ERROR_CODES } from "@/constants/errors";
 import { GraphqlRequestError } from "@/lib/graphql";
 
 function isShownCode(code: string | undefined): boolean {

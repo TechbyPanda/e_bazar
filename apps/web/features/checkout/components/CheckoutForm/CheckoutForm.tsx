@@ -8,13 +8,13 @@ import {
   NAME_MAX_LENGTH,
   PHONE_PATTERN,
 } from "@/features/checkout/checkout.constants";
-import type { Customer, PlaceOrderState } from "@/features/checkout/checkout.types";
+import type { PlaceOrderState, SavedCustomer } from "@/features/checkout/checkout.types";
 import styles from "./CheckoutForm.module.css";
 
 const INITIAL_STATE: PlaceOrderState = { error: null };
 
 type CheckoutFormProps = {
-  customer: Customer;
+  customer: SavedCustomer;
 };
 
 // LATER: field-by-field error messages; today the browser's required/pattern checks and one API message.
@@ -40,7 +40,7 @@ export function CheckoutForm({ customer }: CheckoutFormProps) {
         <input
           name="phone"
           type="tel"
-          defaultValue={customer.phone}
+          defaultValue={customer.phone ?? ""}
           required
           pattern={PHONE_PATTERN}
           inputMode="numeric"
@@ -52,7 +52,7 @@ export function CheckoutForm({ customer }: CheckoutFormProps) {
         {CHECKOUT_LABELS.address}
         <textarea
           name="address"
-          defaultValue={customer.address}
+          defaultValue={customer.address ?? ""}
           required
           maxLength={ADDRESS_MAX_LENGTH}
           rows={3}

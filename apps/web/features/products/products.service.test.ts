@@ -10,6 +10,9 @@ import {
   type ProductSummaryPage,
 } from "@/features/products/products.service";
 
+// Reads a cookie, which only exists inside a Next.js request.
+vi.mock("@/lib/session", () => ({ getSessionToken: async () => undefined }));
+
 // API_URL is unset in tests, so the service uses the default base URL.
 const GRAPHQL_URL = "http://localhost:4000/graphql";
 

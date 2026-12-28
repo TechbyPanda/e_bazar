@@ -19,16 +19,17 @@ comes later, when client state (the cart) needs it.
 
 ## Folders (`apps/web`)
 
-| Path                 | What                                                                   |
-| -------------------- | ---------------------------------------------------------------------- |
-| `app/`               | Routes and the root layout only                                        |
-| `app/globals.css`    | Design tokens (colours, spacing, radius, shadow, font) and base styles |
-| `app/fonts/`         | Self-hosted Roboto                                                     |
-| `components/layout/` | App-wide chrome rendered by the root layout (`Navbar`)                 |
-| `features/<name>/`   | Code for one feature, e.g. `features/home/components/HomeBanner`       |
-| `constants/`         | Shared constants, `routes.ts`, `app.ts` (the shop's name)              |
-| `lib/`               | App-wide helpers: `graphql.ts`, `hooks/useDebouncedValue.ts`           |
-| `config/env.ts`      | Settings: the only place that reads `process.env`                      |
+| Path                 | What                                                                                                                 |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `app/`               | Routes and the root layout only                                                                                      |
+| `app/globals.css`    | Design tokens (colours, spacing, radius, shadow, font) and base styles                                               |
+| `app/fonts/`         | Self-hosted Roboto                                                                                                   |
+| `components/ui/`     | Small shared form pieces: `TextField`, `SubmitButton`, `FormError`                                                   |
+| `components/layout/` | App-wide chrome rendered by the root layout (`Navbar`)                                                               |
+| `features/<name>/`   | Code for one feature, e.g. `features/home/components/HomeBanner`                                                     |
+| `constants/`         | Shared constants, `routes.ts`, `app.ts` (the shop's name)                                                            |
+| `lib/`               | App-wide helpers: `graphql.ts`, `session.ts` (the session cookie), `toErrorMessage.ts`, `hooks/useDebouncedValue.ts` |
+| `config/env.ts`      | Settings: the only place that reads `process.env`                                                                    |
 
 Types shared with the API (e.g. `Product`) come from `@repo/shared` (`packages/shared/src`).
 
@@ -41,8 +42,11 @@ Each component is a folder: `Name/Name.tsx` + `Name/Name.module.css`.
 | `/`              | Home: banner, latest products, 12 per page (`?page=N`)    | done (M9, paged in M12) |
 | `/products`      | All products, 12 per page, with search (`?q=`, `?page=N`) | done (M18a)             |
 | `/products/<id>` | Product detail                                            | done (M12)              |
-| `/sign-in`       | Sign in (linked from the navbar)                          | 404 until auth (M14)    |
-| `/cart`          | Cart (linked from the navbar)                             | 404 until cart (M18)    |
+| `/sign-in`       | Sign in (`?next=` is the path to return to)               | done (M15)              |
+| `/sign-up`       | Create an account (`?next=` too)                          | done (M15)              |
+| `/cart`          | Cart                                                      | done (M14)              |
+| `/checkout`      | Delivery details, place order                             | done (M14)              |
+| `/orders/<id>`   | A placed order                                            | done (M14)              |
 
 Every link path comes from `constants/routes.ts`; never hard-code a path in a component.
 
@@ -95,6 +99,17 @@ Two columns from 48rem, one below.
 | Error     | `We couldn't load this product.` + `Try again` (re-renders the route without a reload)                                                                                                                         | `error.tsx` → `ProductDetailError`                 |
 | Not found | `Product not found` + `Back to products`, for unknown and malformed ids alike. Status 200 with `noindex` (a soft 404: the page streams because of the loading state; crawlers get the `noindex` meta up front) | `notFound()` → `not-found.tsx` → `ProductNotFound` |
 | Success   | The product as above                                                                                                                                                                                           | `ProductDetail`                                    |
+
+### Accounts (`features/auth`)
+
+- **Session:** after `signIn` or `signUp`, the Server Action stores the API's token in the `session` cookie
+  (`lib/session.ts`: `httpOnly`, `SameSite=Lax`, `Secure` in production, 7 days). `postGraphql` sends it to the API
+  as `Authorization: Bearer <token>`. Browser JavaScript never sees it.
+- **Who is signed in:** `getCurrentUser()` asks the API (`me`), once per request (React `cache`).
+- **Failed sign-in:** one message above the button; the email stays, the password doesn't. The forms work without
+  JavaScript.
+- **`?next=`:** `getSafePath` accepts only a path on this site; anything else becomes the home page.
+- **Sign out:** ends the session in the API and deletes the cookie. If the API is down, the cookie still goes.
 
 ## Design
 

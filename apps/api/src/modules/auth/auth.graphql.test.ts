@@ -140,6 +140,10 @@ describe("sessions", () => {
     expect((await postGraphql(ME, undefined, token)).body.data.me).toBeNull();
   });
 
+  it("aren't needed to ask who is signed in: a guest gets null", async () => {
+    expect((await postGraphql(ME)).body).toEqual({ data: { me: null } });
+  });
+
   it("don't exist for a made-up token", async () => {
     await signUp();
 

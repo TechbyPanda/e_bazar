@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { addToCart, removeFromCart, updateCartItem } from "@/features/cart/cart.service";
 import type { CartActionState } from "@/features/cart/cart.types";
-import { toErrorMessage } from "@/features/cart/utils/toErrorMessage";
+import { toErrorMessage } from "@/lib/toErrorMessage";
 
 // Every page shows the Navbar's cart count, so the whole layout re-renders after a change.
 function refreshPages() {

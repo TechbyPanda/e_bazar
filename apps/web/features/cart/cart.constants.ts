@@ -16,14 +16,3 @@ export const CART_LABELS = {
   viewCart: "View cart",
   outOfStock: "Out of stock",
 } as const;
-
-export const GENERIC_ERROR_MESSAGE = "Something went wrong. Please try again.";
-
-// Errors the API sends on purpose, with a message written for shoppers; anything else gets the generic one.
-export const SHOWN_ERROR_CODES = [
-  "OUT_OF_STOCK",
-  "NOT_FOUND",
-  "VALIDATION_ERROR",
-  "EMPTY_CART",
-  "UNAUTHENTICATED",
-] as const;

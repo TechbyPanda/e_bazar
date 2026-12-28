@@ -1,12 +1,12 @@
-import type { Customer } from "@/features/checkout/checkout.types";
+import type { Customer, SavedCustomer } from "@/features/checkout/checkout.types";
 import { postGraphql } from "@/lib/graphql";
 
 const ME_QUERY = "query Me { me { name phone address } }";
 const PLACE_ORDER_MUTATION =
   "mutation PlaceOrder($input: PlaceOrderInput!) { placeOrder(input: $input) { id } }";
 
-export async function getCustomer(): Promise<Customer> {
-  const data = await postGraphql<{ me: Customer }>("me", ME_QUERY);
+export async function getCustomer(): Promise<SavedCustomer> {
+  const data = await postGraphql<{ me: SavedCustomer }>("me", ME_QUERY);
   return data.me;
 }
 

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ROUTES } from "@/constants/routes";
-import { toErrorMessage } from "@/features/cart/utils/toErrorMessage";
+import { toErrorMessage } from "@/lib/toErrorMessage";
 import { placeOrder } from "@/features/checkout/checkout.service";
 import type { PlaceOrderState } from "@/features/checkout/checkout.types";
 

@@ -1,5 +1,4 @@
 import type { GraphqlContext } from "../../graphql/context.ts";
-import * as usersRepository from "./users.repository.ts";
 
 export const typeDefs = /* GraphQL */ `
   enum Role {
@@ -26,7 +25,6 @@ export const typeDefs = /* GraphQL */ `
 
 export const resolvers = {
   Query: {
-    me: (_parent: unknown, _args: unknown, context: GraphqlContext) =>
-      usersRepository.findUserById(context.userId),
+    me: (_parent: unknown, _args: unknown, context: GraphqlContext) => context.user,
   },
 };

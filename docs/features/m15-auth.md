@@ -82,7 +82,7 @@ carry `Authorization: Bearer <token>`.
 
 ### T2 — Sign-up, sign-in and sign-out pages
 
-- **Status:** todo · **Skill:** react-ts
+- **Status:** done · **Skill:** react-ts
 - **Goal:** a person can create an account, sign in and out, and the navbar shows it.
 - **Where:** `features/auth/` (new), `app/sign-in`, `app/sign-up`, `lib/graphql.ts`, `Navbar`
 - **Follow:** `features/checkout/` (Server Action + form)

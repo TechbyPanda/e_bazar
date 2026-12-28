@@ -1,0 +1,21 @@
+import { APP_NAME } from "@/constants/app";
+
+// Same limits as the API (auth.constants.ts there), so the browser stops bad input before sending it.
+export const NAME_MAX_LENGTH = 80;
+export const EMAIL_MAX_LENGTH = 254;
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_LENGTH = 128;
+
+export const AUTH_LABELS = {
+  signIn: "Sign in",
+  signingIn: "Signing in…",
+  signUp: "Create account",
+  signingUp: "Creating account…",
+  signOut: "Sign out",
+  name: "Full name",
+  email: "Email",
+  password: "Password",
+  passwordHint: `At least ${PASSWORD_MIN_LENGTH} characters`,
+  noAccount: `New to ${APP_NAME}?`,
+  haveAccount: "Already have an account?",
+} as const;
