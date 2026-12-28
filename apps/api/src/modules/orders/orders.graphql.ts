@@ -1,5 +1,6 @@
 import type { GraphqlContext } from "../../graphql/context.ts";
 import { parseArgs } from "../../graphql/errors.ts";
+import { requireUser } from "../users/users.service.ts";
 import type { Order } from "./orders.repository.ts";
 import * as ordersService from "./orders.service.ts";
 import { orderIdArgsSchema, placeOrderArgsSchema } from "./orders.validator.ts";
@@ -54,15 +55,17 @@ function toGraphqlOrder(order: Order) {
 export const resolvers = {
   Query: {
     order: async (_parent: unknown, args: unknown, context: GraphqlContext) => {
+      const user = requireUser(context.user);
       const { id } = parseArgs(orderIdArgsSchema, args);
-      const order = await ordersService.getOrder(context.userId, id);
+      const order = await ordersService.getOrder(user.id, id);
       return order && toGraphqlOrder(order);
     },
   },
   Mutation: {
     placeOrder: async (_parent: unknown, args: unknown, context: GraphqlContext) => {
+      const user = requireUser(context.user);
       const { input } = parseArgs(placeOrderArgsSchema, args);
-      return toGraphqlOrder(await ordersService.placeOrder(context.userId, input));
+      return toGraphqlOrder(await ordersService.placeOrder(user.id, input));
     },
   },
 };

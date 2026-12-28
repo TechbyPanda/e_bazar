@@ -10,7 +10,7 @@ import { getCart } from "@/features/cart/cart.service";
 import styles from "./Navbar.module.css";
 
 // The Navbar is on every page, including error pages, so a cart that fails to load must not break it:
-// the link still works and the cart page itself shows the failure. null = count unknown, no badge.
+// the link still works and the cart page itself shows the failure. null = no badge.
 async function getCartCount(): Promise<number | null> {
   try {
     return (await getCart()).itemCount;
@@ -32,7 +32,8 @@ async function getNavbarUser(): Promise<CurrentUser | null> {
 export async function Navbar() {
   // Different for every visitor, so never part of a page built in advance.
   await connection();
-  const [cartCount, user] = await Promise.all([getCartCount(), getNavbarUser()]);
+  const user = await getNavbarUser();
+  const cartCount = user ? await getCartCount() : null;
 
   return (
     <header className={styles.header}>

@@ -52,3 +52,5 @@ curl localhost:4000/graphql -H "Content-Type: application/json" -H "Authorizatio
 - **Password:** stored as a salted scrypt hash. `passwordHash` is `select: false`, so only `findUserWithPassword` reads it.
 - **Unknown email or wrong password:** same message, and a hash is checked either way so both take about as long.
 - **Roles:** sign-up always makes a `CUSTOMER`. An admin is made only by `npm run create-admin -w api`.
+- **Access:** resolvers call `requireUser(context.user)` or `requireAdmin(context.user)` first
+  (`modules/users/users.service.ts`). A guest gets `UNAUTHENTICATED`; a customer on an admin operation gets `FORBIDDEN`.

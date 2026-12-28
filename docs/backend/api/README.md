@@ -37,6 +37,7 @@ Every error, from any endpoint, has the same shape:
 | 400    | `VALIDATION_ERROR`    | Query or path has a bad value, or the query an unknown parameter; `details` lists each field | `Invalid query` / `Invalid path parameters`                  |
 | 400    | `INVALID_JSON`        | Body is not valid JSON                                                                       | `Request body is not valid JSON`                             |
 | 401    | `UNAUTHENTICATED`     | (GraphQL) The operation needs a signed-in user                                               | `Sign in required`                                           |
+| 403    | `FORBIDDEN`           | (GraphQL) The operation is only for an admin                                                 | `Only an admin can do this`                                  |
 | 401    | `INVALID_CREDENTIALS` | (GraphQL) `signIn`: no account with this email, or a wrong password                          | `Wrong email or password`                                    |
 | 409    | `EMAIL_TAKEN`         | (GraphQL) `signUp`: the email has an account                                                 | `An account with this email already exists`                  |
 | 404    | `NOT_FOUND`           | No route matches the method and path; or the resource doesn't exist                          | `Route <METHOD> <path> not found` / e.g. `Product not found` |
@@ -59,7 +60,7 @@ doesn't exist.
 | GET    | `/api/v1/products/:id` | One product; 404 when unknown                                                                              | public    | [products.md](products.md#get-apiv1productsid) |
 | POST   | `/graphql`             | GraphQL: `productPage` (with `search`), `product(id)`, `products` (deprecated); `GET ?query=` too          | public    | [graphql.md](graphql.md#post-graphql)          |
 | POST   | `/graphql`             | Accounts: `signUp`, `signIn`, `signOut`, `me`                                                              | public    | [auth.md](auth.md)                             |
-| POST   | `/graphql`             | Cart, checkout, orders: `cart`, `order(id)`, `addToCart`, `updateCartItem`, `removeFromCart`, `placeOrder` | demo user | [cart-orders.md](cart-orders.md)               |
+| POST   | `/graphql`             | Cart, checkout, orders: `cart`, `order(id)`, `addToCart`, `updateCartItem`, `removeFromCart`, `placeOrder` | signed in | [cart-orders.md](cart-orders.md)               |
 
 Adding a resource: create `<resource>.md` (format in
 [`.claude/skills/DOCUMENTING.md`](../../../.claude/skills/DOCUMENTING.md)) and add its rows here.

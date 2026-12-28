@@ -1,6 +1,6 @@
-import request from "supertest";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { app } from "../../app.ts";
+import { createAccount } from "../../test/accounts.ts";
+import { postGraphql } from "../../test/graphql.ts";
 import {
   clearTestDb,
   connectTestDb,
@@ -9,15 +9,9 @@ import {
   TEST_DB_HOOK_TIMEOUT_MS,
 } from "../../test/testDb.ts";
 import { ProductModel } from "../products/products.model.ts";
-import { DEMO_USER_ID } from "../users/users.constants.ts";
-import { UserModel } from "../users/users.model.ts";
 
 const ADD_TO_CART =
   "mutation ($productId: ID!, $quantity: Int) { addToCart(productId: $productId, quantity: $quantity) { itemCount totalPaise items { quantity lineTotalPaise product { name } } } }";
-
-function postQuery(query: string, variables?: Record<string, unknown>) {
-  return request(app).post("/graphql").send({ query, variables });
-}
 
 async function createProduct(name: string, pricePaise: number, stock: number) {
   const product = await ProductModel.create({
@@ -27,16 +21,6 @@ async function createProduct(name: string, pricePaise: number, stock: number) {
     imageUrl: "https://x.test/a.jpg",
   });
   return product._id.toString();
-}
-
-async function createDemoUser() {
-  await UserModel.create({
-    _id: DEMO_USER_ID,
-    name: "Asha",
-    email: "asha@example.com",
-    phone: "9876543210",
-    address: "12 MG Road",
-  });
 }
 
 beforeAll(async () => {
@@ -54,13 +38,13 @@ afterAll(async () => {
 
 describe("addToCart", () => {
   it("adds up line totals and the cart total for two products", async () => {
-    await createDemoUser();
+    const { token } = await createAccount("Asha");
     const tote = await createProduct("Tote", 49_900, 5);
     const diya = await createProduct("Diya", 89_900, 5);
 
-    await postQuery(ADD_TO_CART, { productId: tote, quantity: 2 });
-    await postQuery(ADD_TO_CART, { productId: diya });
-    const response = await postQuery(ADD_TO_CART, { productId: tote });
+    await postGraphql(ADD_TO_CART, { productId: tote, quantity: 2 }, token);
+    await postGraphql(ADD_TO_CART, { productId: diya }, token);
+    const response = await postGraphql(ADD_TO_CART, { productId: tote }, token);
 
     expect(response.body.errors).toBeUndefined();
     expect(response.body.data.addToCart).toEqual({
@@ -74,12 +58,12 @@ describe("addToCart", () => {
   });
 
   it("refuses more than the stock and leaves the cart unchanged", async () => {
-    await createDemoUser();
+    const { token } = await createAccount("Asha");
     const tote = await createProduct("Tote", 49_900, 2);
-    await postQuery(ADD_TO_CART, { productId: tote, quantity: 2 });
+    await postGraphql(ADD_TO_CART, { productId: tote, quantity: 2 }, token);
 
-    const response = await postQuery(ADD_TO_CART, { productId: tote });
-    const cart = await postQuery("{ cart { itemCount } }");
+    const response = await postGraphql(ADD_TO_CART, { productId: tote }, token);
+    const cart = await postGraphql("{ cart { itemCount } }", undefined, token);
 
     expect(response.body.errors[0]).toMatchObject({
       message: "Only 2 left of Tote",
@@ -88,14 +72,30 @@ describe("addToCart", () => {
     expect(cart.body.data.cart.itemCount).toBe(2);
   });
 
-  it("answers UNAUTHENTICATED when the user doesn't exist", async () => {
+  it("asks a guest to sign in", async () => {
     const tote = await createProduct("Tote", 49_900, 2);
 
-    const response = await postQuery(ADD_TO_CART, { productId: tote });
+    const response = await postGraphql(ADD_TO_CART, { productId: tote });
 
     expect(response.body.errors[0]).toMatchObject({
       message: "Sign in required",
       extensions: { code: "UNAUTHENTICATED" },
     });
+  });
+});
+
+describe("cart", () => {
+  it("belongs to one person: nobody sees or changes another's", async () => {
+    const asha = await createAccount("Asha");
+    const ravi = await createAccount("Ravi");
+    const tote = await createProduct("Tote", 49_900, 5);
+    await postGraphql(ADD_TO_CART, { productId: tote, quantity: 2 }, asha.token);
+
+    await postGraphql(ADD_TO_CART, { productId: tote, quantity: 1 }, ravi.token);
+
+    const cartOf = async (token: string) =>
+      (await postGraphql("{ cart { itemCount } }", undefined, token)).body.data.cart.itemCount;
+    expect(await cartOf(asha.token)).toBe(2);
+    expect(await cartOf(ravi.token)).toBe(1);
   });
 });

@@ -1,14 +1,11 @@
 import type { YogaInitialContext } from "graphql-yoga";
 import * as authService from "../modules/auth/auth.service.ts";
-import { DEMO_USER_ID } from "../modules/users/users.constants.ts";
 import type { User } from "../modules/users/users.repository.ts";
 
 // What every resolver receives as its third argument.
 export type GraphqlContext = {
-  // null for a guest.
+  // null for a guest. Resolvers that need someone signed in call requireUser or requireAdmin with it.
   user: User | null;
-  // Whose cart and orders to use: the signed-in user's, else the demo buyer's (until M15 T3).
-  userId: string;
   // The session token the request was sent with, valid or not.
   token: string | null;
 };
@@ -21,6 +18,5 @@ function readToken(request: Request): string | null {
 
 export async function createContext({ request }: YogaInitialContext): Promise<GraphqlContext> {
   const token = readToken(request);
-  const user = token ? await authService.findUserByToken(token) : null;
-  return { user, userId: user?.id ?? DEMO_USER_ID, token };
+  return { user: token ? await authService.findUserByToken(token) : null, token };
 }

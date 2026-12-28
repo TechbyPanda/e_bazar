@@ -11,7 +11,7 @@ import {
 import type { PlaceOrderState, SavedCustomer } from "@/features/checkout/checkout.types";
 import styles from "./CheckoutForm.module.css";
 
-const INITIAL_STATE: PlaceOrderState = { error: null };
+const INITIAL_STATE: PlaceOrderState = { error: null, details: null };
 
 type CheckoutFormProps = {
   customer: SavedCustomer;
@@ -20,6 +20,7 @@ type CheckoutFormProps = {
 // LATER: field-by-field error messages; today the browser's required/pattern checks and one API message.
 export function CheckoutForm({ customer }: CheckoutFormProps) {
   const [state, formAction, isPending] = useActionState(placeOrderAction, INITIAL_STATE);
+  const details = state.details ?? customer;
 
   return (
     <form action={formAction} className={styles.form}>
@@ -28,7 +29,7 @@ export function CheckoutForm({ customer }: CheckoutFormProps) {
         {CHECKOUT_LABELS.name}
         <input
           name="name"
-          defaultValue={customer.name}
+          defaultValue={details.name}
           required
           maxLength={NAME_MAX_LENGTH}
           autoComplete="name"
@@ -40,7 +41,7 @@ export function CheckoutForm({ customer }: CheckoutFormProps) {
         <input
           name="phone"
           type="tel"
-          defaultValue={customer.phone ?? ""}
+          defaultValue={details.phone ?? ""}
           required
           pattern={PHONE_PATTERN}
           inputMode="numeric"
@@ -52,7 +53,7 @@ export function CheckoutForm({ customer }: CheckoutFormProps) {
         {CHECKOUT_LABELS.address}
         <textarea
           name="address"
-          defaultValue={customer.address ?? ""}
+          defaultValue={details.address ?? ""}
           required
           maxLength={ADDRESS_MAX_LENGTH}
           rows={3}

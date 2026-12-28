@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { ROUTES } from "@/constants/routes";
+import { redirectIfSignedOut } from "@/features/auth/utils/redirectIfSignedOut";
 import { addToCart, removeFromCart, updateCartItem } from "@/features/cart/cart.service";
 import type { CartActionState } from "@/features/cart/cart.types";
 import { toErrorMessage } from "@/lib/toErrorMessage";
@@ -15,9 +17,11 @@ export async function addToCartAction(
   _previous: CartActionState,
   formData: FormData,
 ): Promise<CartActionState> {
+  const productId = String(formData.get("productId"));
   try {
-    await addToCart(String(formData.get("productId")));
+    await addToCart(productId);
   } catch (error) {
+    redirectIfSignedOut(error, ROUTES.productDetail(productId));
     return { error: toErrorMessage(error), added: false };
   }
   refreshPages();
@@ -34,6 +38,7 @@ export async function changeCartItemAction(
     if (formData.get("intent") === "remove") await removeFromCart(productId);
     else await updateCartItem(productId, Number(formData.get("quantity")));
   } catch (error) {
+    redirectIfSignedOut(error, ROUTES.cart);
     return { error: toErrorMessage(error), added: false };
   }
   refreshPages();

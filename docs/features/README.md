@@ -8,22 +8,23 @@ shortcuts: [later.md](../later.md). API details: [backend/api/](../backend/api/R
 the `plan-feature` skill. When it ships, its outcomes and decisions are summarised here, its shortcuts go to
 `later.md`, and the spec is deleted. Specs for M8–M13 can still be read with
 `git show 6100cbc:docs/features/<file>` (e.g. `m12-products-detail-pagination.md`); M14's spec was never
-committed, so this page is its only record.
+committed, so this page is its only record. M15's: `git show 3bc0873:docs/features/m15-auth.md`.
 
 ## At a glance
 
-| #       | Milestone                   | What a user can do or check                                                           |
-| ------- | --------------------------- | ------------------------------------------------------------------------------------- |
-| M1–M7   | Foundations                 | Monorepo builds; API with health/ready, error shape, settings check, MongoDB, tests   |
-| M8      | Products list (REST)        | `GET /api/v1/products` returns seeded products; bad query → 400 with field details    |
-| M9      | Products on the web         | Home page grid with loading, empty and error states                                   |
-| M10     | Web tests                   | `npm run test` runs web unit and component tests too                                  |
-| M11     | GraphQL                     | `POST /graphql` with a products query; the web reads through it                       |
-| M12     | Product detail + pagination | `/?page=N` with a pager, `/products/<id>`; REST and GraphQL both                      |
-| M13     | CI                          | Every push runs format, lint, type-check, test, build on GitHub; `npm run verify`     |
-| M14     | Cart, checkout, place order | Add to cart, `/cart`, `/checkout` (cash on delivery), `/orders/<id>`; stock goes down |
-| M18a    | Product search              | `/products?q=` searches every product as you type; works without JavaScript           |
-| **M15** | **Auth (next)**             | Sign up / in / out, replacing the demo buyer                                          |
+| #       | Milestone                   | What a user can do or check                                                                           |
+| ------- | --------------------------- | ----------------------------------------------------------------------------------------------------- |
+| M1–M7   | Foundations                 | Monorepo builds; API with health/ready, error shape, settings check, MongoDB, tests                   |
+| M8      | Products list (REST)        | `GET /api/v1/products` returns seeded products; bad query → 400 with field details                    |
+| M9      | Products on the web         | Home page grid with loading, empty and error states                                                   |
+| M10     | Web tests                   | `npm run test` runs web unit and component tests too                                                  |
+| M11     | GraphQL                     | `POST /graphql` with a products query; the web reads through it                                       |
+| M12     | Product detail + pagination | `/?page=N` with a pager, `/products/<id>`; REST and GraphQL both                                      |
+| M13     | CI                          | Every push runs format, lint, type-check, test, build on GitHub; `npm run verify`                     |
+| M14     | Cart, checkout, place order | Add to cart, `/cart`, `/checkout` (cash on delivery), `/orders/<id>`; stock goes down                 |
+| M18a    | Product search              | `/products?q=` searches every product as you type; works without JavaScript                           |
+| M15     | Sign up, sign in, roles     | `/sign-up`, `/sign-in`, sign out; everyone has their own cart and orders; one admin made by a command |
+| **M16** | **Admin dashboard (next)**  | One admin manages products, stock and orders                                                          |
 
 ## Project-wide decisions
 
@@ -119,7 +120,7 @@ Covered: `formatPrice`, the products service, `ProductCard`. Async Server Compon
 
 ## M14 — Cart, checkout and place order
 
-- **No sign-in yet:** the GraphQL context (`apps/api/src/graphql/context.ts`) loads the seeded demo buyer
+- **No sign-in then** (added in M15): the GraphQL context (`apps/api/src/graphql/context.ts`) loads the seeded demo buyer
   (`DEMO_USER_ID`) on every request; if it's missing, cart and order calls fail with `UNAUTHENTICATED`
   `Sign in required`. Auth will only change how the user id is found.
 - **GraphQL:** `me`, `cart`, `order(id)` (null if not the user's); mutations `addToCart`, `updateCartItem`,
@@ -136,6 +137,23 @@ Covered: `formatPrice`, the products service, `ProductCard`. Async Server Compon
   `/cart` (− / + quantity, remove, total), `/checkout` (form prefilled from the user, `Cash on delivery`, summary),
   `/orders/<id>` (`Order placed`). Mutations run as Server Actions; `postGraphql` throws `GraphqlRequestError`
   carrying the API's code. New token `--color-error`.
+
+## M15 — Sign up, sign in and roles
+
+- **What works:** `/sign-up`, `/sign-in`, `Sign out`, and a cart and orders per person. A guest who presses
+  `Add to cart` or opens `/cart`, `/checkout` or an order signs in first, then returns there.
+- **Sessions in the database, not JWT:** signing out works at once. Cost: one small read per request. The API returns a
+  random token and stores only its hash; sessions end after 7 days.
+- **The cookie belongs to the web app** (`httpOnly`, `SameSite=Lax`, `Secure` in production). Next.js forwards the token;
+  browser JavaScript never sees it.
+- **Passwords:** scrypt from Node, no new dependency. Of OWASP's equally strong settings, the one that needs least memory.
+- **Roles are checked in the API** (`requireUser`, `requireAdmin`). Sign-up only makes customers; the admin comes from
+  `npm run create-admin -w api`.
+- **Same answer** for an unknown email and a wrong password. `?next=` is followed only inside this site.
+- **Found in the browser, not by unit tests:** a guest still counted as the demo buyer, so `/sign-in` sent them away.
+- **Before going public:** limit sign-in attempts ([later.md](../later.md)).
+
+Reference: [API](../backend/api/auth.md), [web](../frontend/README.md#accounts-featuresauth).
 
 ## M18a — Product search
 

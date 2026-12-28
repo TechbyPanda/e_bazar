@@ -24,7 +24,7 @@ function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
-async function startSession(user: User): Promise<AuthResult> {
+export async function startSession(user: User): Promise<AuthResult> {
   const token = randomBytes(TOKEN_BYTES).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_DURATION_MS);
   await sessionsRepository.createSession({

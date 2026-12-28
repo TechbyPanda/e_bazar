@@ -5,7 +5,6 @@ import { DB_SERVER_SELECTION_TIMEOUT_MS } from "../constants/server.ts";
 import { hashPassword } from "../modules/auth/password.ts";
 import { CartModel } from "../modules/cart/cart.model.ts";
 import { ProductModel } from "../modules/products/products.model.ts";
-import { DEMO_USER_ID } from "../modules/users/users.constants.ts";
 import { UserModel } from "../modules/users/users.model.ts";
 
 function imageFor(slug: string) {
@@ -16,7 +15,8 @@ function imageFor(slug: string) {
 const DEMO_PASSWORD = "chowkly-demo";
 
 const DEMO_CUSTOMER = {
-  _id: DEMO_USER_ID,
+  // Always the same id, so its orders are still there after a re-seed.
+  _id: "000000000000000000000001",
   name: "Asha Verma",
   email: "asha@example.com",
   phone: "9876543210",
@@ -264,7 +264,7 @@ async function seed() {
     await UserModel.deleteMany({ email: { $in: [DEMO_CUSTOMER.email, DEMO_ADMIN.email] } });
     await UserModel.create({ ...DEMO_CUSTOMER, passwordHash });
     await UserModel.create({ ...DEMO_ADMIN, passwordHash });
-    await CartModel.deleteMany({ userId: DEMO_USER_ID });
+    await CartModel.deleteMany({ userId: DEMO_CUSTOMER._id });
     console.info(
       `Seeded ${SAMPLE_PRODUCTS.length} products. Sign in with password ${DEMO_PASSWORD}:`,
     );

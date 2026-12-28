@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ROUTES } from "@/constants/routes";
+import { requireSignIn } from "@/features/auth/auth.service";
 import { getCart } from "@/features/cart/cart.service";
 import { CHECKOUT_LABELS } from "@/features/checkout/checkout.constants";
 import { getCustomer } from "@/features/checkout/checkout.service";
@@ -11,6 +12,7 @@ import styles from "./checkout.module.css";
 export const metadata: Metadata = { title: "Checkout" };
 
 export default async function CheckoutPage() {
+  await requireSignIn(ROUTES.checkout);
   const [cart, customer] = await Promise.all([getCart(), getCustomer()]);
   if (cart.items.length === 0) redirect(ROUTES.cart);
 

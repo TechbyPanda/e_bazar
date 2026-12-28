@@ -3,7 +3,6 @@ import { outOfStockMessage } from "../products/products.constants.ts";
 import type { Product } from "../products/products.repository.ts";
 import * as productsRepository from "../products/products.repository.ts";
 import * as productsService from "../products/products.service.ts";
-import * as usersService from "../users/users.service.ts";
 import { MAX_QUANTITY_MESSAGE, MAX_QUANTITY_PER_ITEM } from "./cart.constants.ts";
 import type { CartLine } from "./cart.repository.ts";
 import * as cartRepository from "./cart.repository.ts";
@@ -62,7 +61,6 @@ async function setQuantity(userId: string, product: Product, lines: CartLine[], 
 }
 
 export async function getCart(userId: string): Promise<Cart> {
-  await usersService.requireUser(userId);
   return loadCart(await cartRepository.findCartLines(userId));
 }
 
@@ -72,7 +70,6 @@ export async function addToCart(
   productId: string,
   quantity: number,
 ): Promise<Cart> {
-  await usersService.requireUser(userId);
   const product = await productsService.getProduct(productId);
   const lines = await cartRepository.findCartLines(userId);
   const current = lines.find((line) => line.productId === productId)?.quantity ?? 0;
@@ -84,7 +81,6 @@ export async function updateCartItem(
   productId: string,
   quantity: number,
 ): Promise<Cart> {
-  await usersService.requireUser(userId);
   const product = await productsService.getProduct(productId);
   const lines = await cartRepository.findCartLines(userId);
   return setQuantity(userId, product, lines, quantity);
@@ -92,7 +88,6 @@ export async function updateCartItem(
 
 // Removing a product that isn't in the cart leaves the cart as it is.
 export async function removeFromCart(userId: string, productId: string): Promise<Cart> {
-  await usersService.requireUser(userId);
   const lines = await cartRepository.findCartLines(userId);
   const updated = lines.filter((line) => line.productId !== productId);
   await cartRepository.saveCartLines(userId, updated);

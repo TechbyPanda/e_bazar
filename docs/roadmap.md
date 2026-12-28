@@ -21,27 +21,27 @@ as the simplest working version, and refinements go to [later.md](later.md). Tic
 
 Status: `done` · `next` · `planned` · `later`
 
-| #   | Milestone                                  | Goal: what you can check when it's done                                                                           | Status  |
-| --- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | ------- |
-| M1  | Repo skeleton                              | `npm install`, build, lint, type-check pass; MongoDB starts in Docker                                             | done    |
-| M2  | Web runs                                   | `npm run dev` → `localhost:3000` shows a navbar and a banner (dummy content)                                      | done    |
-| M3  | API runs                                   | `npm run dev` → `GET localhost:4000/health` answers `{ "status": "ok" }`                                          | done    |
-| M4  | API error handling                         | Unknown route → 404, broken JSON → 400, too large → 413, crash → 500, one error shape                             | done    |
-| M5  | API settings check                         | API refuses to start with a clear message when a setting is missing                                               | done    |
-| M6  | Database connection                        | API connects to MongoDB; `GET /ready` says whether the DB is reachable                                            | done    |
-| M7  | API tests setup                            | `npm run test` runs API tests for `/health` and `/ready` (no Docker needed)                                       | done    |
-| M8  | Products: list (simplest)                  | Seeded products come from `GET /api/v1/products`; bad query → 400 with field details (Zod)                        | done    |
-| M9  | Products on the web                        | Home page lists products from the API (loading / error / empty states)                                            | done    |
-| M10 | Web tests setup                            | `npm run test` runs one web component test                                                                        | done    |
-| M11 | GraphQL: products query                    | `POST /graphql` answers a `products` query; the home page reads products through it                               | done    |
-| M12 | Products: detail + pagination              | Product page by id; list is paginated                                                                             | done    |
-| M13 | CI                                         | Every push runs format, lint, type-check, tests and build on GitHub; README shows the badge                       | done    |
-| M14 | Cart, checkout and place order             | Add to cart; cart page; checkout with delivery details (cash on delivery); place order saves it and reduces stock | done    |
-| M15 | Auth and roles                             | Sign up, sign in, sign out; customer and admin roles; replaces the demo buyer                                     | next    |
-| M16 | Admin dashboard                            | One admin adds products and stock, manages orders, sees customers and sales                                       | planned |
-| M17 | Sellers and their products                 | A buyer becomes a seller; sellers add, edit and remove their products (with images)                               | later   |
-| M18 | Search and categories                      | Buyers search products (M18a, done) and filter them by category (later)                                           | later   |
-| M19 | Orders per seller, reviews, admin, payouts | Seller order management, ratings, moderation, payouts                                                             | later   |
+| #   | Milestone                                  | Goal: what you can check when it's done                                                                           | Status |
+| --- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | ------ |
+| M1  | Repo skeleton                              | `npm install`, build, lint, type-check pass; MongoDB starts in Docker                                             | done   |
+| M2  | Web runs                                   | `npm run dev` → `localhost:3000` shows a navbar and a banner (dummy content)                                      | done   |
+| M3  | API runs                                   | `npm run dev` → `GET localhost:4000/health` answers `{ "status": "ok" }`                                          | done   |
+| M4  | API error handling                         | Unknown route → 404, broken JSON → 400, too large → 413, crash → 500, one error shape                             | done   |
+| M5  | API settings check                         | API refuses to start with a clear message when a setting is missing                                               | done   |
+| M6  | Database connection                        | API connects to MongoDB; `GET /ready` says whether the DB is reachable                                            | done   |
+| M7  | API tests setup                            | `npm run test` runs API tests for `/health` and `/ready` (no Docker needed)                                       | done   |
+| M8  | Products: list (simplest)                  | Seeded products come from `GET /api/v1/products`; bad query → 400 with field details (Zod)                        | done   |
+| M9  | Products on the web                        | Home page lists products from the API (loading / error / empty states)                                            | done   |
+| M10 | Web tests setup                            | `npm run test` runs one web component test                                                                        | done   |
+| M11 | GraphQL: products query                    | `POST /graphql` answers a `products` query; the home page reads products through it                               | done   |
+| M12 | Products: detail + pagination              | Product page by id; list is paginated                                                                             | done   |
+| M13 | CI                                         | Every push runs format, lint, type-check, tests and build on GitHub; README shows the badge                       | done   |
+| M14 | Cart, checkout and place order             | Add to cart; cart page; checkout with delivery details (cash on delivery); place order saves it and reduces stock | done   |
+| M15 | Auth and roles                             | Sign up, sign in, sign out; customer and admin roles; replaces the demo buyer                                     | done   |
+| M16 | Admin dashboard                            | One admin adds products and stock, manages orders, sees customers and sales                                       | next   |
+| M17 | Sellers and their products                 | A buyer becomes a seller; sellers add, edit and remove their products (with images)                               | later  |
+| M18 | Search and categories                      | Buyers search products (M18a, done) and filter them by category (later)                                           | later  |
+| M19 | Orders per seller, reviews, admin, payouts | Seller order management, ratings, moderation, payouts                                                             | later  |
 
 The design system (Clean Material tokens) grows with M2 and M9. A Claude setup milestone (`CLAUDE.md`,
 hooks) is added once the API and web both run.
@@ -81,3 +81,5 @@ hooks) is added once the API and web both run.
 - 2026-12-28 — Product search (M18a) done ahead of M15: the `/products` page and a search over every product
   (`?q=`, `productPage(search:)`). Categories stay in M18. Auth (M15) is still next.
 - 2026-12-28 — Planned M15 (auth and roles) and a new M16 (admin dashboard, one admin). Many sellers stay in M17.
+- 2026-12-28 — M15 done: sign up, sign in, sign out, own cart and orders, customer and admin roles; the demo buyer is
+  gone. M16 (admin dashboard) is next.

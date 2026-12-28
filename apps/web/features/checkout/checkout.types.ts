@@ -13,4 +13,5 @@ export type SavedCustomer = {
 };
 
 // What the place-order action hands back to the form when it fails (on success it redirects).
-export type PlaceOrderState = { error: string | null };
+// `details`: what was typed, so the form keeps it.
+export type PlaceOrderState = { error: string | null; details: Customer | null };

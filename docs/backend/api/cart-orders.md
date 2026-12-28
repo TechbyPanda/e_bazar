@@ -3,21 +3,12 @@
 Cart, checkout and place order, on `POST /graphql` (no REST routes). Code: `apps/api/src/modules/users`,
 `modules/cart`, `modules/orders` (each has `*.graphql.ts` with its types and resolvers).
 
-**Auth:** no sign-in yet. Every request acts as the seeded demo buyer (`DEMO_USER_ID` in
-`modules/users/users.constants.ts`, created by `npm run seed -w api`). If that user isn't in the database,
-every field below fails with `UNAUTHENTICATED`.
+**Auth:** every operation here needs a signed-in user (`Authorization: Bearer <token>`, see [auth.md](auth.md)) and
+works only on that user's own cart and orders. A guest gets `UNAUTHENTICATED`.
 
 ## Schema
 
 ```graphql
-type User {
-  id: ID!
-  name: String!
-  email: String!
-  phone: String!
-  address: String!
-}
-
 type CartItem {
   product: Product!
   quantity: Int!
@@ -63,7 +54,6 @@ input PlaceOrderInput {
 }
 
 extend type Query {
-  me: User!
   cart: Cart!
   "null when it doesn't exist or isn't the signed-in user's."
   order(id: ID!): Order

@@ -4,7 +4,6 @@ import * as cartRepository from "../cart/cart.repository.ts";
 import { outOfStockMessage, PRODUCT_NOT_FOUND_MESSAGE } from "../products/products.constants.ts";
 import type { Product } from "../products/products.repository.ts";
 import * as productsRepository from "../products/products.repository.ts";
-import * as usersService from "../users/users.service.ts";
 import { EMPTY_CART_MESSAGE } from "./orders.constants.ts";
 import type { Order, OrderItem } from "./orders.repository.ts";
 import * as ordersRepository from "./orders.repository.ts";
@@ -40,7 +39,6 @@ async function reduceStock(items: OrderItem[]) {
 }
 
 export async function placeOrder(userId: string, details: DeliveryDetails): Promise<Order> {
-  await usersService.requireUser(userId);
   const lines = await cartRepository.findCartLines(userId);
   if (lines.length === 0) throw new EmptyCartError(EMPTY_CART_MESSAGE);
 
@@ -62,6 +60,5 @@ export async function placeOrder(userId: string, details: DeliveryDetails): Prom
 
 // null when the order doesn't exist or belongs to someone else.
 export async function getOrder(userId: string, orderId: string): Promise<Order | null> {
-  await usersService.requireUser(userId);
   return ordersRepository.findOrderForUser(orderId, userId);
 }

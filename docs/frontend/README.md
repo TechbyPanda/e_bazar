@@ -109,6 +109,8 @@ Two columns from 48rem, one below.
 - **Failed sign-in:** one message above the button; the email stays, the password doesn't. The forms work without
   JavaScript.
 - **`?next=`:** `getSafePath` accepts only a path on this site; anything else becomes the home page.
+- **Pages that need an account** (`/cart`, `/checkout`, `/orders/<id>`) start with `requireSignIn(path)`; Server Actions use
+  `redirectIfSignedOut`. Both go to `/sign-in?next=<path>`. From `Add to cart`, that is the product page.
 - **Sign out:** ends the session in the API and deletes the cookie. If the API is down, the cookie still goes.
 
 ## Design

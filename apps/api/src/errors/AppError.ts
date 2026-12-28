@@ -41,6 +41,13 @@ export class UnauthenticatedError extends AppError {
   }
 }
 
+export class ForbiddenError extends AppError {
+  constructor(message: string) {
+    super(403, ERROR_CODES.FORBIDDEN, message);
+    this.name = "ForbiddenError";
+  }
+}
+
 export class InvalidCredentialsError extends AppError {
   constructor(message: string) {
     super(401, ERROR_CODES.INVALID_CREDENTIALS, message);
