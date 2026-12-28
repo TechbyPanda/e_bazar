@@ -68,7 +68,7 @@ The admin creates coupons and gift cards. Shoppers and store staff use them in t
 
 ### T1 — Place the order in one transaction
 
-- **Status:** todo
+- **Status:** done (built with M22, whose store orders need it)
 - **Skill:** node-ts
 - **Goal:** An order either happens completely or not at all.
 - **Where:** `modules/orders/orders.service.ts`, the repositories it calls

@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createAccount } from "#test/accounts";
 import { postGraphql } from "#test/graphql";
 import {
@@ -95,6 +95,61 @@ describe("placeOrder", () => {
     expect(await OrderModel.countDocuments()).toBe(0);
     expect(await stockOf(tote)).toBe(5);
     expect(await stockOf(diya)).toBe(1);
+  });
+});
+
+describe("placeOrder, all or nothing", () => {
+  it("puts the stock back when saving the order fails", async () => {
+    const { id, token } = await createAccount("Asha");
+    const tote = await createProduct("Tote", 49_900, 5);
+    await fillCart(id, [{ productId: tote, quantity: 2 }]);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(OrderModel, "create").mockRejectedValue(new Error("disk full"));
+
+    const response = await postGraphql(PLACE_ORDER, { input: DETAILS }, token);
+    vi.restoreAllMocks();
+
+    expect(response.body.errors).toHaveLength(1);
+    expect(await stockOf(tote)).toBe(5);
+    const cart = await postGraphql("{ cart { itemCount } }", undefined, token);
+    expect(cart.body.data.cart.itemCount).toBe(2);
+  });
+
+  it("sells the last unit to only one of two buyers, and undoes the other's order", async () => {
+    const buyers = [await createAccount("Asha"), await createAccount("Ravi")];
+    const tote = await createProduct("Tote", 49_900, 5);
+    const diya = await createProduct("Diya", 89_900, 1);
+    for (const buyer of buyers) {
+      await fillCart(buyer.id, [
+        { productId: tote, quantity: 1 },
+        { productId: diya, quantity: 1 },
+      ]);
+    }
+
+    const responses = await Promise.all(
+      buyers.map((buyer) => postGraphql(PLACE_ORDER, { input: DETAILS }, buyer.token)),
+    );
+
+    const errors = responses.flatMap((response) => response.body.errors ?? []);
+    expect(errors.map((error) => error.extensions.code)).toEqual(["OUT_OF_STOCK"]);
+    expect(await OrderModel.countDocuments()).toBe(1);
+    expect(await stockOf(tote)).toBe(4);
+    expect(await stockOf(diya)).toBe(0);
+  });
+
+  it("orders a cart once when the button is pressed twice", async () => {
+    const { id, token } = await createAccount("Asha");
+    const tote = await createProduct("Tote", 49_900, 5);
+    await fillCart(id, [{ productId: tote, quantity: 2 }]);
+
+    const responses = await Promise.all(
+      [1, 2].map(() => postGraphql(PLACE_ORDER, { input: DETAILS }, token)),
+    );
+
+    const errors = responses.flatMap((response) => response.body.errors ?? []);
+    expect(errors.map((error) => error.extensions.code)).toEqual(["EMPTY_CART"]);
+    expect(await OrderModel.countDocuments()).toBe(1);
+    expect(await stockOf(tote)).toBe(3);
   });
 });
 

@@ -52,8 +52,6 @@ When an item is done, delete its line.
 
 ## Cart, checkout and orders (from M14)
 
-- Place order in one MongoDB transaction (stock, order, cart). Today a buyer who loses a race for the last
-  unit midway leaves the earlier items' stock reduced (`orders.service.ts`).
 - Tell the shopper when a product in their cart was removed or its price changed (the line is skipped today).
 - Checkout: field-by-field error messages (today the browser's required/pattern checks and one API
   message); structured address (city, state, pincode); save the edited address back to the user.

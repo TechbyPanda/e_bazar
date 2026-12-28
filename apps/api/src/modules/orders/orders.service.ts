@@ -1,3 +1,4 @@
+import { runInTransaction } from "#config/transaction";
 import type { Page } from "#constants/pagination";
 import { EmptyCartError, NotFoundError, OutOfStockError, ValidationError } from "#errors/AppError";
 import type { CartLine } from "#modules/cart/cart.repository";
@@ -37,8 +38,6 @@ export function buildOrderItems(lines: CartLine[], products: Product[]): OrderIt
   });
 }
 
-// LATER: run the stock updates, the order insert and the cart clear in one MongoDB transaction. Today a
-// buyer who loses a race for the last unit midway leaves the earlier items' stock reduced.
 async function reduceStock(items: OrderItem[]) {
   for (const item of items) {
     const reduced = await productsRepository.decrementStock(item.productId, item.quantity);
@@ -46,29 +45,43 @@ async function reduceStock(items: OrderItem[]) {
   }
 }
 
-export async function placeOrder(userId: string, details: DeliveryDetails): Promise<Order> {
+// Products hidden since the shopper opened the page: refuse once, and take them out of the cart, so the next try
+// matches what the shopper then sees. Outside the transaction, because refusing would undo the taking out.
+async function refuseGoneProducts(userId: string) {
   const lines = await cartRepository.findCartLines(userId);
-  if (lines.length === 0) throw new EmptyCartError(EMPTY_CART_MESSAGE);
-
   const products = await productsRepository.findProductsByIds(lines.map((line) => line.productId));
-  // Hidden since the shopper opened the page: the next try, without it, matches what they then see.
-  const goneIds = lines
-    .map((line) => line.productId)
-    .filter((id) => !products.some((product) => product.id === id));
-  if (goneIds.length > 0) await cartRepository.removeCartLines(userId, goneIds);
-  const items = buildOrderItems(lines, products);
-  await reduceStock(items);
+  const inShop = new Set(products.map((product) => product.id));
+  const goneIds = lines.map((line) => line.productId).filter((id) => !inShop.has(id));
+  if (goneIds.length === 0) return;
+  await cartRepository.removeCartLines(userId, goneIds);
+  throw new NotFoundError(PRODUCT_GONE_MESSAGE);
+}
 
-  const order = await ordersRepository.createOrder({
-    userId,
-    items,
-    totalPaise: items.reduce((sum, item) => sum + item.lineTotalPaise, 0),
-    ...details,
-    paymentMethod: "COD",
-    status: "placed",
+export async function placeOrder(userId: string, details: DeliveryDetails): Promise<Order> {
+  await refuseGoneProducts(userId);
+
+  // Stock, order and cart change together or not at all. The cart is read inside too, so pressing the button twice
+  // can't order the same cart twice.
+  return runInTransaction(async () => {
+    const lines = await cartRepository.findCartLines(userId);
+    if (lines.length === 0) throw new EmptyCartError(EMPTY_CART_MESSAGE);
+
+    const products = await productsRepository.findProductsByIds(
+      lines.map((line) => line.productId),
+    );
+    const items = buildOrderItems(lines, products);
+    await reduceStock(items);
+    const order = await ordersRepository.createOrder({
+      userId,
+      items,
+      totalPaise: items.reduce((sum, item) => sum + item.lineTotalPaise, 0),
+      ...details,
+      paymentMethod: "COD",
+      status: "placed",
+    });
+    await cartRepository.clearCart(userId);
+    return order;
   });
-  await cartRepository.clearCart(userId);
-  return order;
 }
 
 // null when the order doesn't exist or belongs to someone else.
