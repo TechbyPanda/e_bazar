@@ -20,6 +20,11 @@
   font-weight: var(--font-weight-bold);
 }
 
+.subtitle {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+}
+
 .muted {
   color: var(--color-muted);
 }

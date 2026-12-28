@@ -1,7 +1,9 @@
 export type CurrentUser = {
   name: string;
   email: string;
-  role: "CUSTOMER" | "ADMIN";
+  role: "CUSTOMER" | "ADMIN" | "STORE_STAFF" | "ANALYTICS";
+  /** The store a STORE_STAFF login belongs to; null for everyone else. */
+  store: { id: string; name: string } | null;
 };
 
 export type SignInDetails = { email: string; password: string };

@@ -10,7 +10,7 @@ and what was sold in each store.
 
 ## Outcomes (what the user checks)
 
-- [ ] The admin creates a store (`Mumbai`) with its login email and password, and an analytics account.
+- [x] The admin creates a store (`Mumbai`) with its login email and password, and an analytics account.
 - [ ] Signed in as a store, `Add to cart` first asks for a walk-in: the customer's name and phone.
 - [ ] A store can have several walk-ins open and switch between them. Each has its own cart, and the button says whose:
       `Add to Ravi's cart`.
@@ -70,7 +70,7 @@ and what was sold in each store.
 
 ### T1 — The admin creates stores and logins
 
-- **Status:** todo
+- **Status:** done
 - **Skill:** node-ts + react-ts
 - **Goal:** A store and an analytics account can sign in, and each sees only its own area.
 - **Where:** `modules/stores/*`, `modules/users/*`, web `app/admin/stores`, `features/admin`

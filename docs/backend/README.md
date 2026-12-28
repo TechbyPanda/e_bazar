@@ -107,7 +107,8 @@ Local values: copy `apps/api/.env.example` to `apps/api/.env`. Real environment 
   `modules/products/products.model.ts`.
 - `npm run create-admin -w api` makes the account in `ADMIN_EMAIL` / `ADMIN_PASSWORD` an admin (creating it if needed).
   Run it again to change the password; that also signs the account out everywhere. Works in production.
-- The seed also resets two local accounts, password `chowkly-demo`: `asha@example.com` (customer) and
+- The seed also resets four local accounts, password `chowkly-demo`: `asha@example.com` (customer), `mumbai@example.com`
+  (store), `analytics@example.com` and
   `admin@example.com` (admin).
 - `npm run seed -w api` deletes every product and inserts 30 samples (placeholder images from
   picsum.photos). It connects once and fails fast if MongoDB is down; it refuses when `NODE_ENV` is

@@ -1,4 +1,5 @@
-import { isValidObjectId, mongo, type Types } from "mongoose";
+import { isValidObjectId, type Types } from "mongoose";
+import { isDuplicateKeyError } from "#errors/isDuplicateKeyError";
 import type { Role } from "./users.constants.ts";
 import { UserModel, type UserFields } from "./users.model.ts";
 
@@ -8,6 +9,8 @@ export type User = {
   name: string;
   email: string;
   role: Role;
+  /** The store a STORE_STAFF login belongs to; null for everyone else. */
+  storeId: string | null;
   phone: string | null;
   address: string | null;
 };
@@ -17,13 +20,14 @@ export type NewUser = {
   email: string;
   passwordHash: string;
   role: Role;
+  storeId?: string;
 };
 
-const USER_FIELDS = "name email role phone address";
-const DUPLICATE_KEY_CODE = 11000;
+const USER_FIELDS = "name email role storeId phone address";
 
 type UserDocument = Pick<UserFields, "name" | "email" | "role" | "phone" | "address"> & {
   _id: Types.ObjectId;
+  storeId?: Types.ObjectId | null;
 };
 
 function toUser(doc: UserDocument): User {
@@ -32,23 +36,30 @@ function toUser(doc: UserDocument): User {
     name: doc.name,
     email: doc.email,
     role: doc.role,
+    storeId: doc.storeId?.toString() ?? null,
     phone: doc.phone ?? null,
     address: doc.address ?? null,
   };
 }
 
+// Not for a login that was turned off: it counts as nobody.
 export async function findUserById(id: string): Promise<User | null> {
   if (!isValidObjectId(id)) return null;
-  const doc = await UserModel.findById(id).select(USER_FIELDS).lean();
+  const doc = await UserModel.findOne({ _id: id, isDisabled: { $ne: true } })
+    .select(USER_FIELDS)
+    .lean();
   return doc ? toUser(doc) : null;
 }
 
 // The only read that includes the password hash. Accounts without a password can't sign in.
 export async function findUserWithPassword(
   email: string,
-): Promise<{ user: User; passwordHash: string } | null> {
-  const doc = await UserModel.findOne({ email }).select(`${USER_FIELDS} +passwordHash`).lean();
-  return doc?.passwordHash ? { user: toUser(doc), passwordHash: doc.passwordHash } : null;
+): Promise<{ user: User; passwordHash: string; isDisabled: boolean } | null> {
+  const doc = await UserModel.findOne({ email })
+    .select(`${USER_FIELDS} isDisabled +passwordHash`)
+    .lean();
+  if (!doc?.passwordHash) return null;
+  return { user: toUser(doc), passwordHash: doc.passwordHash, isDisabled: doc.isDisabled ?? false };
 }
 
 // null: the email is taken. The unique index decides, so two sign-ups at once can't both succeed.
@@ -56,7 +67,7 @@ export async function createUser(user: NewUser): Promise<User | null> {
   try {
     return toUser((await UserModel.create(user)).toObject());
   } catch (error) {
-    if (error instanceof mongo.MongoServerError && error.code === DUPLICATE_KEY_CODE) return null;
+    if (isDuplicateKeyError(error)) return null;
     throw error;
   }
 }
@@ -69,10 +80,26 @@ export async function saveAdmin({
 }: Omit<NewUser, "role">): Promise<string> {
   const doc = await UserModel.findOneAndUpdate(
     { email },
-    { $set: { passwordHash, role: "ADMIN" }, $setOnInsert: { name } },
+    {
+      $set: { passwordHash, role: "ADMIN" },
+      $setOnInsert: { name },
+      $unset: { storeId: "", isDisabled: "" },
+    },
     { upsert: true, returnDocument: "after" },
   ).lean();
   return doc._id.toString();
+}
+
+// What the admin sees of a login made for someone who works here.
+export type StaffAccount = Pick<User, "id" | "name" | "email" | "storeId">;
+
+export async function listStaff(role: "STORE_STAFF" | "ANALYTICS"): Promise<StaffAccount[]> {
+  const docs = await UserModel.find({ role }).select(USER_FIELDS).sort({ name: 1 }).lean();
+  return docs.map(toUser);
+}
+
+export async function setStoreLoginActive(storeId: string, isActive: boolean): Promise<void> {
+  await UserModel.updateMany({ storeId }, { $set: { isDisabled: !isActive } });
 }
 
 // What the admin sees of a customer.

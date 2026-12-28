@@ -55,6 +55,13 @@ export class InvalidCredentialsError extends AppError {
   }
 }
 
+export class AccountDisabledError extends AppError {
+  constructor(message: string) {
+    super(403, ERROR_CODES.ACCOUNT_DISABLED, message);
+    this.name = "AccountDisabledError";
+  }
+}
+
 export class EmailTakenError extends AppError {
   constructor(message: string) {
     super(409, ERROR_CODES.EMAIL_TAKEN, message);

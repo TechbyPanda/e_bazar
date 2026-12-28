@@ -37,7 +37,7 @@ Next.js storefront. Progress is tracked in the [roadmap](docs/roadmap.md).
 npm install
 cp apps/api/.env.example apps/api/.env   # local settings for the API
 npm run db:up                           # MongoDB 8 replica set on localhost:27017
-npm run seed                            # 30 sample products (replaces existing ones), 2 demo accounts
+npm run seed                            # 30 sample products (replaces existing ones), 4 demo accounts
 npm run dev                             # web on http://localhost:3000, API on http://localhost:4000
 ```
 
@@ -69,7 +69,7 @@ The web reads `API_URL` (default `http://localhost:4000`, so no web settings fil
 | `npm run db:up`        | Start MongoDB in Docker and wait until it is ready                |
 | `npm run db:down`      | Stop and remove the MongoDB container; the data stays             |
 | `npm run db:logs`      | Follow MongoDB's log (Ctrl+C to leave)                            |
-| `npm run seed`         | Sample products and 2 demo accounts (replaces all products)       |
+| `npm run seed`         | Sample products and 4 demo accounts (replaces all products)       |
 | `npm run create-admin` | Make the account in your API settings file the admin              |
 | `npm run format`       | Prettier write; `format:check` verifies the whole repo            |
 

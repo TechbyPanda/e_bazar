@@ -7,6 +7,7 @@ const CUSTOMER: User = {
   name: "Asha",
   email: "asha@example.com",
   role: "CUSTOMER",
+  storeId: null,
   phone: null,
   address: null,
 };

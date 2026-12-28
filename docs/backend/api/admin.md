@@ -1,8 +1,8 @@
 # Admin
 
 GraphQL only (`POST /graphql`). Every operation here needs an admin (`Authorization: Bearer <token>`, see
-[auth.md](auth.md)): a guest gets `UNAUTHENTICATED`, a customer `FORBIDDEN`. Code: `modules/products/products.admin.graphql.ts`,
-`modules/orders/orders.admin.graphql.ts`, `modules/admin/`.
+[auth.md](auth.md)): a guest gets `UNAUTHENTICATED`, every other role `FORBIDDEN`. Code: `modules/products/products.admin.graphql.ts`,
+`modules/orders/orders.admin.graphql.ts`, `modules/stores/`, `modules/admin/`.
 
 ## Queries
 
@@ -13,18 +13,23 @@ GraphQL only (`POST /graphql`). Every operation here needs an admin (`Authorizat
 | `adminProduct`   | `id`                      | `AdminProduct`, or null                                                                                                                                        |
 | `adminOrders`    | `page`, `limit`, `status` | A page of everyone's `Order`s, newest first                                                                                                                    |
 | `adminCustomers` | `page`, `limit`           | A page of customers with `orderCount`; never a password hash                                                                                                   |
+| `stores`         | none                      | Every store by name: `isActive` and the `email` its staff sign in with                                                                                         |
+| `analyticsUsers` | none                      | The accounts with the analytics role                                                                                                                           |
 
 Paging is the same as `productPage`: `page` from 1, `limit` 1–50 (default 20).
 
 ## Mutations
 
-| Mutation           | Arguments                                                   | Rules                                                                                                                               |
-| ------------------ | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `createProduct`    | `input: { name, description, pricePaise, imageUrl, stock }` | name 1–120 characters; description up to 2000; price 1–10000000 paise (₹1,00,000); `imageUrl` starts with `https://`; stock 0–10000 |
-| `updateProduct`    | `id`, the same `input` without `stock`                      | `NOT_FOUND` for an unknown id                                                                                                       |
-| `adjustStock`      | `id`, `change`                                              | Adds to the current stock (`20`, `-3`); `VALIDATION_ERROR` when it would go below 0                                                 |
-| `setProductHidden` | `id`, `isHidden`                                            | A hidden product leaves the shop, search and carts; past orders keep it                                                             |
-| `advanceOrder`     | `id`, `to`                                                  | `placed` → `shipped` → `delivered`, one step; anything else is a `VALIDATION_ERROR`                                                 |
+| Mutation              | Arguments                                                   | Rules                                                                                                                               |
+| --------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `createProduct`       | `input: { name, description, pricePaise, imageUrl, stock }` | name 1–120 characters; description up to 2000; price 1–10000000 paise (₹1,00,000); `imageUrl` starts with `https://`; stock 0–10000 |
+| `updateProduct`       | `id`, the same `input` without `stock`                      | `NOT_FOUND` for an unknown id                                                                                                       |
+| `adjustStock`         | `id`, `change`                                              | Adds to the current stock (`20`, `-3`); `VALIDATION_ERROR` when it would go below 0                                                 |
+| `setProductHidden`    | `id`, `isHidden`                                            | A hidden product leaves the shop, search and carts; past orders keep it                                                             |
+| `advanceOrder`        | `id`, `to`                                                  | `placed` → `shipped` → `delivered`, one step; anything else is a `VALIDATION_ERROR`                                                 |
+| `createStore`         | `input: { name, email, password }`                          | Makes the store and its login together; the name must be new (`VALIDATION_ERROR`), the email too (`EMAIL_TAKEN`)                    |
+| `setStoreActive`      | `id`, `isActive`                                            | `false` signs the store out at once and refuses its login (`ACCOUNT_DISABLED`); its orders stay                                     |
+| `createAnalyticsUser` | the same `input`                                            | An account with the role `ANALYTICS`                                                                                                |
 
 ## Try it
 

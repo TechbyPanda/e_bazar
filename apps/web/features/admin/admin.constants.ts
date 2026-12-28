@@ -10,6 +10,7 @@ export const ADMIN_LABELS = {
   products: "Products",
   orders: "Orders",
   customers: "Customers",
+  stores: "Stores",
   actions: "Actions",
   loading: "Loading…",
   error: "We couldn't load this page.",

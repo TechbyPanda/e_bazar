@@ -1,9 +1,15 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { EmailTakenError, InvalidCredentialsError, UnauthenticatedError } from "#errors/AppError";
+import {
+  AccountDisabledError,
+  EmailTakenError,
+  InvalidCredentialsError,
+  UnauthenticatedError,
+} from "#errors/AppError";
 import type { User } from "#modules/users/users.repository";
 import * as usersRepository from "#modules/users/users.repository";
 import { createAccessToken, readAccessToken } from "./accessToken.ts";
 import {
+  ACCOUNT_DISABLED_MESSAGE,
   EMAIL_TAKEN_MESSAGE,
   INVALID_CREDENTIALS_MESSAGE,
   REFRESH_GRACE_MS,
@@ -53,7 +59,7 @@ export function startSession(user: User): Promise<AuthResult> {
   return issueTokens(user, randomUUID());
 }
 
-// Every new account is a customer; the admin is made by db/createAdmin.ts.
+// Every new account is a customer. The admin is made by db/createAdmin.ts, and makes the staff logins (stores module).
 export async function signUp({ name, email, password }: SignUpInput): Promise<AuthResult> {
   const user = await usersRepository.createUser({
     name,
@@ -76,6 +82,8 @@ export async function signIn({ email, password }: SignInInput): Promise<AuthResu
     account?.passwordHash ?? (await unknownUserHash),
   );
   if (!account || !isRightPassword) throw new InvalidCredentialsError(INVALID_CREDENTIALS_MESSAGE);
+  // Said only after the right password, so it reveals nothing to someone guessing.
+  if (account.isDisabled) throw new AccountDisabledError(ACCOUNT_DISABLED_MESSAGE);
   return startSession(account.user);
 }
 

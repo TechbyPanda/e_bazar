@@ -1,10 +1,11 @@
-// Replaces every product with the samples below and resets two demo accounts (a customer with an empty cart, and an admin). Local development only: `npm run seed -w api`.
+// Replaces every product with the samples below and resets the demo accounts (a customer with an empty cart, an admin, a store and an analytics user). Local development only: `npm run seed -w api`.
 import mongoose from "mongoose";
 import { env } from "#config/env";
 import { DB_SERVER_SELECTION_TIMEOUT_MS } from "#constants/server";
 import { hashPassword } from "#modules/auth/password";
 import { CartModel } from "#modules/cart/cart.model";
 import { ProductModel } from "#modules/products/products.model";
+import { StoreModel } from "#modules/stores/stores.model";
 import { UserModel } from "#modules/users/users.model";
 
 function imageFor(slug: string) {
@@ -24,6 +25,22 @@ const DEMO_CUSTOMER = {
 };
 
 const DEMO_ADMIN = { name: "Demo Admin", email: "admin@example.com", role: "ADMIN" as const };
+
+// Always the same id, so its orders are still there after a re-seed.
+const DEMO_STORE = { _id: "000000000000000000000002", name: "Mumbai" };
+const DEMO_STORE_LOGIN = {
+  name: DEMO_STORE.name,
+  email: "mumbai@example.com",
+  role: "STORE_STAFF" as const,
+  storeId: DEMO_STORE._id,
+};
+const DEMO_ANALYST = {
+  name: "Demo Analyst",
+  email: "analytics@example.com",
+  role: "ANALYTICS" as const,
+};
+
+const DEMO_ACCOUNTS = [DEMO_CUSTOMER, DEMO_ADMIN, DEMO_STORE_LOGIN, DEMO_ANALYST];
 
 const SAMPLE_PRODUCTS = [
   {
@@ -261,14 +278,18 @@ async function seed() {
     await ProductModel.insertMany(SAMPLE_PRODUCTS);
     await ProductModel.createIndexes();
     const passwordHash = await hashPassword(DEMO_PASSWORD);
-    await UserModel.deleteMany({ email: { $in: [DEMO_CUSTOMER.email, DEMO_ADMIN.email] } });
-    await UserModel.create({ ...DEMO_CUSTOMER, passwordHash });
-    await UserModel.create({ ...DEMO_ADMIN, passwordHash });
+    await StoreModel.updateOne(
+      { _id: DEMO_STORE._id },
+      { $set: { name: DEMO_STORE.name, isActive: true } },
+      { upsert: true },
+    );
+    await UserModel.deleteMany({ email: { $in: DEMO_ACCOUNTS.map(({ email }) => email) } });
+    await UserModel.create(DEMO_ACCOUNTS.map((account) => ({ ...account, passwordHash })));
     await CartModel.deleteMany({ userId: DEMO_CUSTOMER._id });
     console.info(
       `Seeded ${SAMPLE_PRODUCTS.length} products. Sign in with password ${DEMO_PASSWORD}:`,
     );
-    console.info(`  customer ${DEMO_CUSTOMER.email} · admin ${DEMO_ADMIN.email}`);
+    for (const { name, email } of DEMO_ACCOUNTS) console.info(`  ${name}: ${email}`);
   } catch (err) {
     console.error(err);
     process.exitCode = 1;

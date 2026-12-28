@@ -39,6 +39,7 @@ Every error, from any endpoint, has the same shape:
 | 401    | `UNAUTHENTICATED`     | (GraphQL) The operation needs a signed-in user                                               | `Sign in required`                                           |
 | 403    | `FORBIDDEN`           | (GraphQL) The operation is only for an admin                                                 | `Only an admin can do this`                                  |
 | 401    | `INVALID_CREDENTIALS` | (GraphQL) `signIn`: no account with this email, or a wrong password                          | `Wrong email or password`                                    |
+| 403    | `ACCOUNT_DISABLED`    | (GraphQL) `signIn`: the right password, but the admin turned this account off                | `This account is turned off. Ask the shop's admin.`          |
 | 409    | `EMAIL_TAKEN`         | (GraphQL) `signUp`: the email has an account                                                 | `An account with this email already exists`                  |
 | 404    | `NOT_FOUND`           | No route matches the method and path; or the resource doesn't exist                          | `Route <METHOD> <path> not found` / e.g. `Product not found` |
 | 413    | `PAYLOAD_TOO_LARGE`   | Body is over 100 KB                                                                          | `Request body is too large`                                  |
@@ -61,7 +62,7 @@ doesn't exist.
 | POST   | `/graphql`             | GraphQL: `productPage` (with `search`), `product(id)`, `products` (deprecated); `GET ?query=` too                      | public    | [graphql.md](graphql.md#post-graphql)          |
 | POST   | `/graphql`             | Accounts: `signUp`, `signIn`, `signOut`, `me`                                                                          | public    | [auth.md](auth.md)                             |
 | POST   | `/graphql`             | Cart, checkout, orders: `cart`, `order(id)`, `myOrders`, `addToCart`, `updateCartItem`, `removeFromCart`, `placeOrder` | signed in | [cart-orders.md](cart-orders.md)               |
-| POST   | `/graphql`             | Admin: products and stock, orders, customers, summary                                                                  | admin     | [admin.md](admin.md)                           |
+| POST   | `/graphql`             | Admin: products and stock, orders, customers, stores, summary                                                          | admin     | [admin.md](admin.md)                           |
 
 Adding a resource: create `<resource>.md` (format in
 [`.claude/skills/DOCUMENTING.md`](../../../.claude/skills/DOCUMENTING.md)) and add its rows here.

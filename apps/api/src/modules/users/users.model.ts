@@ -8,6 +8,10 @@ const userSchema = new Schema(
     // select: false: left out of every read that doesn't ask for it by name.
     passwordHash: { type: String, select: false },
     role: { type: String, enum: ROLES, required: true, default: "CUSTOMER" },
+    // Only for STORE_STAFF: the store this login belongs to.
+    storeId: { type: Schema.Types.ObjectId, ref: "Store" },
+    // Can't sign in, and anyone signed in is out from their next request on.
+    isDisabled: { type: Boolean },
     phone: { type: String, trim: true },
     // LATER: structured address (line, city, state, pincode).
     address: { type: String, trim: true },
