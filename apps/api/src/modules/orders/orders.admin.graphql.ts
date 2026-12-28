@@ -7,14 +7,6 @@ import { advanceOrderArgsSchema, listOrdersArgsSchema } from "./orders.validator
 
 // The admin's side of orders. Every resolver here starts with requireAdmin.
 export const typeDefs = /* GraphQL */ `
-  type OrderPage {
-    items: [Order!]!
-    page: Int!
-    limit: Int!
-    total: Int!
-    totalPages: Int!
-  }
-
   extend type Query {
     "Admin only. Everyone's orders, newest first; status: only those. page ≥ 1, limit 1–50."
     adminOrders(page: Int = 1, limit: Int = 20, status: OrderStatus): OrderPage!

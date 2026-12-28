@@ -7,6 +7,19 @@
   padding: var(--space-6) var(--space-4) var(--space-12);
 }
 
+.back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  color: var(--color-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
 .title {
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);

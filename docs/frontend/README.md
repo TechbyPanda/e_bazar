@@ -46,6 +46,7 @@ Each component is a folder: `Name/Name.tsx` + `Name/Name.module.css`.
 | `/sign-up`                         | Create an account (`?next=` too)                             | done (M15)              |
 | `/cart`                            | Cart                                                         | done (M14)              |
 | `/checkout`                        | Delivery details, place order                                | done (M14)              |
+| `/orders`                          | My orders: newest first, 10 per page, with status            | done (M16)              |
 | `/orders/<id>`                     | A placed order                                               | done (M14)              |
 | `/admin`                           | Overview: orders, sales, products, customers, running low    | done (M16)              |
 | `/admin/products`, `/new`, `/<id>` | List, add and edit products; add stock; hide                 | done (M16)              |
@@ -113,7 +114,7 @@ Two columns from 48rem, one below.
 - **Failed sign-in:** one message above the button; the email stays, the password doesn't. The forms work without
   JavaScript.
 - **`?next=`:** `getSafePath` accepts only a path on this site; anything else becomes the home page.
-- **Pages that need an account** (`/cart`, `/checkout`, `/orders/<id>`) start with `requireSignIn(path)`; Server Actions use
+- **Pages that need an account** (`/cart`, `/checkout`, `/orders`, `/orders/<id>`) start with `requireSignIn(path)`; Server Actions use
   `redirectIfSignedOut`. Both go to `/sign-in?next=<path>`. From `Add to cart`, that is the product page.
 - **Sign out:** ends the session in the API and deletes the cookie. If the API is down, the cookie still goes.
 

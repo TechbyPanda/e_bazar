@@ -56,6 +56,8 @@ extend type Query {
   cart: Cart!
   "null when it doesn't exist or isn't the signed-in user's."
   order(id: ID!): Order
+  "Only the signed-in user's, newest first. page ≥ 1, limit 1–50 (default 20)."
+  myOrders(page: Int = 1, limit: Int = 20): OrderPage! # items, page, limit, total, totalPages
 }
 
 type Mutation {

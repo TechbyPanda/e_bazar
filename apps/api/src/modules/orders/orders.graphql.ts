@@ -1,5 +1,6 @@
 import type { GraphqlContext } from "#graphql/context";
 import { parseArgs } from "#graphql/errors";
+import { listProductsQuerySchema } from "#modules/products/products.validator";
 import { requireUser } from "#modules/users/users.service";
 import type { Order } from "./orders.repository.ts";
 import * as ordersService from "./orders.service.ts";
@@ -35,6 +36,14 @@ export const typeDefs = /* GraphQL */ `
     createdAt: String!
   }
 
+  type OrderPage {
+    items: [Order!]!
+    page: Int!
+    limit: Int!
+    total: Int!
+    totalPages: Int!
+  }
+
   input PlaceOrderInput {
     name: String!
     "10 digits."
@@ -45,6 +54,8 @@ export const typeDefs = /* GraphQL */ `
   extend type Query {
     "null when it doesn't exist or isn't the signed-in user's."
     order(id: ID!): Order
+    "The signed-in user's orders, newest first. page ≥ 1, limit 1–50."
+    myOrders(page: Int = 1, limit: Int = 20): OrderPage!
   }
 
   extend type Mutation {
@@ -64,6 +75,12 @@ export const resolvers = {
       const { id } = parseArgs(orderIdArgsSchema, args);
       const order = await ordersService.getOrder(user.id, id);
       return order && toGraphqlOrder(order);
+    },
+    myOrders: async (_parent: unknown, args: unknown, context: GraphqlContext) => {
+      const user = requireUser(context.user);
+      const paging = parseArgs(listProductsQuerySchema, args);
+      const orderPage = await ordersService.listOrdersOfUser(user.id, paging);
+      return { ...orderPage, items: orderPage.items.map(toGraphqlOrder) };
     },
   },
   Mutation: {

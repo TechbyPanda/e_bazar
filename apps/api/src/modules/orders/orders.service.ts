@@ -76,6 +76,17 @@ export async function getOrder(userId: string, orderId: string): Promise<Order |
   return ordersRepository.findOrderForUser(orderId, userId);
 }
 
+export async function listOrdersOfUser(
+  userId: string,
+  { page, limit }: { page: number; limit: number },
+): Promise<Page<Order>> {
+  const [items, total] = await Promise.all([
+    ordersRepository.listOrdersOfUser(userId, { skip: (page - 1) * limit, limit }),
+    ordersRepository.countOrdersOfUser(userId),
+  ]);
+  return { items, page, limit, total, totalPages: Math.ceil(total / limit) };
+}
+
 // The functions below are for the admin only; the resolvers check that.
 
 export async function listOrders({

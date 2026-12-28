@@ -55,8 +55,8 @@ When an item is done, delete its line.
 - Tell the shopper when a product in their cart was removed or its price changed (the line is skipped today).
 - Checkout: field-by-field error messages (today the browser's required/pattern checks and one API
   message); structured address (city, state, pincode); save the edited address back to the user.
-- Payments, discounts, coupons, tax, shipping fee; an order history page for shoppers (today they can only reopen an order by its link), cancel; emails.
-- Loading and error pages (`loading.tsx`, `error.tsx`) for `/cart`, `/checkout`, `/orders/<id>`.
+- Payments, discounts, coupons, tax, shipping fee; cancel an order; emails.
+- Loading and error pages (`loading.tsx`, `error.tsx`) for `/cart` and `/checkout`; loading for `/orders`.
 - One shared not-found component (orders copy the product one's styles); `formatPrice` and `toErrorMessage`
   move to a shared folder (cart, checkout and orders import them across features).
 - Tests for the web pieces (AddToCartButton, CartItemRow, CheckoutForm) and the API's remaining error paths.

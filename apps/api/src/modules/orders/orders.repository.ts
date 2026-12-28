@@ -61,6 +61,23 @@ export async function findOrderForUser(id: string, userId: string): Promise<Orde
   return doc ? toOrder(doc) : null;
 }
 
+// One buyer's orders, newest first. userId is required, so forgetting it can't list everyone's.
+export async function listOrdersOfUser(
+  userId: string,
+  { skip, limit }: { skip: number; limit: number },
+): Promise<Order[]> {
+  const docs = await OrderModel.find({ userId })
+    .sort({ createdAt: -1, _id: -1 })
+    .skip(skip)
+    .limit(limit)
+    .lean();
+  return docs.map(toOrder);
+}
+
+export function countOrdersOfUser(userId: string): Promise<number> {
+  return OrderModel.countDocuments({ userId });
+}
+
 type StatusOption = { status?: OrderStatus | undefined };
 
 // Everyone's orders, newest first: for the admin only.

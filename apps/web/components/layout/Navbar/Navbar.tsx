@@ -6,6 +6,7 @@ import { findCurrentUser } from "@/features/auth/auth.service";
 import { signOutAction } from "@/features/auth/auth.actions";
 import { AUTH_LABELS } from "@/features/auth/auth.constants";
 import { getCart } from "@/features/cart/cart.service";
+import { ORDER_LABELS } from "@/features/orders/orders.constants";
 import styles from "./Navbar.module.css";
 
 // The Navbar is on every page, including error pages, so a cart that fails to load must not break it:
@@ -46,6 +47,11 @@ export async function Navbar() {
           )}
           {user ? (
             <>
+              <li>
+                <Link href={ROUTES.orders} className={styles.link}>
+                  {ORDER_LABELS.myOrders}
+                </Link>
+              </li>
               <li className={styles.userName}>{user.name.split(" ")[0]}</li>
               <li>
                 <form action={signOutAction}>

@@ -14,6 +14,9 @@ export function OrderPlaced({ order }: OrderPlacedProps) {
 
   return (
     <section className={styles.placed}>
+      <Link href={ROUTES.orders} className={styles.back}>
+        {ORDER_LABELS.backToOrders}
+      </Link>
       <h1 className={styles.title}>{ORDER_LABELS.title[order.status]}</h1>
       <p className={styles.muted}>
         {ORDER_LABELS.orderId}: {order.id}

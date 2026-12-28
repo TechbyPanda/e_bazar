@@ -1,8 +1,20 @@
-import type { Order } from "@/features/orders/orders.types";
+import { ORDERS_PAGE_SIZE } from "@/features/orders/orders.constants";
+import type { Order, OrderPage } from "@/features/orders/orders.types";
 import { postGraphql } from "@/lib/graphql";
 
 const ORDER_QUERY =
   "query Order($id: ID!) { order(id: $id) { id status totalPaise name phone address items { productId name pricePaise quantity lineTotalPaise } } }";
+
+const MY_ORDERS_QUERY =
+  "query MyOrders($page: Int!, $limit: Int!) { myOrders(page: $page, limit: $limit) { page total totalPages items { id createdAt status totalPaise items { productId name quantity } } } }";
+
+export async function getMyOrders(page: number): Promise<OrderPage> {
+  const data = await postGraphql<{ myOrders: OrderPage }>("my orders", MY_ORDERS_QUERY, {
+    page,
+    limit: ORDERS_PAGE_SIZE,
+  });
+  return data.myOrders;
+}
 
 // null: no such order, or it isn't the signed-in user's.
 export async function getOrder(id: string): Promise<Order | null> {

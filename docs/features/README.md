@@ -158,7 +158,8 @@ Reference: [API](../backend/api/auth.md), [web](../frontend/README.md#accounts-f
 ## M16 — Admin dashboard
 
 - **What works:** `/admin` (orders, sales, products, customers, running low), add / edit / hide products, add stock, move
-  orders placed → shipped → delivered, customer list. The buyer's order page shows the status.
+  orders placed → shipped → delivered, customer list. The buyer's order page shows the status, and
+  `/orders` (My orders, added right after) lists all of a buyer's orders.
 - **Access twice:** the web shows customers a 404; the API refuses every admin operation without the role.
 - **`AdminProduct` is its own GraphQL type,** so `isHidden` never appears in the shop's `Product`.
 - **Hide, don't delete:** past orders point at products. Hidden products are taken out of carts when the cart is read;

@@ -115,3 +115,47 @@ describe("order", () => {
     expect((await open()).body.errors[0].extensions.code).toBe("UNAUTHENTICATED");
   });
 });
+
+describe("myOrders", () => {
+  const MY_ORDERS =
+    "query ($page: Int, $limit: Int) { myOrders(page: $page, limit: $limit) { total totalPages items { id } } }";
+
+  async function placeOrder(buyer: { id: string; token: string }, productId: string) {
+    await CartModel.updateOne(
+      { userId: buyer.id },
+      { $set: { items: [{ productId, quantity: 1 }] } },
+      { upsert: true },
+    );
+    const response = await postGraphql(PLACE_ORDER, { input: DETAILS }, buyer.token);
+    return response.body.data.placeOrder.id as string;
+  }
+
+  it("lists only the signed-in person's orders, newest first, in pages", async () => {
+    const asha = await createAccount("Asha");
+    const ravi = await createAccount("Ravi");
+    const tote = await createProduct("Tote", 49_900, 5);
+    const first = await placeOrder(asha, tote);
+    await placeOrder(ravi, tote);
+    const second = await placeOrder(asha, tote);
+
+    const all = await postGraphql(MY_ORDERS, {}, asha.token);
+    const lastPage = await postGraphql(MY_ORDERS, { page: 2, limit: 1 }, asha.token);
+
+    expect(all.body.data.myOrders).toEqual({
+      total: 2,
+      totalPages: 1,
+      items: [{ id: second }, { id: first }],
+    });
+    expect(lastPage.body.data.myOrders).toEqual({
+      total: 2,
+      totalPages: 2,
+      items: [{ id: first }],
+    });
+  });
+
+  it("asks a guest to sign in", async () => {
+    const response = await postGraphql(MY_ORDERS);
+
+    expect(response.body.errors[0].extensions.code).toBe("UNAUTHENTICATED");
+  });
+});
