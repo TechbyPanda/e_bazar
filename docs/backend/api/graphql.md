@@ -32,7 +32,7 @@ type ProductPage {
   items: [Product!]!
   page: Int!
   limit: Int!
-  "Number of products in the whole list."
+  "Number of products in the whole list, or matching the search."
   total: Int!
   "ceil(total / limit); 0 when there are no products."
   totalPages: Int!
@@ -41,8 +41,8 @@ type ProductPage {
 type Query {
   "Newest first. limit: 1–50, default 20 (same rules as GET /api/v1/products)."
   products(limit: Int = 20): [Product!]! @deprecated(reason: "Use productPage.")
-  "Newest first. page ≥ 1 (default 1), limit 1–50 (default 20). Same rules as GET /api/v1/products."
-  productPage(page: Int = 1, limit: Int = 20): ProductPage!
+  "Newest first. page ≥ 1 (default 1), limit 1–50 (default 20). search: only products whose name contains it (at most 100 characters)."
+  productPage(page: Int = 1, limit: Int = 20, search: String): ProductPage!
   "null when no product has this id (including ids that can't exist)."
   product(id: ID!): Product
 }
@@ -78,6 +78,19 @@ One page of the newest-first list, with the totals for a pager. Same rules and r
 
 A page past the end → `items: []` with the real `total` and `totalPages`. No products → `total: 0`,
 `totalPages: 0`.
+
+`search` (optional, GraphQL only) keeps the products whose name contains it, ignoring letter case; `total` and
+`totalPages` then count the matches. It is trimmed; missing, `null` and blank all mean no search. Characters
+like `.` and `(` are matched as plain text.
+
+```json
+{
+  "query": "query Search($search: String) { productPage(search: $search) { total items { name } } }",
+  "variables": { "search": "wooden" }
+}
+```
+
+More than 100 characters → `VALIDATION_ERROR` `search must be text of at most 100 characters`.
 
 ### product
 

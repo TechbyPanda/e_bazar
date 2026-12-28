@@ -2,7 +2,7 @@ import { NotFoundError } from "../../errors/AppError.ts";
 import { toValidationError } from "../../graphql/errors.ts";
 import type { Product } from "./products.repository.ts";
 import * as productsService from "./products.service.ts";
-import { listProductsQuerySchema } from "./products.validator.ts";
+import { listProductsQuerySchema, searchProductsQuerySchema } from "./products.validator.ts";
 
 // The products part of the GraphQL schema. graphql/schema.ts joins it with the other modules' parts.
 export const typeDefs = /* GraphQL */ `
@@ -23,7 +23,7 @@ export const typeDefs = /* GraphQL */ `
     items: [Product!]!
     page: Int!
     limit: Int!
-    "Number of products in the whole list."
+    "Number of products in the whole list, or matching the search."
     total: Int!
     "ceil(total / limit); 0 when there are no products."
     totalPages: Int!
@@ -32,15 +32,15 @@ export const typeDefs = /* GraphQL */ `
   type Query {
     "Newest first. limit: 1–50, default 20 (same rules as GET /api/v1/products)."
     products(limit: Int = 20): [Product!]! @deprecated(reason: "Use productPage.")
-    "Newest first. page ≥ 1 (default 1), limit 1–50 (default 20). Same rules as GET /api/v1/products."
-    productPage(page: Int = 1, limit: Int = 20): ProductPage!
+    "Newest first. page ≥ 1 (default 1), limit 1–50 (default 20). search: only products whose name contains it (at most 100 characters)."
+    productPage(page: Int = 1, limit: Int = 20, search: String): ProductPage!
     "null when no product has this id (including ids that can't exist)."
     product(id: ID!): Product
   }
 `;
 
 type ProductsArgs = { limit?: number | null };
-type ProductPageArgs = { page?: number | null; limit?: number | null };
+type ProductPageArgs = { page?: number | null; limit?: number | null; search?: string | null };
 type ProductArgs = { id: string };
 
 // createdAt leaves as ISO 8601 text, the same as the REST response, not as the library's Date conversion.
@@ -61,7 +61,7 @@ export const resolvers = {
     },
 
     productPage: async (_parent: unknown, args: ProductPageArgs) => {
-      const result = listProductsQuerySchema.safeParse(args);
+      const result = searchProductsQuerySchema.safeParse(args);
       if (!result.success) throw toValidationError(result.error);
 
       const productPage = await productsService.listProducts(result.data);

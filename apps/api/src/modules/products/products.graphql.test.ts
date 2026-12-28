@@ -242,6 +242,46 @@ describe("POST /graphql productPage", () => {
     });
   });
 
+  describe("search", () => {
+    const SEARCH_QUERY =
+      "query Search($search: String, $limit: Int) { productPage(search: $search, limit: $limit) { items { name } total totalPages } }";
+
+    it("returns only the matching products, with totals that describe them", async () => {
+      await insertProducts([
+        ...buildNumberedProducts(3),
+        buildProduct({ name: "Red Shoe" }),
+        buildProduct({ name: "Blue shoe" }),
+      ]);
+
+      const response = await postQuery(SEARCH_QUERY, { search: " shoe ", limit: 1 });
+
+      expect(response.body.errors).toBeUndefined();
+      expect(response.body.data.productPage.items).toHaveLength(1);
+      expect(response.body.data.productPage.items[0].name).toMatch(/shoe/i);
+      expect(response.body.data.productPage).toMatchObject({ total: 2, totalPages: 2 });
+    });
+
+    it.each([undefined, null, ""])("returns every product when search is %j", async (search) => {
+      await insertProducts(buildNumberedProducts(3));
+
+      const response = await postQuery(SEARCH_QUERY, { search });
+
+      expect(response.body.errors).toBeUndefined();
+      expect(response.body.data.productPage.total).toBe(3);
+    });
+
+    it("returns a VALIDATION_ERROR for a search that is too long", async () => {
+      const response = await postQuery(SEARCH_QUERY, { search: "a".repeat(101) });
+
+      expect(response.body.data).toBeNull();
+      expect(response.body.errors[0]).toMatchObject({
+        message: "search must be text of at most 100 characters",
+        path: ["productPage"],
+        extensions: { code: "VALIDATION_ERROR" },
+      });
+    });
+  });
+
   it("returns a VALIDATION_ERROR and no data for page 0", async () => {
     const response = await postQuery(PAGE_QUERY, { page: 0 });
 
