@@ -44,8 +44,8 @@ Status: `done` · `next` · `planned` · `later`
 | M19 | Orders per seller, reviews, admin, payouts | Seller order management, ratings, moderation, payouts                                                             | later  |
 | M20 | Access and refresh tokens                  | 15-minute access token, refresh token stored hashed and replaced on every use                                     | done   |
 | M21 | Invoices, worker and CSV export            | Invoice as PDF and by email through a Redis worker; admin exports orders as CSV                                   | later  |
-| M22 | Stores, walk-ins, analytics role           | Staff sell to walk-in customers; orders split into online and store; sales dashboard                              | next   |
-| M23 | Coupons and gift cards                     | One main and several extra coupons per order; gift cards for one user or anyone                                   | later  |
+| M22 | Stores, walk-ins, analytics role           | Staff sell to walk-in customers; orders split into online and store; sales dashboard                              | done   |
+| M23 | Coupons and gift cards                     | One main and several extra coupons per order; gift cards for one user or anyone                                   | next   |
 | M24 | Online payments                            | Demo gateway, Razorpay and Stripe in test mode, next to cash on delivery                                          | later  |
 | M25 | Simpler code, more hooks                   | Toasts, sliding tab line, instant cart quantity; a readability review against official guides                     | later  |
 | M26 | Security lab                               | Attack a local, separate practice app, fix each hole, then close the shop's real gaps                             | later  |
@@ -98,3 +98,5 @@ hooks) is added once the API and web both run.
   worker to release unpaid orders.
 - 2026-12-28 — Planned M25 (simpler code and hooks) and M26 (security lab). They come last: M20, M22, M23, M21, M24, M25, M26.
 - 2026-12-28 — M20 done: access and refresh tokens. M22 (stores, walk-ins, analytics) is next.
+- 2026-12-28 — M22 done: stores, walk-ins, order sources, sales reports and a demo shop. M23's T1 (one transaction per order) was
+  built with it. M23 (coupons and gift cards) is next.
