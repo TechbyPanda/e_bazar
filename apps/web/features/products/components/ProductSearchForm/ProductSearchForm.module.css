@@ -1,40 +1,26 @@
+/* The button lines up with the box, not with the label above it. */
 .form {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.label {
-  font-weight: var(--font-weight-medium);
-}
-
-.field {
-  display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: var(--space-2);
 }
 
-/* min sizes keep the ~40px click target from ui.md. */
-.input,
-.submit {
-  min-height: 2.5rem;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  font: inherit;
-}
-
 .input {
-  flex: 1 1 12rem;
+  flex: 1 1 16rem;
   min-width: 0;
-  background: var(--color-surface);
-  color: var(--color-text);
 }
 
+/* min-width fits both "Search" and "Searching…", so nothing jumps. min-height: the ~40px target from ui.md. */
 .submit {
-  border-color: var(--color-primary);
+  min-width: 7rem;
+  min-height: 2.5rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius);
   background: var(--color-primary);
   color: var(--color-on-primary);
+  font: inherit;
   font-weight: var(--font-weight-medium);
   cursor: pointer;
 }

@@ -26,10 +26,13 @@ export const SEARCH_PARAM = "q";
 // The API rejects a longer search (SEARCH_MAX_LENGTH in apps/api).
 export const SEARCH_MAX_LENGTH = 100;
 
+// How long typing must pause before a search is sent.
+export const SEARCH_DELAY_MS = 300;
+
 export const SEARCH_LABELS = {
   input: "Search products",
-  all: "Search all products",
   submit: "Search",
+  searching: "Searching…",
   results: (search: string) => `Results for “${search}”`,
   clear: "Clear search",
   found: (count: number) => `${count} ${count === 1 ? "product" : "products"} found`,

@@ -17,15 +17,14 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
 
   // Search must work without JavaScript, so its results skip Suspense, which streams them as hidden HTML that
   // only a script reveals.
-  const grid = (
-    <ProductGrid page={page} basePath={ROUTES.products} search={search} showSummary isSearchable />
-  );
+  const grid = <ProductGrid page={page} basePath={ROUTES.products} search={search} showSummary />;
 
   return (
     <main>
       <ProductsSection title={title} headingLevel={1}>
         <ProductSearchForm search={search} />
-        <ProductsError>
+        {/* A new key per search clears an earlier error, which would otherwise hide the new results. */}
+        <ProductsError key={search}>
           {search ? grid : <Suspense fallback={<ProductGridSkeleton />}>{grid}</Suspense>}
         </ProductsError>
       </ProductsSection>

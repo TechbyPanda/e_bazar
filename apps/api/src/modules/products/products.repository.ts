@@ -35,6 +35,7 @@ function toProduct(doc: ProductDocument): Product {
 type SearchOption = { search?: string | undefined };
 
 // Shared by the list and the count, so the pager's total always describes the listed products.
+// LATER: ignore accents ("é" matches "e"), and an index-friendly search once there are many products.
 function buildFilter({ search }: SearchOption) {
   return search ? { name: { $regex: escapeRegex(search), $options: "i" } } : {};
 }

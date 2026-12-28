@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Pager } from "@/features/products/components/Pager/Pager";
-import { ProductList } from "@/features/products/components/ProductList/ProductList";
-import { ProductSearchList } from "@/features/products/components/ProductSearchList/ProductSearchList";
+import { ProductCard } from "@/features/products/components/ProductCard/ProductCard";
 import { ResultsSummary } from "@/features/products/components/ResultsSummary/ResultsSummary";
+import { SearchStatus } from "@/features/products/components/SearchStatus/SearchStatus";
 import { FIRST_PAGE, SEARCH_LABELS } from "@/features/products/products.constants";
 import { getProductPage } from "@/features/products/products.service";
 import { getPageHref } from "@/features/products/utils/getPageHref";
@@ -16,8 +16,6 @@ type ProductGridProps = {
   search?: string;
   /** Shows "Showing 13–24 of 40 products" above the grid. */
   showSummary?: boolean;
-  /** Adds a search box that filters this page's products. */
-  isSearchable?: boolean;
 };
 
 export async function ProductGrid({
@@ -25,7 +23,6 @@ export async function ProductGrid({
   basePath,
   search,
   showSummary = false,
-  isSearchable = false,
 }: ProductGridProps) {
   // Render per request, so `next build` never calls the API.
   await connection();
@@ -44,12 +41,15 @@ export async function ProductGrid({
 
   if (productPage.items.length === 0 && search) {
     return (
-      <p className={styles.empty}>
-        {SEARCH_LABELS.noMatch(search)}{" "}
-        <Link href={basePath} className={styles.link}>
-          {SEARCH_LABELS.clear}
-        </Link>
-      </p>
+      <>
+        <SearchStatus count={productPage.total} />
+        <p className={styles.empty}>
+          {SEARCH_LABELS.noMatch(search)}{" "}
+          <Link href={basePath} className={styles.link}>
+            {SEARCH_LABELS.clear}
+          </Link>
+        </p>
+      </>
     );
   }
 
@@ -59,6 +59,7 @@ export async function ProductGrid({
 
   return (
     <div className={styles.page}>
+      {search && <SearchStatus count={productPage.total} />}
       {showSummary && (
         <ResultsSummary
           page={productPage.page}
@@ -66,11 +67,13 @@ export async function ProductGrid({
           total={productPage.total}
         />
       )}
-      {isSearchable ? (
-        <ProductSearchList products={productPage.items} />
-      ) : (
-        <ProductList products={productPage.items} />
-      )}
+      <ul className={styles.grid}>
+        {productPage.items.map((product) => (
+          <li key={product.id}>
+            <ProductCard product={product} />
+          </li>
+        ))}
+      </ul>
       <Pager
         page={productPage.page}
         totalPages={productPage.totalPages}

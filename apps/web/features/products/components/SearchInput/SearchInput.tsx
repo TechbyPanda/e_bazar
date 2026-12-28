@@ -8,6 +8,9 @@ type SearchInputProps = {
   onChange: (value: string) => void;
   onClear: () => void;
   placeholder?: string;
+  /** The field's name when it is sent with a form. */
+  name?: string;
+  maxLength?: number;
   /** The input element, so the parent can focus it. */
   ref?: Ref<HTMLInputElement>;
 };
@@ -19,6 +22,8 @@ export function SearchInput({
   onChange,
   onClear,
   placeholder,
+  name,
+  maxLength,
   ref,
 }: SearchInputProps) {
   const inputId = useId();
@@ -40,6 +45,8 @@ export function SearchInput({
           ref={ref}
           id={inputId}
           type="search"
+          name={name}
+          maxLength={maxLength}
           value={value}
           placeholder={placeholder}
           onChange={(event) => onChange(event.target.value)}

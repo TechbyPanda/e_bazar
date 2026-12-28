@@ -28,8 +28,7 @@ When an item is done, delete its line.
   (`products.repository.ts`). Fine at 30 products (2 ms). Revisit at about 10,000 products, or when a search
   takes over 200 ms; then use Atlas Search (word matching, typo tolerance), not a `$text` index, which misses
   parts of words.
-- The search box on `/products` only sees the 12 products on the current page (`ProductSearchList.tsx`).
-- Ignore accents when matching names, so "é" matches "e" (`filterProducts.ts`).
+- Ignore accents when matching names, so "é" matches "e" (`products.repository.ts`).
 
 ## API
 

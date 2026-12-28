@@ -1,4 +1,10 @@
+"use client";
+
+import { useRef, type FormEvent } from "react";
 import { ROUTES } from "@/constants/routes";
+import { SearchInput } from "@/features/products/components/SearchInput/SearchInput";
+import { useProductSearch } from "@/features/products/hooks/useProductSearch";
+import { useSlashToFocus } from "@/features/products/hooks/useSlashToFocus";
 import {
   SEARCH_LABELS,
   SEARCH_MAX_LENGTH,
@@ -6,36 +12,50 @@ import {
 } from "@/features/products/products.constants";
 import styles from "./ProductSearchForm.module.css";
 
-const INPUT_ID = "product-search";
-
 type ProductSearchFormProps = {
-  /** The search being shown, so the box keeps it after the page reloads. */
+  /** The search the page is showing. */
   search?: string;
 };
 
-// A plain GET form: the browser itself opens /products?q=…, so it works without JavaScript. Only q is sent,
-// so a new search starts at page 1. Not SearchInput: a controlled input needs JavaScript to accept typing.
-export function ProductSearchForm({ search }: ProductSearchFormProps) {
+// Without JavaScript this is a plain GET form: the Search button opens /products?q=… by itself.
+export function ProductSearchForm({ search = "" }: ProductSearchFormProps) {
+  const { text, setText, searchFor, isSearching } = useProductSearch(search);
+  const inputRef = useRef<HTMLInputElement>(null);
+  useSlashToFocus(inputRef);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    searchFor(text);
+  }
+
+  // The Clear button disappears when clicked, so focus would be lost without this.
+  function handleClear() {
+    searchFor("");
+    inputRef.current?.focus();
+  }
+
   return (
-    <form method="get" action={ROUTES.products} role="search" className={styles.form}>
-      <label htmlFor={INPUT_ID} className={styles.label}>
-        {SEARCH_LABELS.all}
-      </label>
-      <div className={styles.field}>
-        <input
-          // A new key per search: React ignores a changed defaultValue on an existing input.
-          key={search}
-          id={INPUT_ID}
-          type="search"
+    <form
+      method="get"
+      action={ROUTES.products}
+      role="search"
+      onSubmit={handleSubmit}
+      className={styles.form}
+    >
+      <div className={styles.input}>
+        <SearchInput
+          ref={inputRef}
           name={SEARCH_PARAM}
-          defaultValue={search}
+          label={SEARCH_LABELS.input}
           maxLength={SEARCH_MAX_LENGTH}
-          className={styles.input}
+          value={text}
+          onChange={setText}
+          onClear={handleClear}
         />
-        <button type="submit" className={styles.submit}>
-          {SEARCH_LABELS.submit}
-        </button>
       </div>
+      <button type="submit" className={styles.submit}>
+        {isSearching ? SEARCH_LABELS.searching : SEARCH_LABELS.submit}
+      </button>
     </form>
   );
 }
