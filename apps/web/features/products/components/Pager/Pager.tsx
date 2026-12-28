@@ -8,9 +8,12 @@ type PagerProps = {
   page: number;
   totalPages: number;
   basePath: string;
+  search?: string;
 };
 
-function PagerItem({ item, page, basePath }: { item: PageItem; page: number; basePath: string }) {
+type PagerItemProps = Pick<PagerProps, "page" | "basePath" | "search"> & { item: PageItem };
+
+function PagerItem({ item, page, basePath, search }: PagerItemProps) {
   if (item === ELLIPSIS) {
     return <span className={styles.ellipsis}>…</span>;
   }
@@ -22,14 +25,18 @@ function PagerItem({ item, page, basePath }: { item: PageItem; page: number; bas
     );
   }
   return (
-    <Link href={getPageHref(item, basePath)} aria-label={`Page ${item}`} className={styles.item}>
+    <Link
+      href={getPageHref(item, basePath, search)}
+      aria-label={`Page ${item}`}
+      className={styles.item}
+    >
       {item}
     </Link>
   );
 }
 
 // Plain links rendered on the server: every page has its own URL and the pager works without JavaScript.
-export function Pager({ page, totalPages, basePath }: PagerProps) {
+export function Pager({ page, totalPages, basePath, search }: PagerProps) {
   if (totalPages <= FIRST_PAGE) return null;
 
   const items = getPageItems(page, totalPages);
@@ -39,7 +46,7 @@ export function Pager({ page, totalPages, basePath }: PagerProps) {
       <ul className={styles.list}>
         {page > FIRST_PAGE && (
           <li>
-            <Link href={getPageHref(page - 1, basePath)} rel="prev" className={styles.step}>
+            <Link href={getPageHref(page - 1, basePath, search)} rel="prev" className={styles.step}>
               {PAGER_LABELS.previous}
             </Link>
           </li>
@@ -47,12 +54,12 @@ export function Pager({ page, totalPages, basePath }: PagerProps) {
         {items.map((item, index) => (
           // Two ellipses can appear, so the position keeps their keys unique.
           <li key={item === ELLIPSIS ? `${ELLIPSIS}-${index}` : item}>
-            <PagerItem item={item} page={page} basePath={basePath} />
+            <PagerItem item={item} page={page} basePath={basePath} search={search} />
           </li>
         ))}
         {page < totalPages && (
           <li>
-            <Link href={getPageHref(page + 1, basePath)} rel="next" className={styles.step}>
+            <Link href={getPageHref(page + 1, basePath, search)} rel="next" className={styles.step}>
               {PAGER_LABELS.next}
             </Link>
           </li>

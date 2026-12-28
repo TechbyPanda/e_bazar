@@ -35,7 +35,7 @@ export async function ProductGrid({
     return (
       <p className={styles.empty}>
         This page doesn&apos;t exist.{" "}
-        <Link href={getPageHref(FIRST_PAGE, basePath)} className={styles.link}>
+        <Link href={getPageHref(FIRST_PAGE, basePath, search)} className={styles.link}>
           Go to the first page
         </Link>
       </p>
@@ -71,7 +71,12 @@ export async function ProductGrid({
       ) : (
         <ProductList products={productPage.items} />
       )}
-      <Pager page={productPage.page} totalPages={productPage.totalPages} basePath={basePath} />
+      <Pager
+        page={productPage.page}
+        totalPages={productPage.totalPages}
+        search={search}
+        basePath={basePath}
+      />
     </div>
   );
 }

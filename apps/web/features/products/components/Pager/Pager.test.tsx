@@ -29,6 +29,15 @@ describe("Pager", () => {
     expect(linkHref(PAGER_LABELS.next)).toBe("/products?page=3");
   });
 
+  it("keeps the search in every link", () => {
+    render(<Pager page={2} totalPages={3} basePath={ROUTES.products} search="red & blue" />);
+
+    expect(linkHref(PAGER_LABELS.previous)).toBe("/products?q=red+%26+blue");
+    expect(linkHref("Page 1")).toBe("/products?q=red+%26+blue");
+    expect(linkHref("Page 3")).toBe("/products?q=red+%26+blue&page=3");
+    expect(linkHref(PAGER_LABELS.next)).toBe("/products?q=red+%26+blue&page=3");
+  });
+
   it("marks the current page as text, not a link", () => {
     render(<Pager page={2} totalPages={3} basePath={ROUTES.home} />);
 
