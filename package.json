@@ -9,7 +9,12 @@
     "test": "turbo run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "verify": "npm run format:check && npm run lint && npm run check-types && npm run test && npm run build"
+    "verify": "npm run format:check && npm run lint && npm run check-types && npm run test && npm run build",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:logs": "docker compose logs -f",
+    "seed": "npm run seed -w api",
+    "create-admin": "npm run create-admin -w api"
   },
   "devDependencies": {
     "prettier": "3.9.6",

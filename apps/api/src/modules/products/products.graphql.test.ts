@@ -1,13 +1,13 @@
 import { Types } from "mongoose";
 import request from "supertest";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { app } from "../../app.ts";
+import { app } from "#app";
 import {
   clearTestDb,
   connectTestDb,
   disconnectTestDb,
   TEST_DB_HOOK_TIMEOUT_MS,
-} from "../../test/testDb.ts";
+} from "#test/testDb";
 import { ProductModel } from "./products.model.ts";
 import * as productsRepository from "./products.repository.ts";
 

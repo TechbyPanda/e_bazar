@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { validateParams, validateQuery } from "../../middleware/validate.ts";
+import { validateParams, validateQuery } from "#middleware/validate";
 import * as productsController from "./products.controller.ts";
 import { listProductsQuerySchema, productIdParamsSchema } from "./products.validator.ts";
 

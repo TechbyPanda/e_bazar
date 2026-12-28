@@ -10,13 +10,13 @@ From the repo root:
 ```sh
 npm install                              # first time only
 cp apps/api/.env.example apps/api/.env   # first time only: the API's local settings
-docker compose up -d --wait              # start MongoDB (Docker must be running)
-npm run seed -w api                      # optional: 30 sample products (replaces existing ones)
+npm run db:up                            # start MongoDB (Docker must be running)
+npm run seed                             # optional: 30 sample products (replaces existing ones)
 npm run dev -w api                       # API only, on http://localhost:4000 (restarts on change)
 ```
 
 `npm run dev` (without `-w api`) starts the web app on port 3000 as well. Stop MongoDB with
-`docker compose stop`.
+`npm run db:down` (the data stays).
 
 Check it's up:
 
@@ -30,7 +30,7 @@ If it doesn't start:
 | You see                                                      | Cause and fix                                                               |
 | ------------------------------------------------------------ | --------------------------------------------------------------------------- |
 | `Invalid API settings: …`                                    | `apps/api/.env` missing or a value wrong; copy it again from `.env.example` |
-| `/ready` answers 503, or the seed says `Is MongoDB running?` | MongoDB isn't up: start Docker, then `docker compose up -d --wait`          |
+| `/ready` answers 503, or the seed says `Is MongoDB running?` | MongoDB isn't up: start Docker, then `npm run db:up`                        |
 
 Tests don't need any of this: `npm run test -w api` uses an in-memory MongoDB (see [Tests](#tests)).
 
@@ -65,6 +65,10 @@ The replica set (not a plain server) is because orders and stock will need multi
 | `routes/`     | Infrastructure routers (`/health`, `/ready`) and their tests                                                         |
 | `graphql/`    | `schema.ts`: joins each module's GraphQL parts into one schema, creates the Yoga server                              |
 | `modules/`    | One folder per feature: `products/` (`products.<layer>.ts` files, incl. `products.graphql.ts`)                       |
+
+**Imports:** `#` means the source folder, so `#modules/cart/cart.service` is `src/modules/cart/cart.service.ts` from any file.
+A neighbour in the same folder keeps `./name.ts`. The alias is `imports` in `apps/api/package.json`, a Node feature that
+TypeScript and Vitest read too. `npm run start` adds `--conditions=dist`, which points it at the compiled files.
 
 ## How a request flows
 

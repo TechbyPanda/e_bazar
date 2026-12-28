@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { isDbReady } from "../config/db.ts";
-import { AppError } from "../errors/AppError.ts";
-import { ERROR_CODES } from "../errors/errorCodes.ts";
+import { isDbReady } from "#config/db";
+import { AppError } from "#errors/AppError";
+import { ERROR_CODES } from "#errors/errorCodes";
 
 const healthRouter = Router();
 

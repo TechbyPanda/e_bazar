@@ -1,4 +1,4 @@
-import type { GraphqlContext } from "../../graphql/context.ts";
+import type { GraphqlContext } from "#graphql/context";
 
 export const typeDefs = /* GraphQL */ `
   enum Role {

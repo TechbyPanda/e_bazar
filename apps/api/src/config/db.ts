@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { DB_RETRY_DELAY_MS, DB_SERVER_SELECTION_TIMEOUT_MS } from "../constants/server.ts";
+import { DB_RETRY_DELAY_MS, DB_SERVER_SELECTION_TIMEOUT_MS } from "#constants/server";
 
 let retryTimer: NodeJS.Timeout | undefined;
 let hasConnected = false;

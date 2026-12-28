@@ -1,6 +1,6 @@
 import type { ErrorRequestHandler, Response } from "express";
-import { AppError, type ErrorDetail } from "../errors/AppError.ts";
-import { ERROR_CODES, INTERNAL_ERROR_MESSAGE, type ErrorCode } from "../errors/errorCodes.ts";
+import { AppError, type ErrorDetail } from "#errors/AppError";
+import { ERROR_CODES, INTERNAL_ERROR_MESSAGE, type ErrorCode } from "#errors/errorCodes";
 
 function sendError(
   res: Response,

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { emailSchema, passwordSchema } from "../modules/auth/auth.validator.ts";
+import { emailSchema, passwordSchema } from "#modules/auth/auth.validator";
 
 const NODE_ENVS = ["development", "test", "production"] as const;
 const PORT_MESSAGE = "must be a whole number between 1 and 65535";

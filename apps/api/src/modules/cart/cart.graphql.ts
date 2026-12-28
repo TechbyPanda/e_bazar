@@ -1,7 +1,7 @@
-import type { GraphqlContext } from "../../graphql/context.ts";
-import { parseArgs } from "../../graphql/errors.ts";
-import { toGraphqlProduct } from "../products/products.graphql.ts";
-import { requireUser } from "../users/users.service.ts";
+import type { GraphqlContext } from "#graphql/context";
+import { parseArgs } from "#graphql/errors";
+import { toGraphqlProduct } from "#modules/products/products.graphql";
+import { requireUser } from "#modules/users/users.service";
 import type { Cart } from "./cart.service.ts";
 import * as cartService from "./cart.service.ts";
 import { cartItemArgsSchema, removeFromCartArgsSchema } from "./cart.validator.ts";

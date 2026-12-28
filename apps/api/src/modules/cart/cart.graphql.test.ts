@@ -1,13 +1,13 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { createAccount } from "../../test/accounts.ts";
-import { postGraphql } from "../../test/graphql.ts";
+import { createAccount } from "#test/accounts";
+import { postGraphql } from "#test/graphql";
 import {
   clearTestDb,
   connectTestDb,
   disconnectTestDb,
   TEST_DB_HOOK_TIMEOUT_MS,
-} from "../../test/testDb.ts";
-import { ProductModel } from "../products/products.model.ts";
+} from "#test/testDb";
+import { ProductModel } from "#modules/products/products.model";
 
 const ADD_TO_CART =
   "mutation ($productId: ID!, $quantity: Int) { addToCart(productId: $productId, quantity: $quantity) { itemCount totalPaise items { quantity lineTotalPaise product { name } } } }";

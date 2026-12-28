@@ -1,7 +1,7 @@
 import request from "supertest";
 import { afterAll, describe, expect, it } from "vitest";
-import { app } from "../app.ts";
-import { connectTestDb, disconnectTestDb } from "../test/testDb.ts";
+import { app } from "#app";
+import { connectTestDb, disconnectTestDb } from "#test/testDb";
 
 describe("GET /health", () => {
   it("returns 200 with status ok", async () => {

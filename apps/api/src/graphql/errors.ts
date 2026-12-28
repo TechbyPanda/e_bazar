@@ -1,6 +1,6 @@
 import { GraphQLError } from "graphql";
 import type { z } from "zod";
-import { ERROR_CODES } from "../errors/errorCodes.ts";
+import { ERROR_CODES } from "#errors/errorCodes";
 
 // "limit must be a whole number between 1 and 50": the field name plus the same Zod message REST sends.
 export function toValidationError(error: z.ZodError) {

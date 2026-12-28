@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DEFAULT_LIMIT, DEFAULT_PAGE, MAX_LIMIT } from "../../constants/pagination.ts";
+import { DEFAULT_LIMIT, DEFAULT_PAGE, MAX_LIMIT } from "#constants/pagination";
 import {
   DESCRIPTION_MAX_LENGTH,
   IMAGE_URL_MAX_LENGTH,

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { productIdSchema } from "../products/products.validator.ts";
+import { productIdSchema } from "#modules/products/products.validator";
 import { MAX_QUANTITY_PER_ITEM, QUANTITY_MESSAGE } from "./cart.constants.ts";
 
 const quantitySchema = z

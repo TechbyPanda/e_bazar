@@ -36,8 +36,8 @@ Next.js storefront. Progress is tracked in the [roadmap](docs/roadmap.md).
 ```sh
 npm install
 cp apps/api/.env.example apps/api/.env   # local settings for the API
-docker compose up -d --wait             # MongoDB 8 replica set on localhost:27017
-npm run seed -w api                     # 30 sample products (replaces existing ones), 2 demo accounts
+npm run db:up                           # MongoDB 8 replica set on localhost:27017
+npm run seed                            # 30 sample products (replaces existing ones), 2 demo accounts
 npm run dev                             # web on http://localhost:3000, API on http://localhost:4000
 ```
 
@@ -59,16 +59,21 @@ The web reads `API_URL` (default `http://localhost:4000`, so no web settings fil
 
 ## Scripts (run from the root)
 
-| Script                | Does                                                              |
-| --------------------- | ----------------------------------------------------------------- |
-| `npm run dev`         | Start every app in watch mode                                     |
-| `npm run build`       | Build every package and app                                       |
-| `npm run lint`        | ESLint, zero warnings allowed                                     |
-| `npm run check-types` | TypeScript type-check                                             |
-| `npm run test`        | API and web tests (first run downloads MongoDB for the API tests) |
-| `npm run format`      | Prettier write; `format:check` verifies the whole repo            |
+| Script                 | Does                                                              |
+| ---------------------- | ----------------------------------------------------------------- |
+| `npm run dev`          | Start every app in watch mode                                     |
+| `npm run build`        | Build every package and app                                       |
+| `npm run lint`         | ESLint, zero warnings allowed                                     |
+| `npm run check-types`  | TypeScript type-check                                             |
+| `npm run test`         | API and web tests (first run downloads MongoDB for the API tests) |
+| `npm run db:up`        | Start MongoDB in Docker and wait until it is ready                |
+| `npm run db:down`      | Stop and remove the MongoDB container; the data stays             |
+| `npm run db:logs`      | Follow MongoDB's log (Ctrl+C to leave)                            |
+| `npm run seed`         | Sample products and 2 demo accounts (replaces all products)       |
+| `npm run create-admin` | Make the account in your API settings file the admin              |
+| `npm run format`       | Prettier write; `format:check` verifies the whole repo            |
 
-One app only: add `-w api` or `-w web`, e.g. `npm run test -w api`. API only: `npm run seed -w api`
+One app only: add `-w api` or `-w web`, e.g. `npm run test -w api`. `npm run seed`
 replaces all products with 30 samples (needs Docker MongoDB; refuses in production).
 
 ## CI

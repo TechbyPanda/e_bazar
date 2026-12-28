@@ -1,8 +1,8 @@
-import { OutOfStockError, ValidationError } from "../../errors/AppError.ts";
-import { outOfStockMessage } from "../products/products.constants.ts";
-import type { Product } from "../products/products.repository.ts";
-import * as productsRepository from "../products/products.repository.ts";
-import * as productsService from "../products/products.service.ts";
+import { OutOfStockError, ValidationError } from "#errors/AppError";
+import { outOfStockMessage } from "#modules/products/products.constants";
+import type { Product } from "#modules/products/products.repository";
+import * as productsRepository from "#modules/products/products.repository";
+import * as productsService from "#modules/products/products.service";
 import { MAX_QUANTITY_MESSAGE, MAX_QUANTITY_PER_ITEM } from "./cart.constants.ts";
 import type { CartLine } from "./cart.repository.ts";
 import * as cartRepository from "./cart.repository.ts";

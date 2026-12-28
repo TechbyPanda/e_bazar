@@ -8,7 +8,7 @@ Whole project: [root README](../../README.md).
 
 ```sh
 cp apps/api/.env.example apps/api/.env   # once; local settings
-docker compose up -d --wait             # MongoDB, needed for dev, not for tests
+npm run db:up                           # MongoDB, needed for dev, not for tests
 npm run seed -w api                     # 30 sample products + 2 demo accounts (replaces existing ones)
 npm run dev -w api                      # http://localhost:4000
 npm run test -w api                     # no Docker needed

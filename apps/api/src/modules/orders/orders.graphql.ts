@@ -1,6 +1,6 @@
-import type { GraphqlContext } from "../../graphql/context.ts";
-import { parseArgs } from "../../graphql/errors.ts";
-import { requireUser } from "../users/users.service.ts";
+import type { GraphqlContext } from "#graphql/context";
+import { parseArgs } from "#graphql/errors";
+import { requireUser } from "#modules/users/users.service";
 import type { Order } from "./orders.repository.ts";
 import * as ordersService from "./orders.service.ts";
 import { orderIdArgsSchema, placeOrderArgsSchema } from "./orders.validator.ts";

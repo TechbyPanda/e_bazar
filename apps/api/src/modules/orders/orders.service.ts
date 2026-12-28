@@ -1,15 +1,10 @@
-import type { Page } from "../../constants/pagination.ts";
-import {
-  EmptyCartError,
-  NotFoundError,
-  OutOfStockError,
-  ValidationError,
-} from "../../errors/AppError.ts";
-import type { CartLine } from "../cart/cart.repository.ts";
-import * as cartRepository from "../cart/cart.repository.ts";
-import { outOfStockMessage } from "../products/products.constants.ts";
-import type { Product } from "../products/products.repository.ts";
-import * as productsRepository from "../products/products.repository.ts";
+import type { Page } from "#constants/pagination";
+import { EmptyCartError, NotFoundError, OutOfStockError, ValidationError } from "#errors/AppError";
+import type { CartLine } from "#modules/cart/cart.repository";
+import * as cartRepository from "#modules/cart/cart.repository";
+import { outOfStockMessage } from "#modules/products/products.constants";
+import type { Product } from "#modules/products/products.repository";
+import * as productsRepository from "#modules/products/products.repository";
 import {
   EMPTY_CART_MESSAGE,
   ORDER_NOT_FOUND_MESSAGE,

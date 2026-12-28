@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import mongoose from "mongoose";
 import { inject } from "vitest";
-import { disconnectDb } from "../config/db.ts";
+import { disconnectDb } from "#config/db";
 
 // More than Vitest's 10s hook default, for a slow or busy machine.
 export const TEST_DB_HOOK_TIMEOUT_MS = 60_000;

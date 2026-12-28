@@ -1,13 +1,13 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { createAccount } from "../../test/accounts.ts";
-import { postGraphql } from "../../test/graphql.ts";
+import { createAccount } from "#test/accounts";
+import { postGraphql } from "#test/graphql";
 import {
   clearTestDb,
   connectTestDb,
   disconnectTestDb,
   TEST_DB_HOOK_TIMEOUT_MS,
-} from "../../test/testDb.ts";
-import { CartModel } from "../cart/cart.model.ts";
+} from "#test/testDb";
+import { CartModel } from "#modules/cart/cart.model";
 import { ProductModel } from "./products.model.ts";
 
 const LAMP_DETAILS = {

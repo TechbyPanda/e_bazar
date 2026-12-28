@@ -1,17 +1,19 @@
-// Makes the shop's admin from ADMIN_EMAIL and ADMIN_PASSWORD: `npm run create-admin -w api`.
+// Makes the shop's admin from ADMIN_EMAIL and ADMIN_PASSWORD: `npm run create-admin`.
 // Run it again to change the password. Unlike the seed, it also works in production.
 import mongoose from "mongoose";
-import { env } from "../config/env.ts";
-import { DB_SERVER_SELECTION_TIMEOUT_MS } from "../constants/server.ts";
-import { hashPassword } from "../modules/auth/password.ts";
-import { deleteSessionsOfUser } from "../modules/auth/sessions.repository.ts";
-import { saveAdmin } from "../modules/users/users.repository.ts";
+import { env } from "#config/env";
+import { DB_SERVER_SELECTION_TIMEOUT_MS } from "#constants/server";
+import { hashPassword } from "#modules/auth/password";
+import { deleteSessionsOfUser } from "#modules/auth/sessions.repository";
+import { saveAdmin } from "#modules/users/users.repository";
 
 const ADMIN_NAME = "Admin";
 
 async function createAdmin() {
   if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD) {
-    console.error("Set ADMIN_EMAIL and ADMIN_PASSWORD first (see apps/api/.env.example)");
+    console.error(
+      "Set ADMIN_EMAIL and ADMIN_PASSWORD in apps/api/.env first (not in .env.example, which is only the template)",
+    );
     process.exitCode = 1;
     return;
   }

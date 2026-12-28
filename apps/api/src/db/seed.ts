@@ -1,11 +1,11 @@
 // Replaces every product with the samples below and resets two demo accounts (a customer with an empty cart, and an admin). Local development only: `npm run seed -w api`.
 import mongoose from "mongoose";
-import { env } from "../config/env.ts";
-import { DB_SERVER_SELECTION_TIMEOUT_MS } from "../constants/server.ts";
-import { hashPassword } from "../modules/auth/password.ts";
-import { CartModel } from "../modules/cart/cart.model.ts";
-import { ProductModel } from "../modules/products/products.model.ts";
-import { UserModel } from "../modules/users/users.model.ts";
+import { env } from "#config/env";
+import { DB_SERVER_SELECTION_TIMEOUT_MS } from "#constants/server";
+import { hashPassword } from "#modules/auth/password";
+import { CartModel } from "#modules/cart/cart.model";
+import { ProductModel } from "#modules/products/products.model";
+import { UserModel } from "#modules/users/users.model";
 
 function imageFor(slug: string) {
   return `https://picsum.photos/seed/${slug}/600/600`;
@@ -251,7 +251,7 @@ async function seed() {
       serverSelectionTimeoutMS: DB_SERVER_SELECTION_TIMEOUT_MS,
     });
   } catch {
-    console.error("Cannot connect to MongoDB. Is MongoDB running? docker compose up -d");
+    console.error("Cannot connect to MongoDB. Is MongoDB running? npm run db:up");
     process.exitCode = 1;
     return;
   }

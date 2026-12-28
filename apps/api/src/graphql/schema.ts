@@ -1,16 +1,16 @@
 import { GraphQLError } from "graphql";
 import { createSchema, createYoga, maskError, type MaskError } from "graphql-yoga";
-import { env } from "../config/env.ts";
-import { AppError } from "../errors/AppError.ts";
-import { ERROR_CODES, INTERNAL_ERROR_MESSAGE } from "../errors/errorCodes.ts";
-import * as admin from "../modules/admin/admin.graphql.ts";
-import * as auth from "../modules/auth/auth.graphql.ts";
-import * as cart from "../modules/cart/cart.graphql.ts";
-import * as adminOrders from "../modules/orders/orders.admin.graphql.ts";
-import * as orders from "../modules/orders/orders.graphql.ts";
-import * as adminProducts from "../modules/products/products.admin.graphql.ts";
-import * as products from "../modules/products/products.graphql.ts";
-import * as users from "../modules/users/users.graphql.ts";
+import { env } from "#config/env";
+import { AppError } from "#errors/AppError";
+import { ERROR_CODES, INTERNAL_ERROR_MESSAGE } from "#errors/errorCodes";
+import * as admin from "#modules/admin/admin.graphql";
+import * as auth from "#modules/auth/auth.graphql";
+import * as cart from "#modules/cart/cart.graphql";
+import * as adminOrders from "#modules/orders/orders.admin.graphql";
+import * as orders from "#modules/orders/orders.graphql";
+import * as adminProducts from "#modules/products/products.admin.graphql";
+import * as products from "#modules/products/products.graphql";
+import * as users from "#modules/users/users.graphql";
 import { createContext } from "./context.ts";
 
 export const GRAPHQL_ENDPOINT = "/graphql";

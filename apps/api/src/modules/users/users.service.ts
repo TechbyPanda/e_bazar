@@ -1,4 +1,4 @@
-import { ForbiddenError, UnauthenticatedError } from "../../errors/AppError.ts";
+import { ForbiddenError, UnauthenticatedError } from "#errors/AppError";
 import { ADMIN_REQUIRED_MESSAGE, SIGN_IN_REQUIRED_MESSAGE } from "./users.constants.ts";
 import type { User } from "./users.repository.ts";
 

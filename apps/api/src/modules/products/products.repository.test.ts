@@ -5,7 +5,7 @@ import {
   connectTestDb,
   disconnectTestDb,
   TEST_DB_HOOK_TIMEOUT_MS,
-} from "../../test/testDb.ts";
+} from "#test/testDb";
 import { ProductModel } from "./products.model.ts";
 import { countProducts, listProducts } from "./products.repository.ts";
 

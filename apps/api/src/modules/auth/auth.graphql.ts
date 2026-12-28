@@ -1,5 +1,5 @@
-import type { GraphqlContext } from "../../graphql/context.ts";
-import { parseArgs } from "../../graphql/errors.ts";
+import type { GraphqlContext } from "#graphql/context";
+import { parseArgs } from "#graphql/errors";
 import type { AuthResult } from "./auth.service.ts";
 import * as authService from "./auth.service.ts";
 import { signInArgsSchema, signUpArgsSchema } from "./auth.validator.ts";

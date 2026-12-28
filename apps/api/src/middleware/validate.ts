@@ -1,7 +1,7 @@
 import type { RequestHandler } from "express";
 import type { z } from "zod";
-import { AppError, type ErrorDetail } from "../errors/AppError.ts";
-import { ERROR_CODES } from "../errors/errorCodes.ts";
+import { AppError, type ErrorDetail } from "#errors/AppError";
+import { ERROR_CODES } from "#errors/errorCodes";
 
 const INVALID_QUERY_MESSAGE = "Invalid query";
 const INVALID_PARAMS_MESSAGE = "Invalid path parameters";

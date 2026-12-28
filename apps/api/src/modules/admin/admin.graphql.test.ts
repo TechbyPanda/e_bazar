@@ -1,14 +1,14 @@
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from "vitest";
-import { createAccount } from "../../test/accounts.ts";
-import { postGraphql } from "../../test/graphql.ts";
+import { createAccount } from "#test/accounts";
+import { postGraphql } from "#test/graphql";
 import {
   clearTestDb,
   connectTestDb,
   disconnectTestDb,
   TEST_DB_HOOK_TIMEOUT_MS,
-} from "../../test/testDb.ts";
-import { OrderModel } from "../orders/orders.model.ts";
-import { ProductModel } from "../products/products.model.ts";
+} from "#test/testDb";
+import { OrderModel } from "#modules/orders/orders.model";
+import { ProductModel } from "#modules/products/products.model";
 
 const SUMMARY =
   "{ adminSummary { orderCount salesPaise productCount customerCount lowStock { name stock } } }";

@@ -1,8 +1,8 @@
-import type { GraphqlContext } from "../../graphql/context.ts";
-import { parseArgs } from "../../graphql/errors.ts";
-import { toGraphqlProduct } from "../products/products.graphql.ts";
-import { listProductsQuerySchema } from "../products/products.validator.ts";
-import { requireAdmin } from "../users/users.service.ts";
+import type { GraphqlContext } from "#graphql/context";
+import { parseArgs } from "#graphql/errors";
+import { toGraphqlProduct } from "#modules/products/products.graphql";
+import { listProductsQuerySchema } from "#modules/products/products.validator";
+import { requireAdmin } from "#modules/users/users.service";
 import * as adminService from "./admin.service.ts";
 
 export const typeDefs = /* GraphQL */ `

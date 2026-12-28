@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { listProductsQuerySchema, productIdSchema } from "../products/products.validator.ts";
+import { listProductsQuerySchema, productIdSchema } from "#modules/products/products.validator";
 import {
   ADDRESS_MAX_LENGTH,
   NAME_MAX_LENGTH,

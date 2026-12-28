@@ -1,12 +1,12 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { postGraphql } from "../../test/graphql.ts";
+import { postGraphql } from "#test/graphql";
 import {
   clearTestDb,
   connectTestDb,
   disconnectTestDb,
   TEST_DB_HOOK_TIMEOUT_MS,
-} from "../../test/testDb.ts";
-import { UserModel } from "../users/users.model.ts";
+} from "#test/testDb";
+import { UserModel } from "#modules/users/users.model";
 import { SessionModel } from "./sessions.model.ts";
 
 const SIGN_UP =

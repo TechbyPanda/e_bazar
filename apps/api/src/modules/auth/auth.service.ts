@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
-import { EmailTakenError, InvalidCredentialsError } from "../../errors/AppError.ts";
-import type { User } from "../users/users.repository.ts";
-import * as usersRepository from "../users/users.repository.ts";
+import { EmailTakenError, InvalidCredentialsError } from "#errors/AppError";
+import type { User } from "#modules/users/users.repository";
+import * as usersRepository from "#modules/users/users.repository";
 import {
   EMAIL_TAKEN_MESSAGE,
   INVALID_CREDENTIALS_MESSAGE,

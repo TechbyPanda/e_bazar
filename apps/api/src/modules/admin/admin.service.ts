@@ -1,9 +1,9 @@
-import type { Page } from "../../constants/pagination.ts";
-import * as ordersRepository from "../orders/orders.repository.ts";
-import type { AdminProduct } from "../products/products.repository.ts";
-import * as productsRepository from "../products/products.repository.ts";
-import type { Customer } from "../users/users.repository.ts";
-import * as usersRepository from "../users/users.repository.ts";
+import type { Page } from "#constants/pagination";
+import * as ordersRepository from "#modules/orders/orders.repository";
+import type { AdminProduct } from "#modules/products/products.repository";
+import * as productsRepository from "#modules/products/products.repository";
+import type { Customer } from "#modules/users/users.repository";
+import * as usersRepository from "#modules/users/users.repository";
 
 // Read-only numbers and lists across modules, for the admin only; the resolvers check that.
 

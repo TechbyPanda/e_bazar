@@ -1,5 +1,5 @@
-import { NotFoundError } from "../../errors/AppError.ts";
-import { toValidationError } from "../../graphql/errors.ts";
+import { NotFoundError } from "#errors/AppError";
+import { toValidationError } from "#graphql/errors";
 import type { Product } from "./products.repository.ts";
 import * as productsService from "./products.service.ts";
 import { listProductsQuerySchema, searchProductsQuerySchema } from "./products.validator.ts";

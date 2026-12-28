@@ -1,6 +1,6 @@
 import type { YogaInitialContext } from "graphql-yoga";
-import * as authService from "../modules/auth/auth.service.ts";
-import type { User } from "../modules/users/users.repository.ts";
+import * as authService from "#modules/auth/auth.service";
+import type { User } from "#modules/users/users.repository";
 
 // What every resolver receives as its third argument.
 export type GraphqlContext = {

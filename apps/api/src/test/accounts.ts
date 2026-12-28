@@ -1,6 +1,6 @@
-import * as authService from "../modules/auth/auth.service.ts";
-import type { Role } from "../modules/users/users.constants.ts";
-import * as usersRepository from "../modules/users/users.repository.ts";
+import * as authService from "#modules/auth/auth.service";
+import type { Role } from "#modules/users/users.constants";
+import * as usersRepository from "#modules/users/users.repository";
 
 // An account that is already signed in. No real password hash: making one is slow on purpose.
 export async function createAccount(name: string, role: Role = "CUSTOMER") {
