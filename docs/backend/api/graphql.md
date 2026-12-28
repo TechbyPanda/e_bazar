@@ -104,7 +104,7 @@ One product by id.
 }
 ```
 
-**200**: `{ "data": { "product": { "name": "Steel tiffin box, 3 tiers", "pricePaise": 64900, "stock": 45 } } }`
+**200**: `{ "data": { "product": { "name": "Steel masala dabba", "pricePaise": 99900, "stock": 20 } } }`
 
 No product has the id, or the id can't exist (e.g. `"abc"`) → `{ "data": { "product": null } }` with no
 `errors`. (REST answers `404` / `400` for the same cases.)
@@ -127,8 +127,8 @@ are returned.
 {
   "data": {
     "products": [
-      { "id": "6b0ee4840b10baf6ce47b329", "name": "Jute doormat", "pricePaise": 44900 },
-      { "id": "6b0ee4840b10baf6ce47b32a", "name": "Wooden spice box", "pricePaise": 99900 }
+      { "id": "6b0ee4840b10baf6ce47b329", "name": "Kamakshi brass lamp", "pricePaise": 119900 },
+      { "id": "6b0ee4840b10baf6ce47b32a", "name": "Steel masala dabba", "pricePaise": 99900 }
     ]
   }
 }

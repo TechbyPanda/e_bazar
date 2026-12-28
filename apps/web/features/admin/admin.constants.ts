@@ -91,7 +91,8 @@ export const PRODUCT_FORM_LABELS = {
   description: "Description",
   price: "Price in ₹",
   imageUrl: "Picture link",
-  imageUrlHint: "Starts with https://. Use a picture you are allowed to show.",
+  imageUrlHint:
+    "For a new picture, paste a link that starts with https://. Use one you are allowed to show.",
   stock: "Units in stock",
   save: "Save product",
   saving: "Saving…",

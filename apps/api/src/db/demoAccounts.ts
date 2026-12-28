@@ -84,17 +84,17 @@ export const DEMO_STORE_LOGINS = DEMO_STORES.map((store, index) => ({
 }));
 
 export const DEMO_OFFICE = [
-  { _id: id(0x31), name: "Demo Admin", email: "admin@example.com", role: "ADMIN" as const },
-  { _id: id(0x32), name: "Second Admin", email: "admin2@example.com", role: "ADMIN" as const },
+  { _id: id(0x31), name: "Ananya Rao", email: "admin@example.com", role: "ADMIN" as const },
+  { _id: id(0x32), name: "Kabir Mehta", email: "admin2@example.com", role: "ADMIN" as const },
   {
     _id: id(0x33),
-    name: "Demo Analyst",
+    name: "Ishita Sen",
     email: "analytics@example.com",
     role: "ANALYTICS" as const,
   },
   {
     _id: id(0x34),
-    name: "Second Analyst",
+    name: "Nikhil Menon",
     email: "analytics2@example.com",
     role: "ANALYTICS" as const,
   },

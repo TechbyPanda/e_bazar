@@ -78,7 +78,7 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
         label={LABELS.imageUrl}
         hint={LABELS.imageUrlHint}
         name="imageUrl"
-        type="url"
+        inputMode="url"
         defaultValue={values.imageUrl}
         onChange={(event) => setImageUrl(event.target.value.trim())}
         error={state.fieldErrors.imageUrl}

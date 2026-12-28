@@ -29,7 +29,7 @@ fields it wants, and the response has that shape and nothing more:
 ```
 
 ```json
-{ "data": { "products": [{ "name": "Jute doormat", "pricePaise": 44900 }] } }
+{ "data": { "products": [{ "name": "Kamakshi brass lamp", "pricePaise": 119900 }] } }
 ```
 
 Both APIs read the same data through the same service; GraphQL is just another door into it. REST stays

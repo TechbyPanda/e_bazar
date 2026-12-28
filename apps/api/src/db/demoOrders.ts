@@ -8,14 +8,18 @@ const SHIPPED_AFTER_DAYS = 4;
 const DELIVERED_AFTER_DAYS = 9;
 const ONLINE_SHARE = 0.6;
 const WALK_IN_NAMES = [
-  "Rahul",
-  "Sneha",
-  "Imran",
-  "Lakshmi",
-  "George",
-  "Pooja",
-  "Harpreet",
-  "Anita",
+  "Rahul Deshpande",
+  "Sneha Kulkarni",
+  "Imran Shaikh",
+  "Lakshmi Narayanan",
+  "George Mathew",
+  "Pooja Agarwal",
+  "Harpreet Kaur",
+  "Anita Bose",
+  "Suresh Pillai",
+  "Zoya Ansari",
+  "Manish Tiwari",
+  "Divya Shetty",
 ];
 
 type DemoProduct = { id: string; name: string; pricePaise: number };

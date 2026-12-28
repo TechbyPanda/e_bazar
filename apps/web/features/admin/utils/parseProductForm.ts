@@ -1,3 +1,4 @@
+import { isImageLink } from "@/features/admin/utils/isImageLink";
 import {
   DESCRIPTION_MAX_LENGTH,
   MAX_PRICE_RUPEES,
@@ -29,10 +30,6 @@ export function toPriceText(pricePaise: number): string {
   return (pricePaise / PAISE_PER_RUPEE).toFixed(2);
 }
 
-function isHttpsLink(text: string) {
-  return URL.canParse(text) && new URL(text).protocol === "https:";
-}
-
 type ParsedProduct =
   | { input: ProductDetailsInput & { stock: number }; fieldErrors: null }
   | { input: null; fieldErrors: ProductFieldErrors };
@@ -52,7 +49,7 @@ export function parseProductForm(values: ProductFormValues): ParsedProduct {
     fieldErrors.description = PRODUCT_FORM_ERRORS.descriptionTooLong;
   }
   if (pricePaise === null) fieldErrors.price = PRODUCT_FORM_ERRORS.price;
-  if (!isHttpsLink(imageUrl)) fieldErrors.imageUrl = PRODUCT_FORM_ERRORS.imageUrl;
+  if (!isImageLink(imageUrl)) fieldErrors.imageUrl = PRODUCT_FORM_ERRORS.imageUrl;
   if (!WHOLE_NUMBER.test(stockText) || Number(stockText) > MAX_STOCK_CHANGE) {
     fieldErrors.stock = PRODUCT_FORM_ERRORS.stock;
   }

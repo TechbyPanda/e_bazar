@@ -92,6 +92,8 @@ describe("createProduct", () => {
     [{ stock: -1 }, "stock must be"],
     [{ imageUrl: "http://images.example.com/lamp.jpg" }, "imageUrl must be"],
     [{ imageUrl: "javascript:alert(1)" }, "imageUrl must be"],
+    [{ imageUrl: "//evil.example/images/products/lamp.jpg" }, "imageUrl must be"],
+    [{ imageUrl: "/images/products/../../secret.jpg" }, "imageUrl must be"],
   ])("refuses %j", async (overrides, message) => {
     const response = await postGraphql(CREATE, { input: { ...LAMP, ...overrides } }, admin.token);
 

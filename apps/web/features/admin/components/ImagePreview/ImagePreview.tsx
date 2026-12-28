@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PRODUCT_FORM_LABELS } from "@/features/admin/admin.constants";
+import { isImageLink } from "@/features/admin/utils/isImageLink";
 import { ProductImage } from "@/features/products/components/ProductImage/ProductImage";
 import styles from "./ImagePreview.module.css";
 
@@ -9,7 +10,7 @@ const PREVIEW_SIZE = 160;
 export function ImagePreview({ url }: { url: string }) {
   const [hasFailed, setHasFailed] = useState(false);
 
-  if (!url.startsWith("https://") || !URL.canParse(url)) return null;
+  if (!isImageLink(url)) return null;
   if (hasFailed) {
     return (
       <p role="status" className={styles.failed}>

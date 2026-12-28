@@ -1,5 +1,6 @@
-// Fills the local database with a demo shop: `npm run seed`. Replaces every product, the demo accounts (demoAccounts.ts)
-// and the demo orders (demoOrders.ts). Other accounts, and orders that were really placed, stay. Local development only.
+// Fills the local database with a demo shop: `npm run seed`. Resets the sample products (sampleProducts.ts), the
+// demo accounts (demoAccounts.ts) and the demo orders (demoOrders.ts). Everything else stays: your own products,
+// accounts and orders. Local development only.
 import mongoose from "mongoose";
 import { env } from "#config/env";
 import { DB_SERVER_SELECTION_TIMEOUT_MS } from "#constants/server";
@@ -34,11 +35,19 @@ async function seedAccounts() {
   await CartModel.deleteMany({ userId: { $in: DEMO_CUSTOMERS.map(({ _id }) => _id) } });
 }
 
+// Updated by name, not deleted and made again: a product keeps its id, so carts and past orders still find it.
 async function seedProducts() {
-  await ProductModel.deleteMany({});
-  const products = await ProductModel.insertMany(SAMPLE_PRODUCTS);
   await ProductModel.createIndexes();
-  return products.map(({ id, name, pricePaise }) => ({ id: String(id), name, pricePaise }));
+  const products = [];
+  for (const { name, ...details } of SAMPLE_PRODUCTS) {
+    const product = await ProductModel.findOneAndUpdate(
+      { name },
+      { $set: { ...details, isHidden: false } },
+      { upsert: true, returnDocument: "after", runValidators: true },
+    ).lean();
+    products.push({ id: product._id.toString(), name, pricePaise: product.pricePaise });
+  }
+  return products;
 }
 
 async function seedOrders(products: Awaited<ReturnType<typeof seedProducts>>) {

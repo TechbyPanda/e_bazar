@@ -11,7 +11,7 @@ From the repo root:
 npm install                              # first time only
 cp apps/api/.env.example apps/api/.env   # first time only: the API's local settings
 npm run db:up                            # start MongoDB (Docker must be running)
-npm run seed                             # optional: a demo shop (replaces all products)
+npm run seed                             # optional: a demo shop
 npm run dev -w api                       # API only, on http://localhost:4000 (restarts on change)
 ```
 
@@ -111,8 +111,9 @@ Local values: copy `apps/api/.env.example` to `apps/api/.env`. Real environment 
   `mumbai@example.com` (store staff) and `asha@example.com` (customer). It prints the rest; they are in `db/demoAccounts.ts`.
 - It also makes about 240 orders over the last 90 days (`db/demoOrders.ts`), the same ones each time. Running it again replaces only
   the demo orders: other accounts, and orders that were really placed, stay.
-- `npm run seed -w api` deletes every product and inserts 30 samples (placeholder images from
-  picsum.photos). It connects once and fails fast if MongoDB is down; it refuses when `NODE_ENV` is
+- `npm run seed -w api` creates the 30 sample products (`db/sampleProducts.ts`) or resets them, matching by name, so they keep
+  their ids and carts still work. Products you added stay. After renaming a sample, the old one stays too: hide it in the
+  admin. The photos are in `apps/web/public/images/products`, with their licences in `CREDITS.md`. The script connects once and fails fast if MongoDB is down; it refuses when `NODE_ENV` is
   `production`.
 - On `SIGINT` / `SIGTERM`: stop taking requests, finish in-flight ones, close MongoDB, exit; forced exit
   after 10 s.

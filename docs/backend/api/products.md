@@ -19,10 +19,10 @@ Any other query parameter is rejected.
   "items": [
     {
       "id": "6b0ee4840b10baf6ce47b329",
-      "name": "Jute doormat",
-      "description": "Natural jute mat, 40 × 60 cm, anti-slip backing.",
-      "pricePaise": 44900,
-      "imageUrl": "https://picsum.photos/seed/jute-doormat/600/600",
+      "name": "Kamakshi brass lamp",
+      "description": "The Kamakshi vilakku of Tamil Nadu: one flame in front of the goddess.",
+      "pricePaise": 119900,
+      "imageUrl": "/images/products/brass-lamp.jpg",
       "stock": 0,
       "createdAt": "2026-12-01T15:15:16.153Z"
     }
@@ -34,7 +34,8 @@ Any other query parameter is rejected.
 }
 ```
 
-- `pricePaise`: price in paise, a whole number (`44900` = ₹449.00).
+- `pricePaise`: price in paise, a whole number (`119900` = ₹1,199.00).
+- `imageUrl`: an `https://` link, or a path on the website such as `/images/products/brass-lamp.jpg`.
 - `stock`: units available; `0` means out of stock.
 - `createdAt`: ISO 8601, UTC.
 - `total`: products in the whole list. `totalPages`: `ceil(total / limit)`.
@@ -75,11 +76,11 @@ One product by its `id` (the `id` from the list).
 ```json
 {
   "id": "6b14f2fc1d089792e64bc894",
-  "name": "Steel tiffin box, 3 tiers",
-  "description": "Food-grade stainless steel lunch box with a clip lock.",
-  "pricePaise": 64900,
-  "imageUrl": "https://picsum.photos/seed/steel-tiffin/600/600",
-  "stock": 45,
+  "name": "Steel masala dabba",
+  "description": "One steel box for the seven spices you use every day.",
+  "pricePaise": 99900,
+  "imageUrl": "/images/products/spice-box.jpg",
+  "stock": 20,
   "createdAt": "2026-12-06T05:30:36.405Z"
 }
 ```

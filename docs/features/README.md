@@ -62,8 +62,8 @@ use an in-memory MongoDB 8.0.38 (no Docker). Lessons from this stretch are in [j
 - Product: `name`, `description`, `pricePaise`, `imageUrl`, `stock`, timestamps; index `{ createdAt: -1, _id: -1 }`.
 - `middleware/validate.ts` runs a Zod schema (`z.strictObject`); parsed values go on `res.locals` because
   Express 5's `req.query` is read-only. Limits in `constants/pagination.ts`.
-- `npm run seed -w api` replaces all products (now 30, plus the demo buyer since M14); refuses in production;
-  placeholder images from `picsum.photos/seed/<slug>`.
+- `npm run seed -w api` resets the 30 sample products by name and keeps all others; refuses in production; real photos
+  from the web app's `/images/products`.
 - Shared test DB helper `src/test/testDb.ts`.
 
 ## M9 — Products on the web

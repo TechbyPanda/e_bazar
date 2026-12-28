@@ -46,6 +46,7 @@ When an item is done, delete its line.
 ## Admin (from M16)
 
 - Upload pictures instead of pasting links (storage such as Cloudinary or S3); today a linked picture can disappear.
+- Before the site is public: show the photo credits on a page (their licences ask for it), or use your own photos.
 - Delete products, cancel or refund orders, many sellers (M17).
 - Admin and analytics accounts can't be turned off on the page yet; a second admin is made with `npm run create-admin`.
 - Export orders and customers as CSV, with filters and progress for large lists.

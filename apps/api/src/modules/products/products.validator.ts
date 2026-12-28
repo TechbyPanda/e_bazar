@@ -55,7 +55,10 @@ export type ProductIdParams = z.infer<typeof productIdParamsSchema>;
 // Arguments of the admin's operations (GraphQL only).
 
 const PRICE_MESSAGE = `must be a whole number of paise from 1 to ${MAX_PRICE_PAISE}`;
-const IMAGE_URL_MESSAGE = "must be a link that starts with https://";
+const IMAGE_URL_MESSAGE =
+  "must be a link that starts with https://, or a picture of the shop such as /images/products/lamp.jpg";
+// A file of the web app itself, such as the sample products' pictures. No "..", and no "//other-site.example".
+const OWN_IMAGE_PATTERN = /^\/images\/products\/[\w-]+\.(jpg|png|webp)$/;
 const STOCK_MESSAGE = `must be a whole number from 0 to ${MAX_STOCK_CHANGE}`;
 const STOCK_CHANGE_MESSAGE = `must be a whole number from -${MAX_STOCK_CHANGE} to ${MAX_STOCK_CHANGE}, but not 0`;
 
@@ -79,7 +82,11 @@ const productDetailsSchema = z.strictObject({
     .string()
     .trim()
     .max(IMAGE_URL_MAX_LENGTH, { error: IMAGE_URL_MESSAGE })
-    .pipe(z.url({ protocol: /^https$/, error: IMAGE_URL_MESSAGE })),
+    .pipe(
+      z.union([z.url({ protocol: /^https$/ }), z.string().regex(OWN_IMAGE_PATTERN)], {
+        error: IMAGE_URL_MESSAGE,
+      }),
+    ),
 });
 
 export const createProductArgsSchema = z.strictObject({
