@@ -219,3 +219,5 @@ Run `git diff <base-branch>` and read every line as the reviewer:
      Format: - YYYY-MM-DD: <rule> (why: <one clause>) -->
 - 2026-12-01: Docs change with the code: settings in `.env.example` + README, tokens in `docs/frontend/`,
   real problems in `docs/journal/` (why: lessons learned lived only in chat).
+- 2026-12-28: When a ticket lists tests, write them, even in a first version; "fast first" only decides when the
+  ticket says nothing about tests (why: the skill said to skip tests that the tickets required).

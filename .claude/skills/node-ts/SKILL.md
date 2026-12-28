@@ -268,3 +268,5 @@ Run `git diff <base-branch>` and read every line as the reviewer:
 - 2026-12-06: If `instanceof` fails for a class that should match, check whether two copies of the module
   are loaded (`import.meta.resolve` from each side) before working around it (why: Vitest's `development`
   condition loaded a second `graphql` build and our errors were masked as unexpected).
+- 2026-12-28: When a ticket lists tests, write them, even in a first version; "fast first" only decides when the
+  ticket says nothing about tests (why: the skill said to skip tests that the tickets required).

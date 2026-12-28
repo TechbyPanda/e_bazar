@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execSync, spawnSync } from "node:child_process";
 
-const APPS = ["apps/web", "apps/backend"];
+const APPS = ["apps/web", "apps/api"];
 const CODE_FILE = /\.(tsx?|jsx?|mjs|cjs)$/;
 const SCRIPTS = ["check-types", "lint", "test"];
 const MAX_OUTPUT_LINES = 40;
