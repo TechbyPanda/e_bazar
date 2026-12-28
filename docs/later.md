@@ -20,6 +20,10 @@ When an item is done, delete its line.
 - Real 404 status for unknown product ids (today a soft 404: 200 + `noindex`, to keep the loading state).
 - Per-product page titles and SEO; cursor pagination if lists get large.
 
+## Search
+
+- Ignore accents when matching names, so "é" matches "e" (`filterProducts.ts`).
+
 ## API
 
 - REST and GraphQL are both kept for products; new features are GraphQL only. Decide later whether to drop
