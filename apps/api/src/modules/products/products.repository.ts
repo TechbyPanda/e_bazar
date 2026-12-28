@@ -1,4 +1,5 @@
 import { isValidObjectId, type Types } from "mongoose";
+import { escapeRegex } from "./escapeRegex.ts";
 import { ProductModel, type ProductFields } from "./products.model.ts";
 
 // What the API returns for a product: no `_id`, `__v` or `updatedAt`.
@@ -31,15 +32,23 @@ function toProduct(doc: ProductDocument): Product {
   };
 }
 
+type SearchOption = { search?: string | undefined };
+
+// Shared by the list and the count, so the pager's total always describes the listed products.
+function buildFilter({ search }: SearchOption) {
+  return search ? { name: { $regex: escapeRegex(search), $options: "i" } } : {};
+}
+
 // skip: how many of the newest products to pass over (0 = start at the newest).
 export async function listProducts({
   skip = 0,
   limit,
-}: {
+  search,
+}: SearchOption & {
   skip?: number;
   limit: number;
 }): Promise<Product[]> {
-  const docs = await ProductModel.find()
+  const docs = await ProductModel.find(buildFilter({ search }))
     .select(PRODUCT_FIELDS)
     .sort({ createdAt: -1, _id: -1 })
     .skip(skip)
@@ -56,8 +65,8 @@ export async function findProductById(id: string): Promise<Product | null> {
   return doc ? toProduct(doc) : null;
 }
 
-export function countProducts(): Promise<number> {
-  return ProductModel.countDocuments();
+export function countProducts({ search }: SearchOption = {}): Promise<number> {
+  return ProductModel.countDocuments(buildFilter({ search }));
 }
 
 // Products whose id is in the list; ids with no product are simply missing from the result.

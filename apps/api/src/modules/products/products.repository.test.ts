@@ -8,7 +8,7 @@ import {
   TEST_DB_HOOK_TIMEOUT_MS,
 } from "../../test/testDb.ts";
 import { ProductModel } from "./products.model.ts";
-import { listProducts } from "./products.repository.ts";
+import { countProducts, listProducts } from "./products.repository.ts";
 
 const buildProduct = (overrides: Record<string, unknown> = {}) => ({
   name: "Terracotta planter",
@@ -25,7 +25,7 @@ async function insertProducts(products: Record<string, unknown>[]) {
   await ProductModel.create(products, { timestamps: false });
 }
 
-describe("listProducts", () => {
+describe("products repository", () => {
   beforeAll(async () => {
     await startTestDb();
     await connectTestDb();
@@ -105,5 +105,46 @@ describe("listProducts", () => {
     const products = await listProducts({ limit: 10 });
 
     expect(products).toEqual([]);
+  });
+
+  describe("search", () => {
+    const NAMES = ["Red Shoe", "Blue shoe rack", "Jute bag", "a.* poster", "Mug (large)"];
+
+    async function searchNames(search?: string) {
+      const products = await listProducts({ limit: 10, search });
+      return products.map((product) => product.name).sort();
+    }
+
+    it.each([
+      ["any letter case", "SHOE", ["Blue shoe rack", "Red Shoe"]],
+      ["part of a word", "ju", ["Jute bag"]],
+      ["a.* as plain text", "a.*", ["a.* poster"]],
+      ["( as plain text", "(", ["Mug (large)"]],
+      ["nothing for an unknown name", "sofa", []],
+    ])("matches %s, and counts the same products", async (_label, search, expected) => {
+      await insertProducts(NAMES.map((name) => buildProduct({ name })));
+
+      expect(await searchNames(search)).toEqual(expected);
+      expect(await countProducts({ search })).toBe(expected.length);
+    });
+
+    it("lists and counts every product without a search", async () => {
+      await insertProducts(NAMES.map((name) => buildProduct({ name })));
+
+      expect(await searchNames()).toHaveLength(NAMES.length);
+      expect(await countProducts()).toBe(NAMES.length);
+    });
+
+    it("pages through the matches only, newest first", async () => {
+      await insertProducts([
+        buildProduct({ name: "Old shoe", createdAt: new Date("2026-01-01") }),
+        buildProduct({ name: "Bag", createdAt: new Date("2026-01-02") }),
+        buildProduct({ name: "New shoe", createdAt: new Date("2026-01-03") }),
+      ]);
+
+      const secondPage = await listProducts({ skip: 1, limit: 1, search: "shoe" });
+
+      expect(secondPage.map((product) => product.name)).toEqual(["Old shoe"]);
+    });
   });
 });
