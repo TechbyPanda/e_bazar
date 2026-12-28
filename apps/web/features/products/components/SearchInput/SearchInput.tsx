@@ -7,7 +7,6 @@ type SearchInputProps = {
   value: string;
   onChange: (value: string) => void;
   onClear: () => void;
-  placeholder?: string;
   /** The field's name when it is sent with a form. */
   name?: string;
   maxLength?: number;
@@ -21,7 +20,6 @@ export function SearchInput({
   value,
   onChange,
   onClear,
-  placeholder,
   name,
   maxLength,
   ref,
@@ -48,7 +46,6 @@ export function SearchInput({
           name={name}
           maxLength={maxLength}
           value={value}
-          placeholder={placeholder}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={handleKeyDown}
           className={styles.input}

@@ -54,7 +54,7 @@ doesn't exist.
 | GET    | `/ready`               | Readiness: MongoDB is connected                                                                                  | public    | [health.md](health.md#get-ready)               |
 | GET    | `/api/v1/products`     | Newest products, paged (`page`; `limit` default 20, max 50)                                                      | public    | [products.md](products.md#get-apiv1products)   |
 | GET    | `/api/v1/products/:id` | One product; 404 when unknown                                                                                    | public    | [products.md](products.md#get-apiv1productsid) |
-| POST   | `/graphql`             | GraphQL: `productPage`, `product(id)`, `products` (deprecated); `GET ?query=` too                                | public    | [graphql.md](graphql.md#post-graphql)          |
+| POST   | `/graphql`             | GraphQL: `productPage` (with `search`), `product(id)`, `products` (deprecated); `GET ?query=` too                | public    | [graphql.md](graphql.md#post-graphql)          |
 | POST   | `/graphql`             | Cart, checkout, orders: `me`, `cart`, `order(id)`, `addToCart`, `updateCartItem`, `removeFromCart`, `placeOrder` | demo user | [cart-orders.md](cart-orders.md)               |
 
 Adding a resource: create `<resource>.md` (format in

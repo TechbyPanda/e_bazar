@@ -6,3 +6,5 @@ coverage
 package-lock.json
 .claude
 AGENTS.md
+# Private study notes, kept out of git on each machine.
+learn

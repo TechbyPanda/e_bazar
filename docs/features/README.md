@@ -22,6 +22,7 @@ committed, so this page is its only record.
 | M12     | Product detail + pagination | `/?page=N` with a pager, `/products/<id>`; REST and GraphQL both                      |
 | M13     | CI                          | Every push runs format, lint, type-check, test, build on GitHub; `npm run verify`     |
 | M14     | Cart, checkout, place order | Add to cart, `/cart`, `/checkout` (cash on delivery), `/orders/<id>`; stock goes down |
+| M18a    | Product search              | `/products?q=` searches every product as you type; works without JavaScript           |
 | **M15** | **Auth (next)**             | Sign up / in / out, replacing the demo buyer                                          |
 
 ## Project-wide decisions
@@ -136,7 +137,25 @@ Covered: `formatPrice`, the products service, `ProductCard`. Async Server Compon
   `/orders/<id>` (`Order placed`). Mutations run as Server Actions; `postGraphql` throws `GraphqlRequestError`
   carrying the API's code. New token `--color-error`.
 
+## M18a — Product search
+
+The search half of M18, built before auth; categories are still to come.
+
+- **`/products`:** every product, 12 per page, with `Showing 13–24 of 40 products`, its own loading, error and empty
+  states, and a pager that stays on the page (`getPageHref(page, basePath, search)`).
+- **One search:** as you type, over the whole database, with a Search button that works without JavaScript. An
+  earlier in-browser filter was removed: it only saw the 12 products on the page. How it works:
+  [frontend README](../frontend/README.md#search-products-featuresproducts).
+- **API:** `productPage(search:)`, GraphQL only; REST keeps rejecting `search`. The text is trimmed, at most 100
+  characters, and escaped before it reaches `$regex`. The list and the count share one filter.
+- **Index:** none for search. `explain()` shows every search reads all products (30, about 2 ms); when to revisit is
+  in [later.md](../later.md).
+- **Memoisation:** `useMemo`, `memo` and `useCallback` were measured for the in-browser filter and went with it;
+  the server does the searching now.
+
 ## Not yet checked by hand
+
+- M18a: the search with a real screen reader (the status region is only covered by tests).
 
 - M11: GraphiQL opens at `http://localhost:4000/graphql` in development (and not in production).
 - M12: the pager and detail page in a browser at 360px and desktop, keyboard focus, `Try again` once the API

@@ -39,7 +39,7 @@ Status: `done` · `next` · `planned` · `later`
 | M14 | Cart, checkout and place order             | Add to cart; cart page; checkout with delivery details (cash on delivery); place order saves it and reduces stock | done   |
 | M15 | Auth                                       | Sign up, sign in, sign out; replaces the demo buyer                                                               | next   |
 | M17 | Sellers and their products                 | A buyer becomes a seller; sellers add, edit and remove their products (with images)                               | later  |
-| M18 | Search and categories                      | Buyers filter and search products                                                                                 | later  |
+| M18 | Search and categories                      | Buyers search products (M18a, done) and filter them by category (later)                                           | later  |
 | M19 | Orders per seller, reviews, admin, payouts | Seller order management, ratings, moderation, payouts                                                             | later  |
 
 The design system (Clean Material tokens) grows with M2 and M9. A Claude setup milestone (`CLAUDE.md`,
@@ -77,3 +77,5 @@ hooks) is added once the API and web both run.
   MongoDB, checkout and place order over GraphQL, a seeded demo buyer in place of sign-in, Server Actions on
   the web. Former M16 (checkout and orders) merged into it; Auth is next and replaces the demo buyer.
 - 2026-12-11 — M13 T3 done: README CI badge and section (`npm run verify`, steps to require CI on `main`).
+- 2026-12-28 — Product search (M18a) done ahead of M15: the `/products` page and a search over every product
+  (`?q=`, `productPage(search:)`). Categories stay in M18. Auth (M15) is still next.

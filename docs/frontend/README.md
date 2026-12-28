@@ -27,6 +27,7 @@ comes later, when client state (the cart) needs it.
 | `components/layout/` | App-wide chrome rendered by the root layout (`Navbar`)                 |
 | `features/<name>/`   | Code for one feature, e.g. `features/home/components/HomeBanner`       |
 | `constants/`         | Shared constants, `routes.ts`, `app.ts` (the shop's name)              |
+| `lib/`               | App-wide helpers: `graphql.ts`, `hooks/useDebouncedValue.ts`           |
 | `config/env.ts`      | Settings: the only place that reads `process.env`                      |
 
 Types shared with the API (e.g. `Product`) come from `@repo/shared` (`packages/shared/src`).
@@ -35,13 +36,13 @@ Each component is a folder: `Name/Name.tsx` + `Name/Name.module.css`.
 
 ## Pages
 
-| Path             | What                                                   | Status                  |
-| ---------------- | ------------------------------------------------------ | ----------------------- |
-| `/`              | Home: banner, latest products, 12 per page (`?page=N`) | done (M9, paged in M12) |
-| `/products`      | All products, 12 per page (`?page=N`)                  | done                    |
-| `/products/<id>` | Product detail                                         | done (M12)              |
-| `/sign-in`       | Sign in (linked from the navbar)                       | 404 until auth (M14)    |
-| `/cart`          | Cart (linked from the navbar)                          | 404 until cart (M18)    |
+| Path             | What                                                      | Status                  |
+| ---------------- | --------------------------------------------------------- | ----------------------- |
+| `/`              | Home: banner, latest products, 12 per page (`?page=N`)    | done (M9, paged in M12) |
+| `/products`      | All products, 12 per page, with search (`?q=`, `?page=N`) | done (M18a)             |
+| `/products/<id>` | Product detail                                            | done (M12)              |
+| `/sign-in`       | Sign in (linked from the navbar)                          | 404 until auth (M14)    |
+| `/cart`          | Cart (linked from the navbar)                             | 404 until cart (M18)    |
 
 Every link path comes from `constants/routes.ts`; never hard-code a path in a component.
 
@@ -63,6 +64,22 @@ the products section; the banner always shows:
 | Error              | `We couldn't load products.` + `Try again` (re-fetches without a page reload)                                                         | `ProductsError` (`catchError`)          |
 | Success            | Cards: image, name (2 lines), `₹` price, `Out of stock` badge when `stock` is 0; each card is one link to `/products/<id>`            | `ProductGrid` → `ProductCard`           |
 | More than one page | Pager under the grid: `‹ Previous  1 2 3  Next ›` (links to `/?page=N#products`; page 1 is `/#products`); hidden for one page or none | `Pager` (`getPageItems`, `getPageHref`) |
+
+### Search (`/products`, `features/products`)
+
+`?q=` holds the search. `app/products/page.tsx` reads it with `parseSearchParam` (trimmed, cut at 100 characters)
+and `ProductGrid` asks the API for matching products, so it searches every product, not only the current page.
+
+- **As you type:** `ProductSearchForm` (a Client Component) uses `useProductSearch`: 300 ms after the last key it
+  calls `router.replace` with the new `?q=`, starting at page 1. The button says `Searching…` meanwhile. The router
+  drops an older navigation when a new one starts, so a slow answer never replaces a newer one. Back leaves the
+  search instead of undoing it letter by letter.
+- **Without JavaScript:** it is a plain GET form. Search results skip `<Suspense>`, which would stream them as hidden
+  HTML; the page without a search keeps its skeleton.
+- **Keyboard:** `/` focuses the box (`useSlashToFocus`), `Escape` clears it, `Clear search` returns focus to it.
+- **States:** heading `Results for “…”`, `Showing 13–24 of 26 products` (`ResultsSummary`), `No products match “…”.` with
+  `Clear search`. Screen readers hear `5 products found` (`SearchStatus`). A new search clears an earlier error.
+- The pager keeps the search (`getPageHref`).
 
 ### Product detail (`/products/<id>`, `features/products`)
 

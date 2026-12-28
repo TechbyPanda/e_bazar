@@ -31,6 +31,9 @@ variants (e.g. Button primary / secondary) are recorded here when the first shar
   targets that wraps on narrow screens: `‹ Previous`, page numbers, `Next ›`. Links in `--color-text`
   (medium weight), `--color-primary-tint` on hover; the current page is filled `--color-primary` with
   `--color-on-primary` text and isn't a link; `…` in `--color-muted`. Numbers shown: first, last, current ±1.
+- **Search form** (`features/products`, above the products grid): label over a bordered `--color-surface` input that
+  fills the row, a bordered `Clear search` button (`--color-primary` text) while there is text, and a filled
+  `--color-primary` `Search` button. All 40px high; the buttons wrap under the input on narrow screens.
 - **Inline links in text** (e.g. `Go to the first page`): `--color-primary`, underlined (`globals.css` removes
   link styling by default).
 - **Loading placeholders** (`ProductGridSkeleton`): 8 cards in the same grid, shaped like ProductCard

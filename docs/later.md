@@ -18,6 +18,7 @@ When an item is done, delete its line.
 
 - The home page's loading skeleton shows 8 cards for a 12-card page (`ProductGridSkeleton`).
 - Real 404 status for unknown product ids (today a soft 404: 200 + `noindex`, to keep the loading state).
+- The navbar is cut off at 360px wide since it has a Products link (`Navbar`): "Cart" runs off the screen.
 - Per-product page titles and SEO; cursor pagination if lists get large.
 
 ## Search
