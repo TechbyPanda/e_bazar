@@ -15,6 +15,8 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
   const search = parseSearchParam(q);
   const title = search ? SEARCH_LABELS.results(search) : PRODUCTS_SECTION_TITLES.all;
 
+  // Search must work without JavaScript, so its results skip Suspense, which streams them as hidden HTML that
+  // only a script reveals.
   const grid = (
     <ProductGrid page={page} basePath={ROUTES.products} search={search} showSummary isSearchable />
   );

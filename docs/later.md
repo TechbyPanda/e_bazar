@@ -22,6 +22,8 @@ When an item is done, delete its line.
 
 ## Search
 
+- Without JavaScript, search results show but the plain lists (`/`, `/products`) stay on their loading skeleton:
+  `<Suspense>` streams them as hidden HTML that a script reveals (`app/products/page.tsx`).
 - Search reads every product: a case-insensitive "contains" regex can't narrow down an index
   (`products.repository.ts`). Fine at 30 products (2 ms). Revisit at about 10,000 products, or when a search
   takes over 200 ms; then use Atlas Search (word matching, typo tolerance), not a `$text` index, which misses
