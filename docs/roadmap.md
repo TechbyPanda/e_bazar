@@ -42,6 +42,8 @@ Status: `done` · `next` · `planned` · `later`
 | M17 | Sellers and their products                 | A buyer becomes a seller; sellers add, edit and remove their products (with images)                               | later  |
 | M18 | Search and categories                      | Buyers search products (M18a, done) and filter them by category (later)                                           | later  |
 | M19 | Orders per seller, reviews, admin, payouts | Seller order management, ratings, moderation, payouts                                                             | later  |
+| M20 | Access and refresh tokens                  | 15-minute access token, refresh token stored hashed and replaced on every use                                     | next   |
+| M21 | Invoices, worker and CSV export            | Invoice as PDF and by email through a Redis worker; admin exports orders as CSV                                   | later  |
 
 The design system (Clean Material tokens) grows with M2 and M9. A Claude setup milestone (`CLAUDE.md`,
 hooks) is added once the API and web both run.
@@ -84,3 +86,5 @@ hooks) is added once the API and web both run.
 - 2026-12-28 — M15 done: sign up, sign in, sign out, own cart and orders, customer and admin roles; the demo buyer is
   gone. M16 (admin dashboard) is next.
 - 2026-12-28 — M16 done: the admin dashboard (overview, products and stock, orders, customers).
+- 2026-12-28 — Planned M20 (access and refresh tokens) and M21 (invoice PDF and email with a Redis worker, admin CSV
+  export), both ahead of M17–M19.
