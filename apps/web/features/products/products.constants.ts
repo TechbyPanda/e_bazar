@@ -20,6 +20,11 @@ export const PAGER_LABELS = {
   next: "Next ›",
 } as const;
 
+export const SEARCH_LABELS = {
+  input: "Search products",
+  clear: "Clear search",
+} as const;
+
 export const RESULTS_SUMMARY_LABELS = {
   single: "Showing 1 product",
   range: (start: number, end: number, total: number) =>
