@@ -3,6 +3,7 @@ import { createSchema, createYoga, maskError, type MaskError } from "graphql-yog
 import { env } from "../config/env.ts";
 import { AppError } from "../errors/AppError.ts";
 import { ERROR_CODES, INTERNAL_ERROR_MESSAGE } from "../errors/errorCodes.ts";
+import * as auth from "../modules/auth/auth.graphql.ts";
 import * as cart from "../modules/cart/cart.graphql.ts";
 import * as orders from "../modules/orders/orders.graphql.ts";
 import * as products from "../modules/products/products.graphql.ts";
@@ -13,8 +14,14 @@ export const GRAPHQL_ENDPOINT = "/graphql";
 
 // One schema built from every module's type definitions and resolvers.
 const schema = createSchema({
-  typeDefs: [products.typeDefs, users.typeDefs, cart.typeDefs, orders.typeDefs],
-  resolvers: [products.resolvers, users.resolvers, cart.resolvers, orders.resolvers],
+  typeDefs: [products.typeDefs, users.typeDefs, auth.typeDefs, cart.typeDefs, orders.typeDefs],
+  resolvers: [
+    products.resolvers,
+    users.resolvers,
+    auth.resolvers,
+    cart.resolvers,
+    orders.resolvers,
+  ],
 });
 
 // GraphQLErrors our resolvers throw (e.g. VALIDATION_ERROR) pass through unchanged. Anything else is

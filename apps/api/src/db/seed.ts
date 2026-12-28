@@ -1,7 +1,8 @@
-// Replaces every product with the samples below and resets the demo buyer (with an empty cart). Local development only: `npm run seed -w api`.
+// Replaces every product with the samples below and resets two demo accounts (a customer with an empty cart, and an admin). Local development only: `npm run seed -w api`.
 import mongoose from "mongoose";
 import { env } from "../config/env.ts";
 import { DB_SERVER_SELECTION_TIMEOUT_MS } from "../constants/server.ts";
+import { hashPassword } from "../modules/auth/password.ts";
 import { CartModel } from "../modules/cart/cart.model.ts";
 import { ProductModel } from "../modules/products/products.model.ts";
 import { DEMO_USER_ID } from "../modules/users/users.constants.ts";
@@ -11,14 +12,18 @@ function imageFor(slug: string) {
   return `https://picsum.photos/seed/${slug}/600/600`;
 }
 
-// "The signed-in user" until sign-in exists (see users.constants.ts).
-const DEMO_USER = {
+// Local accounts with a public password: this script refuses to run in production.
+const DEMO_PASSWORD = "chowkly-demo";
+
+const DEMO_CUSTOMER = {
   _id: DEMO_USER_ID,
   name: "Asha Verma",
   email: "asha@example.com",
   phone: "9876543210",
   address: "12 MG Road, Indiranagar, Bengaluru 560038",
 };
+
+const DEMO_ADMIN = { name: "Demo Admin", email: "admin@example.com", role: "ADMIN" as const };
 
 const SAMPLE_PRODUCTS = [
   {
@@ -255,10 +260,15 @@ async function seed() {
     await ProductModel.deleteMany({});
     await ProductModel.insertMany(SAMPLE_PRODUCTS);
     await ProductModel.createIndexes();
-    await UserModel.deleteMany({ _id: DEMO_USER_ID });
-    await UserModel.create(DEMO_USER);
+    const passwordHash = await hashPassword(DEMO_PASSWORD);
+    await UserModel.deleteMany({ email: { $in: [DEMO_CUSTOMER.email, DEMO_ADMIN.email] } });
+    await UserModel.create({ ...DEMO_CUSTOMER, passwordHash });
+    await UserModel.create({ ...DEMO_ADMIN, passwordHash });
     await CartModel.deleteMany({ userId: DEMO_USER_ID });
-    console.info(`Seeded ${SAMPLE_PRODUCTS.length} products and the demo buyer`);
+    console.info(
+      `Seeded ${SAMPLE_PRODUCTS.length} products. Sign in with password ${DEMO_PASSWORD}:`,
+    );
+    console.info(`  customer ${DEMO_CUSTOMER.email} · admin ${DEMO_ADMIN.email}`);
   } catch (err) {
     console.error(err);
     process.exitCode = 1;

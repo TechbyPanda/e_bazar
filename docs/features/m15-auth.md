@@ -1,6 +1,6 @@
 # M15 — Sign up, sign in and roles
 
-Status: draft
+Status: in progress
 Requested: 2026-12-28 · "login authentication is pending, authorization is pending … they're going to be different roles"
 
 Mode: careful (accounts and access): a test per outcome.
@@ -74,7 +74,7 @@ carry `Authorization: Bearer <token>`.
 
 ### T1 — Accounts and sessions in the API
 
-- **Status:** todo · **Skill:** node-ts
+- **Status:** done · **Skill:** node-ts
 - **Goal:** sign up, sign in, sign out and `me` work in GraphiQL; the seed has a customer and an admin.
 - **Where:** `modules/auth/` (new), `modules/users/`, `graphql/context.ts`, `errors/`, `db/seed.ts`, `db/createAdmin.ts`
 - **Follow:** `modules/orders/`

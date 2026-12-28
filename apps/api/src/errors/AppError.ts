@@ -41,6 +41,20 @@ export class UnauthenticatedError extends AppError {
   }
 }
 
+export class InvalidCredentialsError extends AppError {
+  constructor(message: string) {
+    super(401, ERROR_CODES.INVALID_CREDENTIALS, message);
+    this.name = "InvalidCredentialsError";
+  }
+}
+
+export class EmailTakenError extends AppError {
+  constructor(message: string) {
+    super(409, ERROR_CODES.EMAIL_TAKEN, message);
+    this.name = "EmailTakenError";
+  }
+}
+
 export class OutOfStockError extends AppError {
   constructor(message: string) {
     super(409, ERROR_CODES.OUT_OF_STOCK, message);

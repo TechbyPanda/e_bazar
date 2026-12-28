@@ -1,0 +1,12 @@
+export const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+
+export const PASSWORD_MIN_LENGTH = 8;
+// Caps the work of hashing: without it, a huge "password" keeps the server busy.
+export const PASSWORD_MAX_LENGTH = 128;
+export const PASSWORD_MESSAGE = `must be ${PASSWORD_MIN_LENGTH} to ${PASSWORD_MAX_LENGTH} characters`;
+export const NAME_MAX_LENGTH = 80;
+export const EMAIL_MAX_LENGTH = 254;
+
+// The same for an unknown email and a wrong password, so signing in doesn't reveal who has an account.
+export const INVALID_CREDENTIALS_MESSAGE = "Wrong email or password";
+export const EMAIL_TAKEN_MESSAGE = "An account with this email already exists";

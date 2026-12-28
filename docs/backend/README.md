@@ -58,7 +58,7 @@ The replica set (not a plain server) is because orders and stock will need multi
 | `index.ts`    | Starts the server, connects MongoDB, handles graceful shutdown                                                       |
 | `app.ts`      | Builds the Express app (middleware, routes); tests import this                                                       |
 | `config/`     | `env.ts` (validated settings, the only reader of `process.env`), `db.ts`                                             |
-| `db/`         | `seed.ts`: sample data for local development                                                                         |
+| `db/`         | `seed.ts`: sample data for local development; `createAdmin.ts`: makes the admin account                              |
 | `constants/`  | Fixed values: body limit, DB retry and shutdown timeouts, list limit                                                 |
 | `errors/`     | `AppError` and subclasses; `errorCodes.ts` holds every error code                                                    |
 | `middleware/` | `validateQuery` / `validateParams` (Zod, 400), `notFound` (404), `errorHandler` (the only writer of error responses) |
@@ -100,6 +100,10 @@ Local values: copy `apps/api/.env.example` to `apps/api/.env`. Real environment 
 - Collections: `products` (name, description, `pricePaise` as a whole number, `imageUrl`, `stock`,
   timestamps; index `{ createdAt: -1, _id: -1 }` for newest first). Schema in
   `modules/products/products.model.ts`.
+- `npm run create-admin -w api` makes the account in `ADMIN_EMAIL` / `ADMIN_PASSWORD` an admin (creating it if needed).
+  Run it again to change the password; that also signs the account out everywhere. Works in production.
+- The seed also resets two local accounts, password `chowkly-demo`: `asha@example.com` (customer) and
+  `admin@example.com` (admin).
 - `npm run seed -w api` deletes every product and inserts 30 samples (placeholder images from
   picsum.photos). It connects once and fails fast if MongoDB is down; it refuses when `NODE_ENV` is
   `production`.

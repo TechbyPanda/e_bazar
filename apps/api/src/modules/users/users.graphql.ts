@@ -1,24 +1,32 @@
 import type { GraphqlContext } from "../../graphql/context.ts";
-import * as usersService from "./users.service.ts";
+import * as usersRepository from "./users.repository.ts";
 
 export const typeDefs = /* GraphQL */ `
+  enum Role {
+    CUSTOMER
+    ADMIN
+  }
+
   type User {
     id: ID!
     name: String!
     email: String!
-    phone: String!
-    address: String!
+    role: Role!
+    "null until known."
+    phone: String
+    "null until known."
+    address: String
   }
 
   extend type Query {
-    "The signed-in user (the demo buyer until sign-in exists)."
-    me: User!
+    "The signed-in user; null for a guest."
+    me: User
   }
 `;
 
 export const resolvers = {
   Query: {
     me: (_parent: unknown, _args: unknown, context: GraphqlContext) =>
-      usersService.requireUser(context.userId),
+      usersRepository.findUserById(context.userId),
   },
 };

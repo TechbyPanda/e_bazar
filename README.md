@@ -37,7 +37,7 @@ Next.js storefront. Progress is tracked in the [roadmap](docs/roadmap.md).
 npm install
 cp apps/api/.env.example apps/api/.env   # local settings for the API
 docker compose up -d --wait             # MongoDB 8 replica set on localhost:27017
-npm run seed -w api                     # 30 sample products (replaces existing ones)
+npm run seed -w api                     # 30 sample products (replaces existing ones), 2 demo accounts
 npm run dev                             # web on http://localhost:3000, API on http://localhost:4000
 ```
 

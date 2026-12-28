@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { emailSchema, passwordSchema } from "../modules/auth/auth.validator.ts";
 
 const NODE_ENVS = ["development", "test", "production"] as const;
 const PORT_MESSAGE = "must be a whole number between 1 and 65535";
@@ -17,6 +18,9 @@ const envSchema = z.object({
   MONGODB_URI: z
     .string({ error: "required" })
     .regex(MONGODB_URI_PATTERN, { error: "must start with mongodb:// or mongodb+srv://" }),
+  // Only for `npm run create-admin`.
+  ADMIN_EMAIL: emailSchema.optional(),
+  ADMIN_PASSWORD: passwordSchema.optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

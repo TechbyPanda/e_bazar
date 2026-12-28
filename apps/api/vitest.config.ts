@@ -10,6 +10,8 @@ export default defineConfig({
     // Only source tests: compiled copies in dist/ would otherwise run twice.
     include: ["src/**/*.test.ts"],
     // config/env.ts requires it and the app imports env.ts; tests use the in-memory DB, never this URI.
+    // Password hashing is slow on purpose, and the test files run side by side.
+    testTimeout: 20_000,
     env: { MONGODB_URI: "mongodb://unused-in-tests" },
   },
 });
