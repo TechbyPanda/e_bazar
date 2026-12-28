@@ -141,8 +141,10 @@ Covered: `formatPrice`, the products service, `ProductCard`. Async Server Compon
 ## M15 — Sign up, sign in and roles
 
 - **What works:** `/sign-up`, `/sign-in`, `Sign out`, and a cart and orders per person. A guest who presses
-  `Add to cart` or opens `/cart`, `/checkout` or an order signs in first, then returns there. The menu shows a guest
-  only `Products` and `Sign in`; signed in, it adds `My orders`, `Cart`, the account's email and `Sign out`.
+  `Add to cart` or opens `/cart`, `/checkout` or an order signs in first, then returns there.
+- **Header:** a guest sees `Products` and `Sign in`; a signed-in person sees `Products`, `Cart` and a profile icon with a
+  dropdown (name, email, `Profile`, `My orders`, `Sign out`). An admin reaches the dashboard from `/profile`, so the
+  shop's header stays the same for everyone.
 - **Sessions in the database, not JWT:** signing out works at once. Cost: one small read per request. The API returns a
   random token and stores only its hash; sessions end after 7 days.
 - **The cookie belongs to the web app** (`httpOnly`, `SameSite=Lax`, `Secure` in production). Next.js forwards the token;

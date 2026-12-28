@@ -25,6 +25,10 @@ Shared form pieces are in `components/ui`; the navbar, banner and product cards 
 - **Admin tiles:** muted label over a bold number on `--color-surface`; two per row on a phone, four on a wide screen.
 - **Admin tables:** a table from 64rem; below that, one card per row with the column names in the cells.
 
+- **Header:** one row, also at 360px: logo, `Products`, `Cart` (badge only when it isn't empty), then `Sign in` or the
+  profile icon. Nothing for staff goes here.
+- **Avatar:** the first letter of the name on `--color-primary`; 32px in the header, 64px on the profile page.
+- **Account menu:** 16rem surface under the profile icon; name and email, links, then `Sign out`, split by borders.
 - **ProductCard** (`features/products`): one link per card, on the name, stretched over the whole card
   (`::after`); keyboard focus draws the `--color-focus` ring around the card, hover underlines the name.
   Surface card with `--shadow` and `--radius`; square image; name

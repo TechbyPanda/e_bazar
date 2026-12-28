@@ -1,0 +1,28 @@
+.page {
+  padding: var(--space-8) var(--space-4);
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.retry {
+  min-height: 2.5rem;
+  padding: 0 var(--space-6);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+@media (min-width: 40rem) {
+  .page {
+    padding: var(--space-8);
+  }
+}

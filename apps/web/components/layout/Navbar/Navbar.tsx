@@ -3,10 +3,9 @@ import { connection } from "next/server";
 import { APP_NAME } from "@/constants/app";
 import { ROUTES } from "@/constants/routes";
 import { findCurrentUser } from "@/features/auth/auth.service";
-import { signOutAction } from "@/features/auth/auth.actions";
 import { AUTH_LABELS } from "@/features/auth/auth.constants";
+import { AccountMenu } from "@/features/auth/components/AccountMenu/AccountMenu";
 import { getCart } from "@/features/cart/cart.service";
-import { ORDER_LABELS } from "@/features/orders/orders.constants";
 import styles from "./Navbar.module.css";
 
 // The Navbar is on every page, including error pages, so a cart that fails to load must not break it:
@@ -44,53 +43,29 @@ export async function Navbar() {
               Products
             </Link>
           </li>
-          {user?.role === "ADMIN" && (
+          {/* A guest has no cart yet: "Add to cart" asks them to sign in first. */}
+          {user && (
             <li>
-              <Link href={ROUTES.admin} className={styles.link}>
-                {AUTH_LABELS.admin}
+              <Link href={ROUTES.cart} className={styles.link} aria-label={getCartLabel(cartCount)}>
+                Cart
+                {/* No badge for an empty cart, or when the count couldn't be loaded. */}
+                {!!cartCount && (
+                  <span className={styles.badge} aria-hidden="true">
+                    {cartCount}
+                  </span>
+                )}
               </Link>
             </li>
           )}
-          {/* A guest has no cart or orders yet, so those links would only lead to the sign-in page. */}
-          {user ? (
-            <>
-              <li>
-                <Link href={ROUTES.orders} className={styles.link}>
-                  {ORDER_LABELS.myOrders}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href={ROUTES.cart}
-                  className={styles.link}
-                  aria-label={getCartLabel(cartCount)}
-                >
-                  Cart
-                  {cartCount !== null && (
-                    <span className={styles.badge} aria-hidden="true">
-                      {cartCount}
-                    </span>
-                  )}
-                </Link>
-              </li>
-              <li className={styles.account} title={user.email}>
-                {user.email}
-              </li>
-              <li>
-                <form action={signOutAction}>
-                  <button type="submit" className={styles.link}>
-                    {AUTH_LABELS.signOut}
-                  </button>
-                </form>
-              </li>
-            </>
-          ) : (
-            <li>
+          <li>
+            {user ? (
+              <AccountMenu user={{ name: user.name, email: user.email }} />
+            ) : (
               <Link href={ROUTES.signIn} className={styles.link}>
                 {AUTH_LABELS.signIn}
               </Link>
-            </li>
-          )}
+            )}
+          </li>
         </ul>
       </nav>
     </header>

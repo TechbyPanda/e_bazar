@@ -37,21 +37,22 @@ Each component is a folder: `Name/Name.tsx` + `Name/Name.module.css`.
 
 ## Pages
 
-| Path                               | What                                                         | Status                  |
-| ---------------------------------- | ------------------------------------------------------------ | ----------------------- |
-| `/`                                | Home: banner, latest products, 12 per page (`?page=N`)       | done (M9, paged in M12) |
-| `/products`                        | All products, 12 per page, with search (`?q=`, `?page=N`)    | done (M18a)             |
-| `/products/<id>`                   | Product detail                                               | done (M12)              |
-| `/sign-in`                         | Sign in (`?next=` is the path to return to)                  | done (M15)              |
-| `/sign-up`                         | Create an account (`?next=` too)                             | done (M15)              |
-| `/cart`                            | Cart                                                         | done (M14)              |
-| `/checkout`                        | Delivery details, place order                                | done (M14)              |
-| `/orders`                          | My orders: newest first, 10 per page, with status            | done (M16)              |
-| `/orders/<id>`                     | A placed order                                               | done (M14)              |
-| `/admin`                           | Overview: orders, sales, products, customers, running low    | done (M16)              |
-| `/admin/products`, `/new`, `/<id>` | List, add and edit products; add stock; hide                 | done (M16)              |
-| `/admin/orders`                    | Everyone's orders (`?status=`), one button for the next step | done (M16)              |
-| `/admin/customers`                 | Customers and their number of orders                         | done (M16)              |
+| Path                               | What                                                                     | Status                  |
+| ---------------------------------- | ------------------------------------------------------------------------ | ----------------------- |
+| `/`                                | Home: banner, latest products, 12 per page (`?page=N`)                   | done (M9, paged in M12) |
+| `/products`                        | All products, 12 per page, with search (`?q=`, `?page=N`)                | done (M18a)             |
+| `/products/<id>`                   | Product detail                                                           | done (M12)              |
+| `/sign-in`                         | Sign in (`?next=` is the path to return to)                              | done (M15)              |
+| `/sign-up`                         | Create an account (`?next=` too)                                         | done (M15)              |
+| `/profile`                         | Name, email, links to My orders and (admin only) the dashboard, sign out | done (M15)              |
+| `/cart`                            | Cart                                                                     | done (M14)              |
+| `/checkout`                        | Delivery details, place order                                            | done (M14)              |
+| `/orders`                          | My orders: newest first, 10 per page, with status                        | done (M16)              |
+| `/orders/<id>`                     | A placed order                                                           | done (M14)              |
+| `/admin`                           | Overview: orders, sales, products, customers, running low                | done (M16)              |
+| `/admin/products`, `/new`, `/<id>` | List, add and edit products; add stock; hide                             | done (M16)              |
+| `/admin/orders`                    | Everyone's orders (`?status=`), one button for the next step             | done (M16)              |
+| `/admin/customers`                 | Customers and their number of orders                                     | done (M16)              |
 
 Every link path comes from `constants/routes.ts`; never hard-code a path in a component.
 
@@ -105,6 +106,10 @@ Two columns from 48rem, one below.
 | Not found | `Product not found` + `Back to products`, for unknown and malformed ids alike. Status 200 with `noindex` (a soft 404: the page streams because of the loading state; crawlers get the `noindex` meta up front) | `notFound()` → `not-found.tsx` → `ProductNotFound` |
 | Success   | The product as above                                                                                                                                                                                           | `ProductDetail`                                    |
 
+### Errors
+
+`app/error.tsx` shows a message and `Try again` for any page without its own error page.
+
 ### Accounts (`features/auth`)
 
 - **Session:** after `signIn` or `signUp`, the Server Action stores the API's token in the `session` cookie
@@ -114,8 +119,10 @@ Two columns from 48rem, one below.
 - **Failed sign-in:** one message above the button; the email stays, the password doesn't. The forms work without
   JavaScript.
 - **`?next=`:** `getSafePath` accepts only a path on this site; anything else becomes the home page.
-- **Pages that need an account** (`/cart`, `/checkout`, `/orders`, `/orders/<id>`) start with `requireSignIn(path)`; Server Actions use
+- **Pages that need an account** (`/profile`, `/cart`, `/checkout`, `/orders`, `/orders/<id>`) start with `requireSignIn(path)`; Server Actions use
   `redirectIfSignedOut`. Both go to `/sign-in?next=<path>`. From `Add to cart`, that is the product page.
+- **Profile icon** (`AccountMenu`): a native `popover`, so it opens without JavaScript, closes on `Escape` or a click
+  outside, and returns focus. Only closing it after a link is our code, because the header outlives the page change.
 - **Sign out:** ends the session in the API and deletes the cookie. If the API is down, the cookie still goes.
 
 ### Admin (`features/admin`, `app/admin`)

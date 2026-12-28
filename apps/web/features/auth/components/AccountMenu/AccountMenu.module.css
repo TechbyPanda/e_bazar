@@ -1,0 +1,83 @@
+/* 2.5rem target around a 2rem avatar */
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.trigger:hover {
+  background: var(--color-primary-tint);
+}
+
+/* A popover is placed against the page, not the button: just below the header, lined up with its right edge. */
+.menu {
+  position: absolute;
+  inset: calc(2.5rem + 2 * var(--space-2) + var(--space-1)) var(--space-4) auto auto;
+  width: 16rem;
+  max-width: calc(100vw - 2 * var(--space-4));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow);
+}
+
+.account {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.name,
+.email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  font-weight: var(--font-weight-medium);
+}
+
+.email {
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}
+
+.list {
+  padding: var(--space-2) 0;
+  list-style: none;
+}
+
+.signOut {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0 var(--space-4);
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.item:hover {
+  background: var(--color-primary-tint);
+}
+
+/* Inside the edge, so the menu doesn't cut the ring off. */
+.item:focus-visible {
+  outline-offset: -2px;
+}

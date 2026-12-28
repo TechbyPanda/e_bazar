@@ -46,6 +46,7 @@ When an item is done, delete its line.
 
 - Upload pictures instead of pasting links (storage such as Cloudinary or S3); today a linked picture can disappear.
 - Delete products, cancel or refund orders, sales by day or month (a chart), several admins, many sellers (M17).
+- Export orders and customers as CSV, with filters and progress for large lists.
 - A record of who changed stock, prices and orders.
 
 ## Cart, checkout and orders (from M14)
@@ -56,7 +57,7 @@ When an item is done, delete its line.
 - Checkout: field-by-field error messages (today the browser's required/pattern checks and one API
   message); structured address (city, state, pincode); save the edited address back to the user.
 - Payments, discounts, coupons, tax, shipping fee; cancel an order; emails.
-- Loading and error pages (`loading.tsx`, `error.tsx`) for `/cart` and `/checkout`; loading for `/orders`.
+- Loading pages (`loading.tsx`) for `/cart`, `/checkout`, `/orders` and `/profile`.
 - One shared not-found component (orders copy the product one's styles); `formatPrice` and `toErrorMessage`
   move to a shared folder (cart, checkout and orders import them across features).
 - Tests for the web pieces (AddToCartButton, CartItemRow, CheckoutForm) and the API's remaining error paths.

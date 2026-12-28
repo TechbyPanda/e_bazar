@@ -1,0 +1,84 @@
+/* Same page frame as the cart. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 48rem;
+  padding: var(--space-6) var(--space-4) var(--space-12);
+}
+
+.title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.links {
+  display: grid;
+  gap: var(--space-4);
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+.card:hover {
+  background: var(--color-primary-tint);
+}
+
+.cardTitle {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.signOut {
+  min-height: 2.5rem;
+  padding: 0 var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.signOut:hover {
+  background: var(--color-primary-tint);
+}
+
+@media (min-width: 40rem) {
+  .page {
+    padding: var(--space-8) var(--space-8) var(--space-12);
+  }
+
+  .links {
+    grid-template-columns: 1fr 1fr;
+  }
+}

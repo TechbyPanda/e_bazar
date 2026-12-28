@@ -1,0 +1,21 @@
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.small {
+  width: 2rem;
+  height: 2rem;
+}
+
+.large {
+  width: 4rem;
+  height: 4rem;
+  font-size: var(--font-size-xl);
+}
