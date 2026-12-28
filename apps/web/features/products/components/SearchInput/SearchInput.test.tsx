@@ -44,4 +44,12 @@ describe("SearchInput", () => {
 
     expect(onClear).toHaveBeenCalledOnce();
   });
+
+  it("calls onClear when Escape is pressed in the box", async () => {
+    const { onClear } = renderSearchInput("shoe");
+
+    await userEvent.type(screen.getByRole("searchbox"), "{Escape}");
+
+    expect(onClear).toHaveBeenCalledOnce();
+  });
 });

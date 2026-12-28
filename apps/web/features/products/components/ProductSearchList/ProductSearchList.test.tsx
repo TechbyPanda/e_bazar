@@ -47,4 +47,38 @@ describe("ProductSearchList", () => {
 
     expect(shownNames()).toEqual(["Red shoe", "Blue shoe", "Jute bag"]);
   });
+
+  it("returns focus to the search box after Clear", async () => {
+    render(<ProductSearchList products={PRODUCTS} />);
+    await userEvent.type(screen.getByRole("searchbox"), "shoe");
+
+    await userEvent.click(screen.getByRole("button", { name: SEARCH_LABELS.clear }));
+
+    expect(document.activeElement).toBe(screen.getByRole("searchbox"));
+  });
+
+  it("focuses the search box when / is pressed, without typing it", async () => {
+    render(<ProductSearchList products={PRODUCTS} />);
+
+    await userEvent.keyboard("/");
+
+    const input = screen.getByRole<HTMLInputElement>("searchbox");
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe("");
+  });
+
+  it("leaves / alone while the shopper types in another field", async () => {
+    render(
+      <>
+        <input aria-label="Phone" />
+        <ProductSearchList products={PRODUCTS} />
+      </>,
+    );
+    const phone = screen.getByRole<HTMLInputElement>("textbox", { name: "Phone" });
+
+    await userEvent.type(phone, "1/2");
+
+    expect(document.activeElement).toBe(phone);
+    expect(phone.value).toBe("1/2");
+  });
 });
