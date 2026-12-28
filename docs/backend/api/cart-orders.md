@@ -44,6 +44,8 @@ type Order {
   "COD (cash on delivery) or COUNTER (paid in the store)."
   paymentMethod: String!
   status: OrderStatus! # placed, shipped, delivered
+  channel: OrderChannel! # ONLINE, STORE
+  store: Store # who sold it: id, name; null for an online order
   "ISO 8601, UTC."
   createdAt: String!
 }

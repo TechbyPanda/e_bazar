@@ -8,8 +8,14 @@ import { advanceOrderArgsSchema, listOrdersArgsSchema } from "./orders.validator
 // The admin's side of orders. Every resolver here starts with requireAdmin.
 export const typeDefs = /* GraphQL */ `
   extend type Query {
-    "Admin only. Everyone's orders, newest first; status: only those. page ≥ 1, limit 1–50."
-    adminOrders(page: Int = 1, limit: Int = 20, status: OrderStatus): OrderPage!
+    "Admin only. Everyone's orders, newest first; the other arguments narrow the list. page ≥ 1, limit 1–50."
+    adminOrders(
+      page: Int = 1
+      limit: Int = 20
+      status: OrderStatus
+      channel: OrderChannel
+      storeId: ID
+    ): OrderPage!
   }
 
   extend type Mutation {

@@ -91,15 +91,30 @@ export function countOrdersOfUser(userId: string): Promise<number> {
   return OrderModel.countDocuments({ userId });
 }
 
-type StatusOption = { status?: OrderStatus | undefined };
+export type OrderFilter = {
+  status?: OrderStatus | undefined;
+  channel?: OrderChannel | undefined;
+  storeId?: string | undefined;
+};
+
+// Shared by the list and the count, so the pager's total always describes the listed orders.
+function buildOrderFilter({ status, channel, storeId }: OrderFilter) {
+  return {
+    ...(status && { status }),
+    ...(storeId && { storeId }),
+    ...(channel === "STORE" && { channel }),
+    // Not `channel: "ONLINE"`: orders from before stores existed have no channel.
+    ...(channel === "ONLINE" && { channel: { $ne: "STORE" as const } }),
+  };
+}
 
 // Everyone's orders, newest first: for the admin only.
 export async function listOrders({
   skip,
   limit,
-  status,
-}: StatusOption & { skip: number; limit: number }): Promise<Order[]> {
-  const docs = await OrderModel.find(status ? { status } : {})
+  ...filter
+}: OrderFilter & { skip: number; limit: number }): Promise<Order[]> {
+  const docs = await OrderModel.find(buildOrderFilter(filter))
     .sort({ createdAt: -1, _id: -1 })
     .skip(skip)
     .limit(limit)
@@ -107,8 +122,8 @@ export async function listOrders({
   return docs.map(toOrder);
 }
 
-export function countOrders({ status }: StatusOption = {}): Promise<number> {
-  return OrderModel.countDocuments(status ? { status } : {});
+export function countOrders(filter: OrderFilter = {}): Promise<number> {
+  return OrderModel.countDocuments(buildOrderFilter(filter));
 }
 
 export async function findOrderStatus(id: string): Promise<OrderStatus | null> {

@@ -7,6 +7,7 @@ import {
   disconnectTestDb,
   TEST_DB_HOOK_TIMEOUT_MS,
 } from "#test/testDb";
+import { StoreModel } from "#modules/stores/stores.model";
 import type { OrderStatus } from "./orders.constants.ts";
 import { OrderModel } from "./orders.model.ts";
 
@@ -83,6 +84,39 @@ describe("adminOrders", () => {
       ],
     });
     expect(shipped.body.data.adminOrders).toMatchObject({ total: 1, items: [{ name: "Second" }] });
+  });
+});
+
+describe("adminOrders, by where the order was placed", () => {
+  const BY_SOURCE =
+    "query ($channel: OrderChannel, $storeId: ID, $status: OrderStatus) { adminOrders(channel: $channel, storeId: $storeId, status: $status) { total items { name channel store { name } } } }";
+
+  async function createStoreOrder(name: string, store: string) {
+    const { _id } = await StoreModel.create({ name: store });
+    await OrderModel.updateOne(
+      { _id: await createOrder(name, "delivered") },
+      { $set: { channel: "STORE", storeId: _id } },
+    );
+    return _id.toString();
+  }
+
+  it("tells online orders and each store's apart", async () => {
+    await createOrder("Asha");
+    // As saved before stores existed.
+    await OrderModel.collection.updateOne({ name: "Asha" }, { $unset: { channel: "" } });
+    const mumbaiId = await createStoreOrder("Ravi", "Mumbai");
+    await createStoreOrder("Meera", "Delhi");
+    const list = async (variables: Record<string, unknown>) =>
+      (await postGraphql(BY_SOURCE, variables, admin.token)).body.data.adminOrders;
+
+    const asha = { name: "Asha", channel: "ONLINE", store: null };
+    const ravi = { name: "Ravi", channel: "STORE", store: { name: "Mumbai" } };
+    const meera = { name: "Meera", channel: "STORE", store: { name: "Delhi" } };
+    expect(await list({})).toEqual({ total: 3, items: [meera, ravi, asha] });
+    expect(await list({ channel: "ONLINE" })).toEqual({ total: 1, items: [asha] });
+    expect(await list({ channel: "STORE" })).toEqual({ total: 2, items: [meera, ravi] });
+    expect(await list({ storeId: mumbaiId })).toEqual({ total: 1, items: [ravi] });
+    expect(await list({ storeId: mumbaiId, status: "placed" })).toEqual({ total: 0, items: [] });
   });
 });
 

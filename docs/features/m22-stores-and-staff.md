@@ -16,7 +16,7 @@ and what was sold in each store.
       `Add to Ravi's cart`.
 - [x] A walk-in ends when its order is placed, or when staff close it because the customer left. Its cart can't be used again.
 - [x] A store can't open or change another store's walk-ins.
-- [ ] `/admin/orders` shows `Online` or the store's name on each order, and can filter by it.
+- [x] `/admin/orders` shows `Online` or the store's name on each order, and can filter by it.
 - [ ] `/analytics` shows sales, number of orders and average order for 7, 30 or 90 days, split into online and each store, with
       sales per day and the best-selling products.
 - [ ] Analytics can't open `/admin`, and store staff can open neither. The API refuses them too.
@@ -89,7 +89,7 @@ and what was sold in each store.
 
 ### T3 — Online and store orders apart
 
-- **Status:** todo
+- **Status:** done
 - **Skill:** node-ts + react-ts
 - **Goal:** The admin sees where each order came from and filters by it.
 - **Where:** `modules/orders/*`, web `app/admin/orders`, `OrderTable`, `OrderFilter`

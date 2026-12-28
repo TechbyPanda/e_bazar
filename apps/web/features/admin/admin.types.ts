@@ -9,6 +9,8 @@ export type AdminProduct = Pick<
 export type AdminOrder = Omit<Order, "items"> & {
   /** ISO 8601, UTC. */
   createdAt: string;
+  /** The store that sold it; null for an online order. */
+  store: { name: string } | null;
   items: Pick<OrderItem, "productId" | "name" | "quantity">[];
 };
 

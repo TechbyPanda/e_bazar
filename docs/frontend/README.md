@@ -37,24 +37,24 @@ Each component is a folder: `Name/Name.tsx` + `Name/Name.module.css`.
 
 ## Pages
 
-| Path                                    | What                                                                     | Status                  |
-| --------------------------------------- | ------------------------------------------------------------------------ | ----------------------- |
-| `/`                                     | Home: banner, latest products, 12 per page (`?page=N`)                   | done (M9, paged in M12) |
-| `/products`                             | All products, 12 per page, with search (`?q=`, `?page=N`)                | done (M18a)             |
-| `/products/<id>`                        | Product detail                                                           | done (M12)              |
-| `/sign-in`                              | Sign in (`?next=` is the path to return to)                              | done (M15)              |
-| `/sign-up`                              | Create an account (`?next=` too)                                         | done (M15)              |
-| `/profile`                              | Name, email, links to My orders and (admin only) the dashboard, sign out | done (M15)              |
-| `/cart`                                 | Cart                                                                     | done (M14)              |
-| `/checkout`                             | Delivery details, place order                                            | done (M14)              |
-| `/orders`                               | My orders: newest first, 10 per page, with status                        | done (M16)              |
-| `/orders/<id>`                          | A placed order                                                           | done (M14)              |
-| `/walk-ins`                             | Store staff: add, choose or close a customer being served (`?next=`)     | done (M22)              |
-| `/admin`                                | Overview: orders, sales, products, customers, running low                | done (M16)              |
-| `/admin/products`, `/new`, `/<id>`      | List, add and edit products; add stock; hide                             | done (M16)              |
-| `/admin/orders`                         | Everyone's orders (`?status=`), one button for the next step             | done (M16)              |
-| `/admin/customers`                      | Customers and their number of orders                                     | done (M16)              |
-| `/admin/stores`, `/new`, `/new-analyst` | Stores and their logins (add, turn off); analytics accounts              | done (M22)              |
+| Path                                    | What                                                                                           | Status                  |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------- |
+| `/`                                     | Home: banner, latest products, 12 per page (`?page=N`)                                         | done (M9, paged in M12) |
+| `/products`                             | All products, 12 per page, with search (`?q=`, `?page=N`)                                      | done (M18a)             |
+| `/products/<id>`                        | Product detail                                                                                 | done (M12)              |
+| `/sign-in`                              | Sign in (`?next=` is the path to return to)                                                    | done (M15)              |
+| `/sign-up`                              | Create an account (`?next=` too)                                                               | done (M15)              |
+| `/profile`                              | Name, email, links to My orders and (admin only) the dashboard, sign out                       | done (M15)              |
+| `/cart`                                 | Cart                                                                                           | done (M14)              |
+| `/checkout`                             | Delivery details, place order                                                                  | done (M14)              |
+| `/orders`                               | My orders: newest first, 10 per page, with status                                              | done (M16)              |
+| `/orders/<id>`                          | A placed order                                                                                 | done (M14)              |
+| `/walk-ins`                             | Store staff: add, choose or close a customer being served (`?next=`)                           | done (M22)              |
+| `/admin`                                | Overview: orders, sales, products, customers, running low                                      | done (M16)              |
+| `/admin/products`, `/new`, `/<id>`      | List, add and edit products; add stock; hide                                                   | done (M16)              |
+| `/admin/orders`                         | Everyone's orders (`?status=`, `?source=online` or a store's id), one button for the next step | done (M16)              |
+| `/admin/customers`                      | Customers and their number of orders                                                           | done (M16)              |
+| `/admin/stores`, `/new`, `/new-analyst` | Stores and their logins (add, turn off); analytics accounts                                    | done (M22)              |
 
 Every link path comes from `constants/routes.ts`; never hard-code a path in a component.
 

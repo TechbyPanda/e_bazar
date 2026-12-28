@@ -3,6 +3,7 @@ import { listProductsQuerySchema, productIdSchema } from "#modules/products/prod
 import {
   ADDRESS_MAX_LENGTH,
   NAME_MAX_LENGTH,
+  ORDER_CHANNELS,
   ORDER_STATUSES,
   PHONE_PATTERN,
 } from "./orders.constants.ts";
@@ -29,9 +30,14 @@ export const orderIdArgsSchema = z.strictObject({ id: z.string() });
 
 const orderStatusSchema = z.enum(ORDER_STATUSES);
 
-// Same paging rules as the products list. null means every status.
+// Same paging rules as the products list. null means every one.
 export const listOrdersArgsSchema = listProductsQuerySchema.extend({
   status: orderStatusSchema.nullish().transform((status) => status ?? undefined),
+  channel: z
+    .enum(ORDER_CHANNELS)
+    .nullish()
+    .transform((channel) => channel ?? undefined),
+  storeId: productIdSchema.nullish().transform((storeId) => storeId ?? undefined),
 });
 
 export const advanceOrderArgsSchema = z.strictObject({

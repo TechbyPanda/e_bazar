@@ -16,6 +16,11 @@ export const typeDefs = /* GraphQL */ `
     delivered
   }
 
+  enum OrderChannel {
+    ONLINE
+    STORE
+  }
+
   type OrderItem {
     productId: ID!
     name: String!
@@ -36,6 +41,9 @@ export const typeDefs = /* GraphQL */ `
     "COD (cash on delivery) or COUNTER (paid in the store)."
     paymentMethod: String!
     status: OrderStatus!
+    channel: OrderChannel!
+    "The store that sold it; null for an online order."
+    store: Store
     "ISO 8601, UTC."
     createdAt: String!
   }
@@ -75,6 +83,13 @@ export function toGraphqlOrder(order: Order) {
 }
 
 export const resolvers = {
+  Order: {
+    store: async ({ storeId }: Order, _args: unknown, context: GraphqlContext) => {
+      if (!storeId) return null;
+      const stores = await context.loadStores();
+      return stores.find((store) => store.id === storeId) ?? null;
+    },
+  },
   Query: {
     order: async (_parent: unknown, args: unknown, context: GraphqlContext) => {
       const user = requireUser(context.user);

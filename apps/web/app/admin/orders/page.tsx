@@ -5,6 +5,7 @@ import { OrderFilter } from "@/features/admin/components/OrderFilter/OrderFilter
 import { OrderTable } from "@/features/admin/components/OrderTable/OrderTable";
 import styles from "@/features/admin/styles/admin.module.css";
 import { getAdminMetadata } from "@/features/admin/utils/getAdminMetadata";
+import { parseSourceParam } from "@/features/admin/utils/parseSourceParam";
 import { parseStatusParam } from "@/features/admin/utils/parseStatusParam";
 import { requireAdminPage } from "@/features/auth/auth.service";
 import { parsePageParam } from "@/features/products/utils/parsePageParam";
@@ -13,16 +14,17 @@ export const generateMetadata = () => getAdminMetadata(ADMIN_LABELS.orders);
 
 export default async function AdminOrdersPage({ searchParams }: PageProps<"/admin/orders">) {
   await requireAdminPage(ROUTES.adminOrders);
-  const { page: pageParam, status: statusParam } = await searchParams;
-  const page = parsePageParam(pageParam);
-  const status = parseStatusParam(statusParam);
+  const params = await searchParams;
+  const page = parsePageParam(params.page);
+  const status = parseStatusParam(params.status);
+  const source = parseSourceParam(params.source);
 
   return (
     <main className={styles.page}>
       <h1 className={styles.title}>{ADMIN_LABELS.orders}</h1>
-      <OrderFilter status={status} />
-      <Suspense key={`${status}-${page}`} fallback={<p>{ADMIN_LABELS.loading}</p>}>
-        <OrderTable page={page} status={status} />
+      <OrderFilter status={status} source={source} />
+      <Suspense key={`${status}-${source}-${page}`} fallback={<p>{ADMIN_LABELS.loading}</p>}>
+        <OrderTable page={page} status={status} source={source} />
       </Suspense>
     </main>
   );

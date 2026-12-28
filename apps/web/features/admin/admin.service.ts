@@ -19,7 +19,7 @@ const CUSTOMERS_QUERY =
   "query AdminCustomers($page: Int!) { adminCustomers(page: $page) { page total totalPages items { id name email createdAt orderCount } } }";
 const PRODUCTS_QUERY = `query AdminProducts($page: Int!, $search: String) { adminProducts(page: $page, search: $search) { page total totalPages items { ${PRODUCT_FIELDS} } } }`;
 const ORDERS_QUERY =
-  "query AdminOrders($page: Int!, $status: OrderStatus) { adminOrders(page: $page, status: $status) { page total totalPages items { id createdAt status totalPaise name phone address items { productId name quantity } } } }";
+  "query AdminOrders($page: Int!, $status: OrderStatus, $channel: OrderChannel, $storeId: ID) { adminOrders(page: $page, status: $status, channel: $channel, storeId: $storeId) { page total totalPages items { id createdAt status totalPaise name phone address store { name } items { productId name quantity } } } }";
 const ADVANCE_ORDER_MUTATION =
   "mutation AdvanceOrder($id: ID!, $to: OrderStatus!) { advanceOrder(id: $id, to: $to) { id } }";
 const PRODUCT_QUERY = `query AdminProduct($id: ID!) { adminProduct(id: $id) { ${PRODUCT_FIELDS} } }`;
@@ -48,7 +48,9 @@ export async function getAdminCustomers(page: number): Promise<Page<AdminCustome
 
 export async function getAdminOrders(variables: {
   page: number;
-  status?: OrderStatus;
+  status?: OrderStatus | undefined;
+  channel?: string;
+  storeId?: string;
 }): Promise<Page<AdminOrder>> {
   const data = await postGraphql<{ adminOrders: Page<AdminOrder> }>(
     "admin orders",

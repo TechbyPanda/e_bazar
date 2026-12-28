@@ -63,12 +63,16 @@ export const ADMIN_PRODUCT_LABELS = {
 } as const;
 
 export const ADMIN_ORDER_LABELS = {
-  filter: "Show orders",
+  filter: "Show orders by status",
+  sourceFilter: "Show orders by where they were placed",
+  everywhere: "Everywhere",
+  online: "Online",
   all: "All",
   empty: "No orders yet.",
-  emptyStatus: "No orders with this status.",
+  noMatch: "No orders match these filters.",
   date: "Date",
-  customer: "Deliver to",
+  source: "Placed in",
+  customer: "Customer",
   items: "Items",
   total: "Total",
   status: "Status",

@@ -24,7 +24,7 @@ import {
   wrongStepMessage,
   type OrderStatus,
 } from "./orders.constants.ts";
-import type { NewOrder, Order, OrderItem } from "./orders.repository.ts";
+import type { NewOrder, Order, OrderFilter, OrderItem } from "./orders.repository.ts";
 import * as ordersRepository from "./orders.repository.ts";
 import type { DeliveryDetails } from "./orders.validator.ts";
 
@@ -143,15 +143,11 @@ export async function listOrdersOfUser(
 export async function listOrders({
   page,
   limit,
-  status,
-}: {
-  page: number;
-  limit: number;
-  status?: OrderStatus | undefined;
-}): Promise<Page<Order>> {
+  ...filter
+}: OrderFilter & { page: number; limit: number }): Promise<Page<Order>> {
   const [items, total] = await Promise.all([
-    ordersRepository.listOrders({ skip: (page - 1) * limit, limit, status }),
-    ordersRepository.countOrders({ status }),
+    ordersRepository.listOrders({ skip: (page - 1) * limit, limit, ...filter }),
+    ordersRepository.countOrders(filter),
   ]);
   return { items, page, limit, total, totalPages: Math.ceil(total / limit) };
 }

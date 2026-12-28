@@ -1,30 +1,73 @@
 import Link from "next/link";
 import { ROUTES } from "@/constants/routes";
-import { ADMIN_ORDER_LABELS } from "@/features/admin/admin.constants";
+import { ADMIN_ORDER_LABELS as LABELS } from "@/features/admin/admin.constants";
 import adminStyles from "@/features/admin/styles/admin.module.css";
+import { ONLINE_SOURCE } from "@/features/admin/utils/parseSourceParam";
 import { ORDER_STATUSES } from "@/features/admin/utils/parseStatusParam";
 import { ORDER_LABELS } from "@/features/orders/orders.constants";
 import type { OrderStatus } from "@/features/orders/orders.types";
 import { FIRST_PAGE } from "@/features/products/products.constants";
 import { getPageHref } from "@/features/products/utils/getPageHref";
+import { getStores } from "@/features/staff/staff.service";
 import styles from "./OrderFilter.module.css";
 
-export function OrderFilter({ status: current }: { status?: OrderStatus }) {
+type Filter = { status?: OrderStatus | undefined; source?: string | undefined };
+
+type FilterRowProps = {
+  label: string;
+  options: { name: string; filter: Filter; isCurrent: boolean }[];
+};
+
+function FilterRow({ label, options }: FilterRowProps) {
   return (
-    <nav aria-label={ADMIN_ORDER_LABELS.filter}>
+    <nav aria-label={label}>
       <ul className={styles.list}>
-        {[undefined, ...ORDER_STATUSES].map((status) => (
-          <li key={status ?? "all"}>
+        {options.map(({ name, filter, isCurrent }) => (
+          <li key={name}>
             <Link
-              href={getPageHref(FIRST_PAGE, ROUTES.adminOrders, { status })}
-              aria-current={status === current ? "page" : undefined}
-              className={status === current ? adminStyles.primary : adminStyles.secondary}
+              href={getPageHref(FIRST_PAGE, ROUTES.adminOrders, filter)}
+              aria-current={isCurrent ? "page" : undefined}
+              className={isCurrent ? adminStyles.primary : adminStyles.secondary}
             >
-              {status ? ORDER_LABELS.status[status] : ADMIN_ORDER_LABELS.all}
+              {name}
             </Link>
           </li>
         ))}
       </ul>
     </nav>
+  );
+}
+
+// Changing one row keeps the choice in the other.
+export async function OrderFilter({ status, source }: Filter) {
+  const stores = await getStores();
+  const sources = [
+    { name: LABELS.everywhere, value: undefined },
+    { name: LABELS.online, value: ONLINE_SOURCE },
+    ...stores.map((store) => ({ name: store.name, value: store.id })),
+  ];
+
+  return (
+    <div className={styles.filters}>
+      <FilterRow
+        label={LABELS.filter}
+        options={[undefined, ...ORDER_STATUSES].map((value) => ({
+          name: value ? ORDER_LABELS.status[value] : LABELS.all,
+          filter: { status: value, source },
+          isCurrent: value === status,
+        }))}
+      />
+      {/* Without stores, every order is an online one. */}
+      {stores.length > 0 && (
+        <FilterRow
+          label={LABELS.sourceFilter}
+          options={sources.map(({ name, value }) => ({
+            name,
+            filter: { status, source: value },
+            isCurrent: value === source,
+          }))}
+        />
+      )}
+    </div>
   );
 }

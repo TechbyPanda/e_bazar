@@ -6,15 +6,15 @@ GraphQL only (`POST /graphql`). Every operation here needs an admin (`Authorizat
 
 ## Queries
 
-| Query            | Arguments                 | Answers                                                                                                                                                        |
-| ---------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `adminSummary`   | none                      | `orderCount`, `salesPaise` (a `Float`: it can outgrow `Int`), `productCount` (without hidden ones), `customerCount`, `lowStock` (5 units or fewer, at most 10) |
-| `adminProducts`  | `page`, `limit`, `search` | A page of `AdminProduct`, hidden ones included                                                                                                                 |
-| `adminProduct`   | `id`                      | `AdminProduct`, or null                                                                                                                                        |
-| `adminOrders`    | `page`, `limit`, `status` | A page of everyone's `Order`s, newest first                                                                                                                    |
-| `adminCustomers` | `page`, `limit`           | A page of customers with `orderCount`; never a password hash                                                                                                   |
-| `stores`         | none                      | Every store by name: `isActive` and the `email` its staff sign in with                                                                                         |
-| `analyticsUsers` | none                      | The accounts with the analytics role                                                                                                                           |
+| Query            | Arguments                                       | Answers                                                                                                                                                        |
+| ---------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `adminSummary`   | none                                            | `orderCount`, `salesPaise` (a `Float`: it can outgrow `Int`), `productCount` (without hidden ones), `customerCount`, `lowStock` (5 units or fewer, at most 10) |
+| `adminProducts`  | `page`, `limit`, `search`                       | A page of `AdminProduct`, hidden ones included                                                                                                                 |
+| `adminProduct`   | `id`                                            | `AdminProduct`, or null                                                                                                                                        |
+| `adminOrders`    | `page`, `limit`, `status`, `channel`, `storeId` | A page of everyone's `Order`s, newest first. `channel`: `ONLINE` or `STORE`; `storeId`: one store's                                                            |
+| `adminCustomers` | `page`, `limit`                                 | A page of customers with `orderCount`; never a password hash                                                                                                   |
+| `stores`         | none                                            | Every store by name: `isActive` and the `email` its staff sign in with                                                                                         |
+| `analyticsUsers` | none                                            | The accounts with the analytics role                                                                                                                           |
 
 Paging is the same as `productPage`: `page` from 1, `limit` 1–50 (default 20).
 
