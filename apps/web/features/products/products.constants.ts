@@ -23,8 +23,14 @@ export const PAGER_LABELS = {
 // The search text's name in the URL: /products?q=shoe.
 export const SEARCH_PARAM = "q";
 
+// The API rejects a longer search (SEARCH_MAX_LENGTH in apps/api).
+export const SEARCH_MAX_LENGTH = 100;
+
 export const SEARCH_LABELS = {
   input: "Search products",
+  all: "Search all products",
+  submit: "Search",
+  results: (search: string) => `Results for “${search}”`,
   clear: "Clear search",
   found: (count: number) => `${count} ${count === 1 ? "product" : "products"} found`,
   noMatch: (query: string) => `No products match “${query}”.`,

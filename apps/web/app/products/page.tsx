@@ -2,21 +2,29 @@ import { Suspense } from "react";
 import { ROUTES } from "@/constants/routes";
 import { ProductGrid } from "@/features/products/components/ProductGrid/ProductGrid";
 import { ProductGridSkeleton } from "@/features/products/components/ProductGridSkeleton/ProductGridSkeleton";
+import { ProductSearchForm } from "@/features/products/components/ProductSearchForm/ProductSearchForm";
 import { ProductsError } from "@/features/products/components/ProductsError/ProductsError";
 import { ProductsSection } from "@/features/products/components/ProductsSection/ProductsSection";
-import { PRODUCTS_SECTION_TITLES } from "@/features/products/products.constants";
+import { PRODUCTS_SECTION_TITLES, SEARCH_LABELS } from "@/features/products/products.constants";
 import { parsePageParam } from "@/features/products/utils/parsePageParam";
+import { parseSearchParam } from "@/features/products/utils/parseSearchParam";
 
 export default async function ProductsPage({ searchParams }: PageProps<"/products">) {
-  const page = parsePageParam((await searchParams).page);
+  const { page: pageParam, q } = await searchParams;
+  const page = parsePageParam(pageParam);
+  const search = parseSearchParam(q);
+  const title = search ? SEARCH_LABELS.results(search) : PRODUCTS_SECTION_TITLES.all;
+
+  const grid = (
+    <ProductGrid page={page} basePath={ROUTES.products} search={search} showSummary isSearchable />
+  );
 
   return (
     <main>
-      <ProductsSection title={PRODUCTS_SECTION_TITLES.all} headingLevel={1}>
+      <ProductsSection title={title} headingLevel={1}>
+        <ProductSearchForm search={search} />
         <ProductsError>
-          <Suspense fallback={<ProductGridSkeleton />}>
-            <ProductGrid page={page} basePath={ROUTES.products} showSummary isSearchable />
-          </Suspense>
+          {search ? grid : <Suspense fallback={<ProductGridSkeleton />}>{grid}</Suspense>}
         </ProductsError>
       </ProductsSection>
     </main>

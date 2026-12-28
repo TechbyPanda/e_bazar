@@ -15,6 +15,7 @@
 
 .empty {
   color: var(--color-muted);
+  overflow-wrap: anywhere;
 }
 
 /* globals.css removes link styling; this inline link needs it back to read as a link. */

@@ -4,7 +4,7 @@ import { Pager } from "@/features/products/components/Pager/Pager";
 import { ProductList } from "@/features/products/components/ProductList/ProductList";
 import { ProductSearchList } from "@/features/products/components/ProductSearchList/ProductSearchList";
 import { ResultsSummary } from "@/features/products/components/ResultsSummary/ResultsSummary";
-import { FIRST_PAGE } from "@/features/products/products.constants";
+import { FIRST_PAGE, SEARCH_LABELS } from "@/features/products/products.constants";
 import { getProductPage } from "@/features/products/products.service";
 import { getPageHref } from "@/features/products/utils/getPageHref";
 import styles from "./ProductGrid.module.css";
@@ -12,6 +12,8 @@ import styles from "./ProductGrid.module.css";
 type ProductGridProps = {
   page: number;
   basePath: string;
+  /** Lists only the products whose name contains it. */
+  search?: string;
   /** Shows "Showing 13–24 of 40 products" above the grid. */
   showSummary?: boolean;
   /** Adds a search box that filters this page's products. */
@@ -21,12 +23,13 @@ type ProductGridProps = {
 export async function ProductGrid({
   page,
   basePath,
+  search,
   showSummary = false,
   isSearchable = false,
 }: ProductGridProps) {
   // Render per request, so `next build` never calls the API.
   await connection();
-  const productPage = await getProductPage({ page });
+  const productPage = await getProductPage({ page, search });
 
   if (productPage.items.length === 0 && productPage.total > 0) {
     return (
@@ -34,6 +37,17 @@ export async function ProductGrid({
         This page doesn&apos;t exist.{" "}
         <Link href={getPageHref(FIRST_PAGE, basePath)} className={styles.link}>
           Go to the first page
+        </Link>
+      </p>
+    );
+  }
+
+  if (productPage.items.length === 0 && search) {
+    return (
+      <p className={styles.empty}>
+        {SEARCH_LABELS.noMatch(search)}{" "}
+        <Link href={basePath} className={styles.link}>
+          {SEARCH_LABELS.clear}
         </Link>
       </p>
     );
