@@ -6,6 +6,7 @@ import { ProductsError } from "@/features/products/components/ProductsError/Prod
 import { ProductsSection } from "@/features/products/components/ProductsSection/ProductsSection";
 import { PRODUCTS_SECTION_TITLES } from "@/features/products/products.constants";
 import { parsePageParam } from "@/features/products/utils/parsePageParam";
+import { ROUTES } from "@/constants/routes";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const page = parsePageParam((await searchParams).page);
@@ -16,7 +17,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <ProductsSection title={PRODUCTS_SECTION_TITLES.latest}>
         <ProductsError>
           <Suspense fallback={<ProductGridSkeleton />}>
-            <ProductGrid page={page} />
+            <ProductGrid page={page} basePath={ROUTES.home} />
           </Suspense>
         </ProductsError>
       </ProductsSection>

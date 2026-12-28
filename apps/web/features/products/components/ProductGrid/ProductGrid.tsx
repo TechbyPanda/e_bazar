@@ -7,9 +7,12 @@ import { getProductPage } from "@/features/products/products.service";
 import { getPageHref } from "@/features/products/utils/getPageHref";
 import styles from "./ProductGrid.module.css";
 
-const FIRST_PAGE_HREF = getPageHref(FIRST_PAGE);
+type ProductGridProps = {
+  page: number;
+  basePath: string;
+};
 
-export async function ProductGrid({ page }: { page: number }) {
+export async function ProductGrid({ page, basePath }: ProductGridProps) {
   // Render per request, so `next build` never calls the API.
   await connection();
   const productPage = await getProductPage(page);
@@ -18,7 +21,7 @@ export async function ProductGrid({ page }: { page: number }) {
     return (
       <p className={styles.empty}>
         This page doesn&apos;t exist.{" "}
-        <Link href={FIRST_PAGE_HREF} className={styles.link}>
+        <Link href={getPageHref(FIRST_PAGE, basePath)} className={styles.link}>
           Go to the first page
         </Link>
       </p>
@@ -38,7 +41,7 @@ export async function ProductGrid({ page }: { page: number }) {
           </li>
         ))}
       </ul>
-      <Pager page={productPage.page} totalPages={productPage.totalPages} />
+      <Pager page={productPage.page} totalPages={productPage.totalPages} basePath={basePath} />
     </div>
   );
 }

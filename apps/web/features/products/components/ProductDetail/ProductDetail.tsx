@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Product } from "@repo/shared";
+import { ROUTES } from "@/constants/routes";
 import { FIRST_PAGE, PRODUCT_DETAIL_LABELS } from "@/features/products/products.constants";
 import { formatPrice } from "@/features/products/utils/formatPrice";
 import { getPageHref } from "@/features/products/utils/getPageHref";
@@ -10,7 +11,7 @@ import styles from "./ProductDetail.module.css";
 // Matches the layout below: full width on small screens, half from 48rem.
 const IMAGE_SIZES = "(min-width: 48rem) 50vw, 100vw";
 
-const BACK_HREF = getPageHref(FIRST_PAGE);
+const BACK_HREF = getPageHref(FIRST_PAGE, ROUTES.home);
 
 type ProductDetailProps = {
   product: Pick<Product, "name" | "description" | "pricePaise" | "imageUrl" | "stock">;

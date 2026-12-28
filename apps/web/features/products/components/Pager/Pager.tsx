@@ -7,9 +7,10 @@ import styles from "./Pager.module.css";
 type PagerProps = {
   page: number;
   totalPages: number;
+  basePath: string;
 };
 
-function PagerItem({ item, page }: { item: PageItem; page: number }) {
+function PagerItem({ item, page, basePath }: { item: PageItem; page: number; basePath: string }) {
   if (item === ELLIPSIS) {
     return <span className={styles.ellipsis}>…</span>;
   }
@@ -21,14 +22,14 @@ function PagerItem({ item, page }: { item: PageItem; page: number }) {
     );
   }
   return (
-    <Link href={getPageHref(item)} aria-label={`Page ${item}`} className={styles.item}>
+    <Link href={getPageHref(item, basePath)} aria-label={`Page ${item}`} className={styles.item}>
       {item}
     </Link>
   );
 }
 
 // Plain links rendered on the server: every page has its own URL and the pager works without JavaScript.
-export function Pager({ page, totalPages }: PagerProps) {
+export function Pager({ page, totalPages, basePath }: PagerProps) {
   if (totalPages <= FIRST_PAGE) return null;
 
   const items = getPageItems(page, totalPages);
@@ -38,7 +39,7 @@ export function Pager({ page, totalPages }: PagerProps) {
       <ul className={styles.list}>
         {page > FIRST_PAGE && (
           <li>
-            <Link href={getPageHref(page - 1)} rel="prev" className={styles.step}>
+            <Link href={getPageHref(page - 1, basePath)} rel="prev" className={styles.step}>
               {PAGER_LABELS.previous}
             </Link>
           </li>
@@ -46,12 +47,12 @@ export function Pager({ page, totalPages }: PagerProps) {
         {items.map((item, index) => (
           // Two ellipses can appear, so the position keeps their keys unique.
           <li key={item === ELLIPSIS ? `${ELLIPSIS}-${index}` : item}>
-            <PagerItem item={item} page={page} />
+            <PagerItem item={item} page={page} basePath={basePath} />
           </li>
         ))}
         {page < totalPages && (
           <li>
-            <Link href={getPageHref(page + 1)} rel="next" className={styles.step}>
+            <Link href={getPageHref(page + 1, basePath)} rel="next" className={styles.step}>
               {PAGER_LABELS.next}
             </Link>
           </li>
