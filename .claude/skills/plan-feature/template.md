@@ -14,8 +14,8 @@ Requested: <date> · <the user's request, in their words>
 <GraphQL types + query/mutation, or `<METHOD> /api/v1/<path>`: inputs, output, errors. "None" if none.>
 
 ## Screens
-<A few lines per new or changed screen: what it shows, actions, loading/empty/error. A wireframe only for a
-new, non-obvious layout. "None" if no UI.>
+<A few lines per new or changed screen: what it shows, actions, loading/empty/error, and what a
+guest, a signed-in user and an admin each see. A wireframe only for a new, non-obvious layout. "None" if no UI.>
 
 ## Data changes
 <New fields/collections. "None" if none.>

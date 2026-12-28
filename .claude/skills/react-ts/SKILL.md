@@ -197,6 +197,8 @@ Run `git diff <base-branch>` and read every line as the reviewer:
 - [ ] No redundant state; every `useEffect` justified; no state synced by effects.
 - [ ] Fixed value sets are unions; no needless `?.`; no `any`.
 - [ ] Loading, error and empty states handled; a failed main-data load is shown to the user.
+- [ ] Checked as each kind of visitor (guest, signed-in user, admin): each sees only what they can use
+  ([ui.md](ui.md), section 6).
 - [ ] No "just in case" fallbacks on API data.
 - [ ] Helpers that use no props/state live outside the component; functions an effect calls are in
   `useCallback`.
@@ -221,3 +223,5 @@ Run `git diff <base-branch>` and read every line as the reviewer:
   real problems in `docs/journal/` (why: lessons learned lived only in chat).
 - 2026-12-28: When a ticket lists tests, write them, even in a first version; "fast first" only decides when the
   ticket says nothing about tests (why: the skill said to skip tests that the tickets required).
+- 2026-12-28: Build the small things users expect together with the screen (`ui.md`, section 6), not as a later
+  ticket (why: guests were shown a Cart link they couldn't use, and nothing showed which account was signed in).

@@ -54,7 +54,24 @@ there is no spec and the screen is new, ask before designing it (purpose, data, 
   jargon or error codes shown to users. All text lives in constants.
 - **Long content:** truncate with a tooltip or a detail view; never let one long value break the layout.
 
-## 6. Check before calling it done
+## 6. Small things users expect
+Part of building the screen, not a later ticket. For every screen and menu, ask **who is looking** (guest,
+signed-in user, admin) and **what they just did**:
+- **Show only what this person can use.** A guest sees `Sign in`, not `Cart`, `My orders` or `Sign out`; only an
+  admin sees `Admin`. Hiding a link is not security: the page and the API still check.
+- **A signed-in user sees which account they are in** (email or name) next to `Sign out`, and never sees the
+  sign-in or sign-up page.
+- **Signing in returns them to where they were;** signing out leaves nothing of theirs on screen.
+- **Every new page can be reached** from a menu or a related page, and has a way back.
+- **What they just did shows everywhere at once** (adding to the cart updates the count in the header).
+- **An action that can't work now is disabled and says why** (`Out of stock`), or isn't shown.
+- **Words fit the number:** "1 item", "2 items"; dates and prices are formatted for the user.
+
+Do it now if it only touches the screens you're building and needs no new dependency, data or product decision.
+If it needs more, add it to `docs/later.md` and tell the user.
+
+## 7. Check before calling it done
+- Open the screen as each kind of visitor (guest, signed-in user, admin): each sees only what they can use.
 - Matches the spec's wireframe and states (or the closest existing screen).
 - Tab through the whole screen with the keyboard; every action reachable, focus always visible.
 - Resize to 360px wide; nothing overflows.

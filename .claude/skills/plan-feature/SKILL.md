@@ -37,7 +37,8 @@ The first version of a feature is **simple, working and readable**, not complete
    the rest yourself and record it in **Decisions**.
 3. **Write the spec** from [template.md](template.md): about one screen long. Goal, 3–6 checkable outcomes,
    the API contract (GraphQL types or REST path, inputs, outputs, errors), screens in a few lines each (a
-   wireframe only for a new, non-obvious layout; see [ui-questions.md](ui-questions.md)), out of scope, and
+   wireframe only for a new, non-obvious layout; see [ui-questions.md](ui-questions.md)) including what a guest,
+   a signed-in user and an admin each see, out of scope, and
    tickets. No edge-case essays.
 4. **Tickets = vertical slices.** One ticket delivers one thing the user can see working, from data to
    screen (model → API → page), even if that's 5–10 files. A feature is usually **1–4 tickets**.
@@ -81,3 +82,5 @@ The first version of a feature is **simple, working and readable**, not complete
   ticket" and "docs per ticket" rules.
 - 2026-12-11: One summary log of shipped features (`docs/features/README.md`) instead of keeping each
   finished spec (why: the user wanted one file a new session can read, not seven long specs).
+- 2026-12-28: Fast first cuts rare cases, not the small things every user notices (`react-ts/ui.md`, section 6):
+  those belong to the ticket that builds the screen (why: they came back as separate requests later).
