@@ -47,6 +47,8 @@ Status: `done` · `next` · `planned` · `later`
 | M22 | Stores, walk-ins, analytics role           | Staff sell to walk-in customers; orders split into online and store; sales dashboard                              | later  |
 | M23 | Coupons and gift cards                     | One main and several extra coupons per order; gift cards for one user or anyone                                   | later  |
 | M24 | Online payments                            | Demo gateway, Razorpay and Stripe in test mode, next to cash on delivery                                          | later  |
+| M25 | Simpler code, more hooks                   | Toasts, sliding tab line, instant cart quantity; a readability review against official guides                     | later  |
+| M26 | Security lab                               | Attack a local, separate practice app, fix each hole, then close the shop's real gaps                             | later  |
 
 The design system (Clean Material tokens) grows with M2 and M9. A Claude setup milestone (`CLAUDE.md`,
 hooks) is added once the API and web both run.
@@ -94,3 +96,4 @@ hooks) is added once the API and web both run.
 - 2026-12-28 — Planned M22 (stores, walk-ins, analytics role), M23 (coupons, gift cards) and M24 (online payments). Build
   order: M20, M22, M23, M21, M24. Invoices and the CSV (M21) must show stores and discounts, and payments (M24) need M21's
   worker to release unpaid orders.
+- 2026-12-28 — Planned M25 (simpler code and hooks) and M26 (security lab). They come last: M20, M22, M23, M21, M24, M25, M26.
