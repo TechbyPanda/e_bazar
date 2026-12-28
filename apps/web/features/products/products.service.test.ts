@@ -68,6 +68,18 @@ describe("getProductPage", () => {
     });
   });
 
+  it("sends the search when there is one", async () => {
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) =>
+      Response.json({ data: { productPage: PRODUCT_PAGE } }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await getProductPage({ page: 1, search: "shoe" });
+
+    const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1].body));
+    expect(body.variables).toEqual({ page: 1, limit: PRODUCTS_PAGE_SIZE, search: "shoe" });
+  });
+
   it("asks only for the card's fields and the page numbers it needs", () => {
     expect(PRODUCT_PAGE_QUERY).toContain(
       "{ page limit total totalPages items { id name pricePaise imageUrl stock } }",

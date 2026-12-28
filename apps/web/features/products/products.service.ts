@@ -2,9 +2,9 @@ import type { Product } from "@repo/shared";
 import { PRODUCTS_PAGE_SIZE } from "@/features/products/products.constants";
 import { postGraphql } from "@/lib/graphql";
 
-// Only what the home page shows: ProductCard's fields plus id for the list key, and the page numbers.
+// Only what the product lists show: ProductCard's fields plus id for the list key, and the page numbers.
 export const PRODUCT_PAGE_QUERY =
-  "query HomeProducts($page: Int!, $limit: Int!) { productPage(page: $page, limit: $limit) { page limit total totalPages items { id name pricePaise imageUrl stock } } }";
+  "query ProductPage($page: Int!, $limit: Int!, $search: String) { productPage(page: $page, limit: $limit, search: $search) { page limit total totalPages items { id name pricePaise imageUrl stock } } }";
 
 // Everything the detail page shows (it has no use for createdAt).
 export const PRODUCT_DETAIL_QUERY =
@@ -27,11 +27,18 @@ export type ProductDetails = Pick<
 >;
 
 // Server-only: the browser never calls the API. Newest products first, PRODUCTS_PAGE_SIZE per page.
-export async function getProductPage({ page }: { page: number }): Promise<ProductSummaryPage> {
+// With a search, only products whose name contains it.
+export async function getProductPage({
+  page,
+  search,
+}: {
+  page: number;
+  search?: string;
+}): Promise<ProductSummaryPage> {
   const data = await postGraphql<{ productPage: ProductSummaryPage }>(
     "product page",
     PRODUCT_PAGE_QUERY,
-    { page, limit: PRODUCTS_PAGE_SIZE },
+    { page, limit: PRODUCTS_PAGE_SIZE, ...(search && { search }) },
   );
   return data.productPage;
 }
