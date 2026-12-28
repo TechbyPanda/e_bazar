@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { memo } from "react";
 import type { Product } from "@repo/shared";
 import { ROUTES } from "@/constants/routes";
 import { formatPrice } from "@/features/products/utils/formatPrice";
@@ -12,7 +13,8 @@ type ProductCardProps = {
   product: Pick<Product, "id" | "name" | "pricePaise" | "imageUrl" | "stock">;
 };
 
-export function ProductCard({ product }: ProductCardProps) {
+// memo: typing in the search box re-renders the list, but its cards' products stay the same.
+export const ProductCard = memo(function ProductCard({ product }: ProductCardProps) {
   const isOutOfStock = product.stock === 0;
 
   return (
@@ -38,4 +40,4 @@ export function ProductCard({ product }: ProductCardProps) {
       </div>
     </article>
   );
-}
+});
