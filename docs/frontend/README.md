@@ -26,7 +26,7 @@ comes later, when client state (the cart) needs it.
 | `app/fonts/`         | Self-hosted Roboto                                                     |
 | `components/layout/` | App-wide chrome rendered by the root layout (`Navbar`)                 |
 | `features/<name>/`   | Code for one feature, e.g. `features/home/components/HomeBanner`       |
-| `constants/`         | Shared constants, e.g. `routes.ts`                                     |
+| `constants/`         | Shared constants, `routes.ts`, `app.ts` (the shop's name)              |
 | `config/env.ts`      | Settings: the only place that reads `process.env`                      |
 
 Types shared with the API (e.g. `Product`) come from `@repo/shared` (`packages/shared/src`).

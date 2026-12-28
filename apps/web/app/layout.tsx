@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Navbar } from "@/components/layout/Navbar/Navbar";
+import { APP_NAME } from "@/constants/app";
 import "./globals.css";
 
 // Self-hosted: next/font/google fails in Turbopack dev (font download bug), and this needs no network.
@@ -12,7 +13,8 @@ const roboto = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "e_bazar",
+  // Pages set only their own title ("Cart"); the template adds the app name.
+  title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
   description: "Multi-vendor marketplace",
 };
 

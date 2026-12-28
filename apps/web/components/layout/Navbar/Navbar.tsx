@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { APP_NAME } from "@/constants/app";
 import { ROUTES } from "@/constants/routes";
 import { getCart } from "@/features/cart/cart.service";
 import styles from "./Navbar.module.css";
@@ -21,7 +22,7 @@ export async function Navbar() {
     <header className={styles.header}>
       <nav className={styles.nav} aria-label="Main">
         <Link href={ROUTES.home} className={styles.logo}>
-          e_bazar
+          <span aria-hidden="true">🏬</span> {APP_NAME}
         </Link>
         <ul className={styles.links}>
           <li>

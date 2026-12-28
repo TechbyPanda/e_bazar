@@ -8,7 +8,7 @@ import { CheckoutForm } from "@/features/checkout/components/CheckoutForm/Checko
 import { OrderSummary } from "@/features/orders/components/OrderSummary/OrderSummary";
 import styles from "./checkout.module.css";
 
-export const metadata: Metadata = { title: "Checkout · e_bazar" };
+export const metadata: Metadata = { title: "Checkout" };
 
 export default async function CheckoutPage() {
   const [cart, customer] = await Promise.all([getCart(), getCustomer()]);
