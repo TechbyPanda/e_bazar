@@ -1,7 +1,8 @@
 // LATER: online payment; cash on delivery is the only method for now.
 export const PAYMENT_METHODS = ["COD"] as const;
-// LATER: shipped, delivered, cancelled.
-export const ORDER_STATUSES = ["placed"] as const;
+// In this order, one step at a time and never back. LATER: cancelled.
+export const ORDER_STATUSES = ["placed", "shipped", "delivered"] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 export const NAME_MAX_LENGTH = 80;
 export const ADDRESS_MAX_LENGTH = 300;
@@ -11,3 +12,9 @@ export const PHONE_PATTERN = /^\d{10}$/;
 export const EMPTY_CART_MESSAGE = "Your cart is empty";
 export const PRODUCT_GONE_MESSAGE =
   "Something in your cart is no longer sold, so we removed it. Check your order and try again.";
+export const ORDER_NOT_FOUND_MESSAGE = "Order not found";
+
+// Shown to the admin, e.g. when the order was already moved in another tab.
+export function wrongStepMessage(status: OrderStatus) {
+  return `This order is ${status}, so it can't take this step. Reload the page to see it as it is now.`;
+}

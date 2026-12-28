@@ -14,7 +14,7 @@ export function OrderPlaced({ order }: OrderPlacedProps) {
 
   return (
     <section className={styles.placed}>
-      <h1 className={styles.title}>{ORDER_LABELS.placed}</h1>
+      <h1 className={styles.title}>{ORDER_LABELS.title[order.status]}</h1>
       <p className={styles.muted}>
         {ORDER_LABELS.orderId}: {order.id}
       </p>

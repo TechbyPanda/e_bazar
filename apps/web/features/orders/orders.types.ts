@@ -6,8 +6,11 @@ export type OrderItem = {
   lineTotalPaise: number;
 };
 
+export type OrderStatus = "placed" | "shipped" | "delivered";
+
 export type Order = {
   id: string;
+  status: OrderStatus;
   items: OrderItem[];
   totalPaise: number;
   name: string;

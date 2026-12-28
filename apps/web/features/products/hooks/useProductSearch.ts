@@ -1,7 +1,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { ROUTES } from "@/constants/routes";
-import { FIRST_PAGE, SEARCH_DELAY_MS } from "@/features/products/products.constants";
+import { FIRST_PAGE, SEARCH_DELAY_MS, SEARCH_PARAM } from "@/features/products/products.constants";
 import { getPageHref } from "@/features/products/utils/getPageHref";
 import { parseSearchParam } from "@/features/products/utils/parseSearchParam";
 import { useDebouncedValue } from "@/lib/hooks/useDebouncedValue";
@@ -39,7 +39,9 @@ export function useProductSearch(urlSearch: string) {
       setText(newText);
       setRequestedSearch(search);
       startSearching(() => {
-        router.replace(getPageHref(FIRST_PAGE, ROUTES.products, search), { scroll: false });
+        router.replace(getPageHref(FIRST_PAGE, ROUTES.products, { [SEARCH_PARAM]: search }), {
+          scroll: false,
+        });
       });
     },
     [router],

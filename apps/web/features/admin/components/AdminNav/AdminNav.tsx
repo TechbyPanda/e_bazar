@@ -8,6 +8,7 @@ import styles from "./AdminNav.module.css";
 
 const LINKS: { href: string; label: string }[] = [
   { href: ROUTES.adminProducts, label: ADMIN_LABELS.products },
+  { href: ROUTES.adminOrders, label: ADMIN_LABELS.orders },
 ];
 
 export function AdminNav() {

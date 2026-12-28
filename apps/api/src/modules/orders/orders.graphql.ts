@@ -6,6 +6,12 @@ import * as ordersService from "./orders.service.ts";
 import { orderIdArgsSchema, placeOrderArgsSchema } from "./orders.validator.ts";
 
 export const typeDefs = /* GraphQL */ `
+  enum OrderStatus {
+    placed
+    shipped
+    delivered
+  }
+
   type OrderItem {
     productId: ID!
     name: String!
@@ -24,8 +30,7 @@ export const typeDefs = /* GraphQL */ `
     address: String!
     "COD (cash on delivery) for now."
     paymentMethod: String!
-    "placed for now."
-    status: String!
+    status: OrderStatus!
     "ISO 8601, UTC."
     createdAt: String!
   }
@@ -48,7 +53,7 @@ export const typeDefs = /* GraphQL */ `
   }
 `;
 
-function toGraphqlOrder(order: Order) {
+export function toGraphqlOrder(order: Order) {
   return { ...order, createdAt: order.createdAt.toISOString() };
 }
 

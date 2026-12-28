@@ -20,13 +20,13 @@ describe("getPageHref", () => {
     ["#1", "/products?q=%231&page=2"],
     ["a+b", "/products?q=a%2Bb&page=2"],
   ])("keeps the search %s, encoded so it reads back the same", (search, expected) => {
-    const href = getPageHref(2, ROUTES.products, search);
+    const href = getPageHref(2, ROUTES.products, { q: search });
 
     expect(href).toBe(expected);
     expect(new URL(href, "http://localhost").searchParams.get("q")).toBe(search);
   });
 
   it("has no page for the first page of a search", () => {
-    expect(getPageHref(1, ROUTES.products, "shoe")).toBe("/products?q=shoe");
+    expect(getPageHref(1, ROUTES.products, { q: "shoe" })).toBe("/products?q=shoe");
   });
 });

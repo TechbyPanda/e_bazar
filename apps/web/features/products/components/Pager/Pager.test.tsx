@@ -30,7 +30,9 @@ describe("Pager", () => {
   });
 
   it("keeps the search in every link", () => {
-    render(<Pager page={2} totalPages={3} basePath={ROUTES.products} search="red & blue" />);
+    render(
+      <Pager page={2} totalPages={3} basePath={ROUTES.products} query={{ q: "red & blue" }} />,
+    );
 
     expect(linkHref(PAGER_LABELS.previous)).toBe("/products?q=red+%26+blue");
     expect(linkHref("Page 1")).toBe("/products?q=red+%26+blue");

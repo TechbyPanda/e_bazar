@@ -4,7 +4,7 @@ import { Pager } from "@/features/products/components/Pager/Pager";
 import { ProductCard } from "@/features/products/components/ProductCard/ProductCard";
 import { ResultsSummary } from "@/features/products/components/ResultsSummary/ResultsSummary";
 import { SearchStatus } from "@/features/products/components/SearchStatus/SearchStatus";
-import { FIRST_PAGE, SEARCH_LABELS } from "@/features/products/products.constants";
+import { FIRST_PAGE, SEARCH_LABELS, SEARCH_PARAM } from "@/features/products/products.constants";
 import { getProductPage } from "@/features/products/products.service";
 import { getPageHref } from "@/features/products/utils/getPageHref";
 import styles from "./ProductGrid.module.css";
@@ -32,7 +32,10 @@ export async function ProductGrid({
     return (
       <p className={styles.empty}>
         This page doesn&apos;t exist.{" "}
-        <Link href={getPageHref(FIRST_PAGE, basePath, search)} className={styles.link}>
+        <Link
+          href={getPageHref(FIRST_PAGE, basePath, { [SEARCH_PARAM]: search })}
+          className={styles.link}
+        >
           Go to the first page
         </Link>
       </p>
@@ -77,7 +80,7 @@ export async function ProductGrid({
       <Pager
         page={productPage.page}
         totalPages={productPage.totalPages}
-        search={search}
+        query={{ [SEARCH_PARAM]: search }}
         basePath={basePath}
       />
     </div>

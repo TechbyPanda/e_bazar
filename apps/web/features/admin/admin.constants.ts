@@ -7,9 +7,12 @@ export const MAX_STOCK_CHANGE = 10_000;
 export const ADMIN_LABELS = {
   navigation: "Admin",
   products: "Products",
+  orders: "Orders",
   loading: "Loading…",
   error: "We couldn't load this page.",
   retry: "Try again",
+  noPage: "This page doesn't exist.",
+  firstPage: "Go to the first page",
 } as const;
 
 export const ADMIN_PRODUCT_LABELS = {
@@ -20,8 +23,6 @@ export const ADMIN_PRODUCT_LABELS = {
   saved: "Product saved.",
   empty: "No products yet. Add the first one.",
   noMatch: (search: string) => `No products match “${search}”.`,
-  noPage: "This page doesn't exist.",
-  firstPage: "Go to the first page",
   picture: "Picture",
   name: "Name",
   price: "Price",
@@ -39,6 +40,26 @@ export const ADMIN_PRODUCT_LABELS = {
   addStock: "Add stock",
   addStockHint: "To take units out, enter a minus number, for example -3.",
   stockNow: (stock: number) => `Stock is now ${stock}.`,
+} as const;
+
+export const ADMIN_ORDER_LABELS = {
+  filter: "Show orders",
+  all: "All",
+  empty: "No orders yet.",
+  emptyStatus: "No orders with this status.",
+  date: "Date",
+  customer: "Deliver to",
+  items: "Items",
+  total: "Total",
+  status: "Status",
+  nextStep: "Next step",
+  advance: { shipped: "Mark as shipped", delivered: "Mark as delivered" },
+  // Starts with the visible words, so voice control finds the button too.
+  advanceNamed: {
+    shipped: (name: string) => `Mark as shipped: order for ${name}`,
+    delivered: (name: string) => `Mark as delivered: order for ${name}`,
+  },
+  done: "Done",
 } as const;
 
 export const PRODUCT_FORM_LABELS = {

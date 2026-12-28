@@ -1,15 +1,8 @@
+import type { Page } from "../../constants/pagination.ts";
 import { NotFoundError, ValidationError } from "../../errors/AppError.ts";
 import { notEnoughStockMessage, PRODUCT_NOT_FOUND_MESSAGE } from "./products.constants.ts";
 import type { AdminProduct, NewProduct, Product, ProductDetails } from "./products.repository.ts";
 import * as productsRepository from "./products.repository.ts";
-
-export type Page<TItem> = {
-  items: TItem[];
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-};
 
 export type ProductPage = Page<Product>;
 

@@ -1,4 +1,10 @@
-import type { AdminProduct, Page, ProductDetailsInput } from "@/features/admin/admin.types";
+import type {
+  AdminOrder,
+  AdminProduct,
+  Page,
+  ProductDetailsInput,
+} from "@/features/admin/admin.types";
+import type { OrderStatus } from "@/features/orders/orders.types";
 import { postGraphql } from "@/lib/graphql";
 
 // The API refuses all of these unless the signed-in user is an admin.
@@ -6,6 +12,10 @@ import { postGraphql } from "@/lib/graphql";
 const PRODUCT_FIELDS = "id name description pricePaise imageUrl stock isHidden";
 
 const PRODUCTS_QUERY = `query AdminProducts($page: Int!, $search: String) { adminProducts(page: $page, search: $search) { page total totalPages items { ${PRODUCT_FIELDS} } } }`;
+const ORDERS_QUERY =
+  "query AdminOrders($page: Int!, $status: OrderStatus) { adminOrders(page: $page, status: $status) { page total totalPages items { id createdAt status totalPaise name phone address items { productId name quantity } } } }";
+const ADVANCE_ORDER_MUTATION =
+  "mutation AdvanceOrder($id: ID!, $to: OrderStatus!) { advanceOrder(id: $id, to: $to) { id } }";
 const PRODUCT_QUERY = `query AdminProduct($id: ID!) { adminProduct(id: $id) { ${PRODUCT_FIELDS} } }`;
 const CREATE_PRODUCT_MUTATION =
   "mutation CreateProduct($input: ProductInput!) { createProduct(input: $input) { id } }";
@@ -15,6 +25,22 @@ const ADJUST_STOCK_MUTATION =
   "mutation AdjustStock($id: ID!, $change: Int!) { adjustStock(id: $id, change: $change) { stock } }";
 const SET_HIDDEN_MUTATION =
   "mutation SetProductHidden($id: ID!, $isHidden: Boolean!) { setProductHidden(id: $id, isHidden: $isHidden) { id } }";
+
+export async function getAdminOrders(variables: {
+  page: number;
+  status?: OrderStatus;
+}): Promise<Page<AdminOrder>> {
+  const data = await postGraphql<{ adminOrders: Page<AdminOrder> }>(
+    "admin orders",
+    ORDERS_QUERY,
+    variables,
+  );
+  return data.adminOrders;
+}
+
+export async function advanceOrder(id: string, to: OrderStatus) {
+  await postGraphql("advance order", ADVANCE_ORDER_MUTATION, { id, to });
+}
 
 export async function getAdminProducts(variables: {
   page: number;

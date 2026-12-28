@@ -1,10 +1,23 @@
-import { EmptyCartError, NotFoundError, OutOfStockError } from "../../errors/AppError.ts";
+import type { Page } from "../../constants/pagination.ts";
+import {
+  EmptyCartError,
+  NotFoundError,
+  OutOfStockError,
+  ValidationError,
+} from "../../errors/AppError.ts";
 import type { CartLine } from "../cart/cart.repository.ts";
 import * as cartRepository from "../cart/cart.repository.ts";
 import { outOfStockMessage } from "../products/products.constants.ts";
 import type { Product } from "../products/products.repository.ts";
 import * as productsRepository from "../products/products.repository.ts";
-import { EMPTY_CART_MESSAGE, PRODUCT_GONE_MESSAGE } from "./orders.constants.ts";
+import {
+  EMPTY_CART_MESSAGE,
+  ORDER_NOT_FOUND_MESSAGE,
+  ORDER_STATUSES,
+  PRODUCT_GONE_MESSAGE,
+  wrongStepMessage,
+  type OrderStatus,
+} from "./orders.constants.ts";
 import type { Order, OrderItem } from "./orders.repository.ts";
 import * as ordersRepository from "./orders.repository.ts";
 import type { DeliveryDetails } from "./orders.validator.ts";
@@ -66,4 +79,33 @@ export async function placeOrder(userId: string, details: DeliveryDetails): Prom
 // null when the order doesn't exist or belongs to someone else.
 export async function getOrder(userId: string, orderId: string): Promise<Order | null> {
   return ordersRepository.findOrderForUser(orderId, userId);
+}
+
+// The functions below are for the admin only; the resolvers check that.
+
+export async function listOrders({
+  page,
+  limit,
+  status,
+}: {
+  page: number;
+  limit: number;
+  status?: OrderStatus | undefined;
+}): Promise<Page<Order>> {
+  const [items, total] = await Promise.all([
+    ordersRepository.listOrders({ skip: (page - 1) * limit, limit, status }),
+    ordersRepository.countOrders({ status }),
+  ]);
+  return { items, page, limit, total, totalPages: Math.ceil(total / limit) };
+}
+
+// Moves an order one step along ORDER_STATUSES.
+export async function advanceOrder(id: string, to: OrderStatus): Promise<Order> {
+  const from = ORDER_STATUSES[ORDER_STATUSES.indexOf(to) - 1];
+  const moved = from ? await ordersRepository.changeOrderStatus(id, from, to) : null;
+  if (moved) return moved;
+
+  const status = await ordersRepository.findOrderStatus(id);
+  if (!status) throw new NotFoundError(ORDER_NOT_FOUND_MESSAGE);
+  throw new ValidationError(wrongStepMessage(status));
 }

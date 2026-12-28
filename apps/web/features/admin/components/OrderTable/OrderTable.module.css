@@ -1,0 +1,9 @@
+/* Keeps the line breaks typed into the address box. */
+.address {
+  color: var(--color-muted);
+  white-space: pre-line;
+}
+
+.items {
+  list-style: none;
+}

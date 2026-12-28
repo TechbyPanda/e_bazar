@@ -1,7 +1,8 @@
 export const ORDER_LABELS = {
   summary: "Order summary",
   total: "Total",
-  placed: "Order placed",
+  title: { placed: "Order placed", shipped: "Order shipped", delivered: "Order delivered" },
+  status: { placed: "Placed", shipped: "Shipped", delivered: "Delivered" },
   orderId: "Order id",
   deliverTo: "Delivering to",
   payment: "Payment: Cash on delivery",

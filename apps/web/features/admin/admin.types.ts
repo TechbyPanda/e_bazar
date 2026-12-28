@@ -1,9 +1,16 @@
 import type { Product } from "@repo/shared";
+import type { Order, OrderItem } from "@/features/orders/orders.types";
 
 export type AdminProduct = Pick<
   Product,
   "id" | "name" | "description" | "pricePaise" | "imageUrl" | "stock"
 > & { isHidden: boolean };
+
+export type AdminOrder = Omit<Order, "items"> & {
+  /** ISO 8601, UTC. */
+  createdAt: string;
+  items: Pick<OrderItem, "productId" | "name" | "quantity">[];
+};
 
 export type Page<TItem> = {
   items: TItem[];

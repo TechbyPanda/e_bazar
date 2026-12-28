@@ -3,3 +3,12 @@
 export const DEFAULT_PAGE = 1;
 export const DEFAULT_LIMIT = 20;
 export const MAX_LIMIT = 50;
+
+// One page of a list, and how much there is in total.
+export type Page<TItem> = {
+  items: TItem[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+};

@@ -27,6 +27,9 @@ const orderSchema = new Schema(
   { timestamps: true },
 );
 
+// The admin's list, newest first: every order, or one status.
+orderSchema.index({ createdAt: -1, _id: -1 });
+orderSchema.index({ status: 1, createdAt: -1, _id: -1 });
 // A user's orders, newest first (the order history page, later).
 orderSchema.index({ userId: 1, createdAt: -1 });
 

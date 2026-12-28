@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FIRST_PAGE, PAGER_LABELS } from "@/features/products/products.constants";
-import { getPageHref } from "@/features/products/utils/getPageHref";
+import { getPageHref, type ListQuery } from "@/features/products/utils/getPageHref";
 import { ELLIPSIS, getPageItems, type PageItem } from "@/features/products/utils/getPageItems";
 import styles from "./Pager.module.css";
 
@@ -8,12 +8,13 @@ type PagerProps = {
   page: number;
   totalPages: number;
   basePath: string;
-  search?: string;
+  /** Kept in every link, e.g. the search. */
+  query?: ListQuery;
 };
 
-type PagerItemProps = Pick<PagerProps, "page" | "basePath" | "search"> & { item: PageItem };
+type PagerItemProps = Pick<PagerProps, "page" | "basePath" | "query"> & { item: PageItem };
 
-function PagerItem({ item, page, basePath, search }: PagerItemProps) {
+function PagerItem({ item, page, basePath, query }: PagerItemProps) {
   if (item === ELLIPSIS) {
     return <span className={styles.ellipsis}>…</span>;
   }
@@ -26,7 +27,7 @@ function PagerItem({ item, page, basePath, search }: PagerItemProps) {
   }
   return (
     <Link
-      href={getPageHref(item, basePath, search)}
+      href={getPageHref(item, basePath, query)}
       aria-label={`Page ${item}`}
       className={styles.item}
     >
@@ -36,7 +37,7 @@ function PagerItem({ item, page, basePath, search }: PagerItemProps) {
 }
 
 // Plain links rendered on the server: every page has its own URL and the pager works without JavaScript.
-export function Pager({ page, totalPages, basePath, search }: PagerProps) {
+export function Pager({ page, totalPages, basePath, query }: PagerProps) {
   if (totalPages <= FIRST_PAGE) return null;
 
   const items = getPageItems(page, totalPages);
@@ -46,7 +47,7 @@ export function Pager({ page, totalPages, basePath, search }: PagerProps) {
       <ul className={styles.list}>
         {page > FIRST_PAGE && (
           <li>
-            <Link href={getPageHref(page - 1, basePath, search)} rel="prev" className={styles.step}>
+            <Link href={getPageHref(page - 1, basePath, query)} rel="prev" className={styles.step}>
               {PAGER_LABELS.previous}
             </Link>
           </li>
@@ -54,12 +55,12 @@ export function Pager({ page, totalPages, basePath, search }: PagerProps) {
         {items.map((item, index) => (
           // Two ellipses can appear, so the position keeps their keys unique.
           <li key={item === ELLIPSIS ? `${ELLIPSIS}-${index}` : item}>
-            <PagerItem item={item} page={page} basePath={basePath} search={search} />
+            <PagerItem item={item} page={page} basePath={basePath} query={query} />
           </li>
         ))}
         {page < totalPages && (
           <li>
-            <Link href={getPageHref(page + 1, basePath, search)} rel="next" className={styles.step}>
+            <Link href={getPageHref(page + 1, basePath, query)} rel="next" className={styles.step}>
               {PAGER_LABELS.next}
             </Link>
           </li>

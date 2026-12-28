@@ -6,6 +6,7 @@ import { ROUTES } from "@/constants/routes";
 import { ADMIN_PRODUCT_LABELS, PRODUCT_FORM_ERRORS } from "@/features/admin/admin.constants";
 import {
   adjustStock,
+  advanceOrder,
   createProduct,
   setProductHidden,
   updateProduct,
@@ -81,6 +82,21 @@ export async function setProductHiddenAction(
     await setProductHidden(String(formData.get("id")), formData.get("isHidden") === "true");
   } catch (error) {
     redirectIfSignedOut(error, ROUTES.adminProducts);
+    return { error: toErrorMessage(error), done: null };
+  }
+  refreshPages();
+  return { error: null, done: null };
+}
+
+export async function advanceOrderAction(
+  _previous: RowActionState,
+  formData: FormData,
+): Promise<RowActionState> {
+  const to = formData.get("to") === "delivered" ? "delivered" : "shipped";
+  try {
+    await advanceOrder(String(formData.get("id")), to);
+  } catch (error) {
+    redirectIfSignedOut(error, ROUTES.adminOrders);
     return { error: toErrorMessage(error), done: null };
   }
   refreshPages();

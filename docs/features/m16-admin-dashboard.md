@@ -91,7 +91,7 @@ type Mutation {
 
 ### T2 — Manage orders
 
-- **Status:** todo · **Skill:** node-ts + react-ts
+- **Status:** done · **Skill:** node-ts + react-ts
 - **Goal:** the admin moves orders along and the buyer sees the status.
 - **Where:** `modules/orders/`, `features/admin/`, `features/orders/`
 - **Follow:** `modules/orders/orders.repository.ts`

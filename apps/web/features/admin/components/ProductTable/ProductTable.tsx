@@ -3,11 +3,14 @@ import { ROUTES } from "@/constants/routes";
 import { ADMIN_PRODUCT_LABELS as LABELS } from "@/features/admin/admin.constants";
 import { getAdminProducts } from "@/features/admin/admin.service";
 import { HideButton } from "@/features/admin/components/HideButton/HideButton";
+import { PageMissing } from "@/features/admin/components/PageMissing/PageMissing";
 import { StockForm } from "@/features/admin/components/StockForm/StockForm";
 import adminStyles from "@/features/admin/styles/admin.module.css";
 import { Pager } from "@/features/products/components/Pager/Pager";
 import { ProductImage } from "@/features/products/components/ProductImage/ProductImage";
+import { FIRST_PAGE, SEARCH_PARAM } from "@/features/products/products.constants";
 import { formatPrice } from "@/features/products/utils/formatPrice";
+import { getPageHref } from "@/features/products/utils/getPageHref";
 import styles from "./ProductTable.module.css";
 
 const IMAGE_SIZE = 56;
@@ -22,12 +25,9 @@ export async function ProductTable({ page, search }: ProductTableProps) {
 
   if (items.length === 0 && total > 0) {
     return (
-      <p className={adminStyles.muted}>
-        {LABELS.noPage}{" "}
-        <Link href={ROUTES.adminProducts} className={adminStyles.link}>
-          {LABELS.firstPage}
-        </Link>
-      </p>
+      <PageMissing
+        firstPageHref={getPageHref(FIRST_PAGE, ROUTES.adminProducts, { [SEARCH_PARAM]: search })}
+      />
     );
   }
   if (items.length === 0) {
@@ -82,7 +82,12 @@ export async function ProductTable({ page, search }: ProductTableProps) {
           ))}
         </tbody>
       </table>
-      <Pager page={page} totalPages={totalPages} basePath={ROUTES.adminProducts} search={search} />
+      <Pager
+        page={page}
+        totalPages={totalPages}
+        basePath={ROUTES.adminProducts}
+        query={{ [SEARCH_PARAM]: search }}
+      />
     </>
   );
 }

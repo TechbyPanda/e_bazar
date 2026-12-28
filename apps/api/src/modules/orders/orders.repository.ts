@@ -1,4 +1,5 @@
 import { isValidObjectId, type Types } from "mongoose";
+import type { OrderStatus } from "./orders.constants.ts";
 import { OrderModel, type OrderFields } from "./orders.model.ts";
 
 export type OrderItem = {
@@ -57,5 +58,44 @@ export async function createOrder(order: NewOrder): Promise<Order> {
 export async function findOrderForUser(id: string, userId: string): Promise<Order | null> {
   if (!isValidObjectId(id)) return null;
   const doc = await OrderModel.findOne({ _id: id, userId }).lean();
+  return doc ? toOrder(doc) : null;
+}
+
+type StatusOption = { status?: OrderStatus | undefined };
+
+// Everyone's orders, newest first: for the admin only.
+export async function listOrders({
+  skip,
+  limit,
+  status,
+}: StatusOption & { skip: number; limit: number }): Promise<Order[]> {
+  const docs = await OrderModel.find(status ? { status } : {})
+    .sort({ createdAt: -1, _id: -1 })
+    .skip(skip)
+    .limit(limit)
+    .lean();
+  return docs.map(toOrder);
+}
+
+export function countOrders({ status }: StatusOption = {}): Promise<number> {
+  return OrderModel.countDocuments(status ? { status } : {});
+}
+
+export async function findOrderStatus(id: string): Promise<OrderStatus | null> {
+  const doc = await OrderModel.findById(id).select("status").lean();
+  return doc?.status ?? null;
+}
+
+// Atomic: changes the status only if it still is `from`. null = it isn't, or there is no such order.
+export async function changeOrderStatus(
+  id: string,
+  from: OrderStatus,
+  to: OrderStatus,
+): Promise<Order | null> {
+  const doc = await OrderModel.findOneAndUpdate(
+    { _id: id, status: from },
+    { $set: { status: to } },
+    { returnDocument: "after" },
+  ).lean();
   return doc ? toOrder(doc) : null;
 }

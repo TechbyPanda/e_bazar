@@ -5,7 +5,7 @@ import { requireSignIn } from "@/features/auth/auth.service";
 import { OrderPlaced } from "@/features/orders/components/OrderPlaced/OrderPlaced";
 import { getOrder } from "@/features/orders/orders.service";
 
-export const metadata: Metadata = { title: "Order placed" };
+export const metadata: Metadata = { title: "Your order" };
 
 export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
   const { id } = await params;

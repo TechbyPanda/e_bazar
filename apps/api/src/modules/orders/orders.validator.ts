@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { ADDRESS_MAX_LENGTH, NAME_MAX_LENGTH, PHONE_PATTERN } from "./orders.constants.ts";
+import { listProductsQuerySchema, productIdSchema } from "../products/products.validator.ts";
+import {
+  ADDRESS_MAX_LENGTH,
+  NAME_MAX_LENGTH,
+  ORDER_STATUSES,
+  PHONE_PATTERN,
+} from "./orders.constants.ts";
 
 export const placeOrderArgsSchema = z.strictObject({
   input: z.strictObject({
@@ -20,3 +26,15 @@ export const placeOrderArgsSchema = z.strictObject({
 export type DeliveryDetails = z.infer<typeof placeOrderArgsSchema>["input"];
 
 export const orderIdArgsSchema = z.strictObject({ id: z.string() });
+
+const orderStatusSchema = z.enum(ORDER_STATUSES);
+
+// Same paging rules as the products list. null means every status.
+export const listOrdersArgsSchema = listProductsQuerySchema.extend({
+  status: orderStatusSchema.nullish().transform((status) => status ?? undefined),
+});
+
+export const advanceOrderArgsSchema = z.strictObject({
+  id: productIdSchema,
+  to: orderStatusSchema,
+});
