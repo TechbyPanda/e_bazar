@@ -4,6 +4,21 @@ A good screen is obvious to use, consistent with the rest of the app, and works 
 screen reader, phone). It is not decorated. If the feature has a spec, build exactly its Screens block; if
 there is no spec and the screen is new, ask before designing it (purpose, data, actions, states).
 
+## 0. Think like the user before coding
+Working code is half the job; the other half is a screen that feels obvious. Answer these first, in a line each:
+- **Who opens this screen, what did they come to do, and how often?** That task gets the best place on the screen.
+  Everything else moves out of its way or goes.
+- **Where would they look for it?** Follow what they know from other sites. If two placements are reasonable and the
+  user would notice the difference, ask.
+- **Does each item earn its place?** Don't add a link to the header because it's easy. The header holds what most
+  visitors use on most visits: logo, browse or search, cart, account. About four items, one row on a phone.
+- **Account things go behind a profile icon** (dropdown: who is signed in, profile, orders, sign out). **Staff tools
+  stay out of the shop's header:** reach them from the profile page.
+- **What if there are 10,000 of them, or it takes 30 seconds?** For an export, import, upload or bulk change: say how
+  much it covers before starting, let people narrow it, react at once, show progress, keep the page usable, allow
+  cancel, and end with a clear result or an error with a retry.
+- **What can I remove?** Look at the finished screen on a phone and a desktop, and take away what nobody would miss.
+
 ## 1. Consistency first
 - Reuse `components/ui` (Button, FormField, FeedbackMessage, …) and copy the layout of the closest existing
   screen. A new shared component needs a second real use and the user's OK.
@@ -57,10 +72,10 @@ there is no spec and the screen is new, ask before designing it (purpose, data, 
 ## 6. Small things users expect
 Part of building the screen, not a later ticket. For every screen and menu, ask **who is looking** (guest,
 signed-in user, admin) and **what they just did**:
-- **Show only what this person can use.** A guest sees `Sign in`, not `Cart`, `My orders` or `Sign out`; only an
-  admin sees `Admin`. Hiding a link is not security: the page and the API still check.
-- **A signed-in user sees which account they are in** (email or name) next to `Sign out`, and never sees the
-  sign-in or sign-up page.
+- **Show only what this person can use.** A guest sees `Sign in`, not `Cart` or a profile icon; only an admin's
+  profile page shows the way to the dashboard. Hiding a link is not security: the page and the API still check.
+- **A signed-in user can check which account they are in** (name and email in the profile dropdown, by `Sign out`),
+  and never sees the sign-in or sign-up page.
 - **Signing in returns them to where they were;** signing out leaves nothing of theirs on screen.
 - **Every new page can be reached** from a menu or a related page, and has a way back.
 - **What they just did shows everywhere at once** (adding to the cart updates the count in the header).
@@ -76,5 +91,6 @@ If it needs more, add it to `docs/later.md` and tell the user.
 - Tab through the whole screen with the keyboard; every action reachable, focus always visible.
 - Resize to 360px wide; nothing overflows.
 - Try: empty data, a very long title, a slow network (DevTools throttling), a server error.
+- Is it clean? Nothing crowded, one clear main action, every item in the place section 0 gives it.
 - Look at it in the browser. Code that compiles is not a finished screen; take a screenshot if the user
   wants one.

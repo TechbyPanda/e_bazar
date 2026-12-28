@@ -16,6 +16,8 @@ and when you meet a case the rules don't cover, the principles decide.
 3. **Clear.** Someone new can read a file top to bottom and know what it does without asking you.
 4. **Structured to scale.** Everything has one obvious home, so the 50th feature looks like the 1st.
 5. **Testable.** Every function does one job, takes inputs and returns outputs, so it can be tested alone.
+6. **Good to use.** Code that works isn't finished until the screen is clean and obvious to the person using it.
+   Decide what they need, and where they'd look for it, before writing the component ([ui.md](ui.md), section 0).
 
 When they conflict: **correct and secure > consistent with the repo > simple > this skill.**
 Project guidelines (`CLAUDE.md`, `.claude/*.md`, `CONTRIBUTING.md`) override this skill.
@@ -225,3 +227,5 @@ Run `git diff <base-branch>` and read every line as the reviewer:
   ticket says nothing about tests (why: the skill said to skip tests that the tickets required).
 - 2026-12-28: Build the small things users expect together with the screen (`ui.md`, section 6), not as a later
   ticket (why: guests were shown a Cart link they couldn't use, and nothing showed which account was signed in).
+- 2026-12-28: Before adding anything to a screen, decide where a user would look for it (`ui.md`, section 0) (why:
+  every new link went into the header until it was crowded and shoppers saw an Admin link).
