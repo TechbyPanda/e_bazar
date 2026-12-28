@@ -16,6 +16,9 @@ export default defineConfig({
     // Password hashing is slow on purpose, and the test files run side by side.
     testTimeout: 20_000,
     // config/env.ts requires it and the app imports env.ts; tests use the in-memory DB, never this URI.
-    env: { MONGODB_URI: "mongodb://unused-in-tests" },
+    env: {
+      MONGODB_URI: "mongodb://unused-in-tests",
+      JWT_SECRET: "a-secret-that-only-the-tests-use-1234",
+    },
   },
 });

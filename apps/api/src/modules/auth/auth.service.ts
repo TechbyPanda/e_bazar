@@ -1,20 +1,25 @@
-import { createHash, randomBytes } from "node:crypto";
-import { EmailTakenError, InvalidCredentialsError } from "#errors/AppError";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { EmailTakenError, InvalidCredentialsError, UnauthenticatedError } from "#errors/AppError";
 import type { User } from "#modules/users/users.repository";
 import * as usersRepository from "#modules/users/users.repository";
+import { createAccessToken, readAccessToken } from "./accessToken.ts";
 import {
   EMAIL_TAKEN_MESSAGE,
   INVALID_CREDENTIALS_MESSAGE,
-  SESSION_DURATION_MS,
+  REFRESH_GRACE_MS,
+  REFRESH_TOKEN_DURATION_MS,
+  SIGNED_OUT_MESSAGE,
 } from "./auth.constants.ts";
 import type { SignInInput, SignUpInput } from "./auth.validator.ts";
 import { hashPassword, verifyPassword } from "./password.ts";
-import * as sessionsRepository from "./sessions.repository.ts";
+import * as refreshTokensRepository from "./refreshTokens.repository.ts";
 
 export type AuthResult = {
   user: User;
-  token: string;
-  expiresAt: Date;
+  accessToken: string;
+  accessExpiresAt: Date;
+  refreshToken: string;
+  refreshExpiresAt: Date;
 };
 
 const TOKEN_BYTES = 32;
@@ -24,15 +29,28 @@ function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
-export async function startSession(user: User): Promise<AuthResult> {
-  const token = randomBytes(TOKEN_BYTES).toString("base64url");
-  const expiresAt = new Date(Date.now() + SESSION_DURATION_MS);
-  await sessionsRepository.createSession({
-    tokenHash: hashToken(token),
+// familyId ties together every refresh token that comes from one sign-in.
+async function issueTokens(user: User, familyId: string): Promise<AuthResult> {
+  const refreshToken = randomBytes(TOKEN_BYTES).toString("base64url");
+  const refreshExpiresAt = new Date(Date.now() + REFRESH_TOKEN_DURATION_MS);
+  await refreshTokensRepository.createRefreshToken({
+    tokenHash: hashToken(refreshToken),
+    familyId,
     userId: user.id,
-    expiresAt,
+    expiresAt: refreshExpiresAt,
   });
-  return { user, token, expiresAt };
+  const access = await createAccessToken(user.id);
+  return {
+    user,
+    accessToken: access.token,
+    accessExpiresAt: access.expiresAt,
+    refreshToken,
+    refreshExpiresAt,
+  };
+}
+
+export function startSession(user: User): Promise<AuthResult> {
+  return issueTokens(user, randomUUID());
 }
 
 // Every new account is a customer; the admin is made by db/createAdmin.ts.
@@ -61,12 +79,36 @@ export async function signIn({ email, password }: SignInInput): Promise<AuthResu
   return startSession(account.user);
 }
 
-export async function signOut(token: string): Promise<void> {
-  await sessionsRepository.deleteSession(hashToken(token));
+// Swaps a refresh token for a new pair. Each refresh token works once: seeing one again later means that two people
+// have it, and we can't tell which one is the thief. So that whole sign-in ends.
+export async function refreshSession(refreshToken: string): Promise<AuthResult> {
+  const tokenHash = hashToken(refreshToken);
+  const now = new Date();
+  const token =
+    (await refreshTokensRepository.markReplaced(tokenHash, now)) ??
+    (await refreshTokensRepository.findRefreshToken(tokenHash, now));
+  if (!token) throw new UnauthenticatedError(SIGNED_OUT_MESSAGE);
+
+  const isReused = now.getTime() - token.replacedAt.getTime() > REFRESH_GRACE_MS;
+  if (isReused) {
+    await refreshTokensRepository.deleteFamily(token.familyId);
+    throw new UnauthenticatedError(SIGNED_OUT_MESSAGE);
+  }
+
+  const user = await usersRepository.findUserById(token.userId);
+  if (!user) throw new UnauthenticatedError(SIGNED_OUT_MESSAGE);
+  return issueTokens(user, token.familyId);
 }
 
-// null: no such session, or it has expired.
-export async function findUserByToken(token: string): Promise<User | null> {
-  const userId = await sessionsRepository.findSessionUserId(hashToken(token));
+// Ends this sign-in, not the user's other devices. Its access token still works until it expires.
+export async function signOut(refreshToken: string): Promise<void> {
+  const token = await refreshTokensRepository.findRefreshToken(hashToken(refreshToken), new Date());
+  if (token) await refreshTokensRepository.deleteFamily(token.familyId);
+}
+
+// null: the access token is forged or has expired, or the user is gone. The user is read again on every request,
+// so a changed role counts at once.
+export async function findUserByAccessToken(accessToken: string): Promise<User | null> {
+  const userId = await readAccessToken(accessToken);
   return userId ? usersRepository.findUserById(userId) : null;
 }

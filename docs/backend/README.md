@@ -88,11 +88,12 @@ Routes throw `AppError`s; they never write error responses themselves.
 
 Validated with Zod at startup. Any problem → the API lists every invalid name (never the values) and exits.
 
-| Name          | Required | Default       | Rule                                         |
-| ------------- | -------- | ------------- | -------------------------------------------- |
-| `NODE_ENV`    | no       | `development` | `development` \| `test` \| `production`      |
-| `PORT`        | no       | `4000`        | whole number 1–65535                         |
-| `MONGODB_URI` | yes      | —             | starts with `mongodb://` or `mongodb+srv://` |
+| Name          | Required                           | Default       | Rule                                         |
+| ------------- | ---------------------------------- | ------------- | -------------------------------------------- |
+| `NODE_ENV`    | no                                 | `development` | `development` \| `test` \| `production`      |
+| `PORT`        | no                                 | `4000`        | whole number 1–65535                         |
+| `MONGODB_URI` | yes                                | —             | starts with `mongodb://` or `mongodb+srv://` |
+| `JWT_SECRET`  | yes, unless `NODE_ENV=development` | —             | at least 32 characters; signs access tokens  |
 
 Local values: copy `apps/api/.env.example` to `apps/api/.env`. Real environment variables win over the file.
 

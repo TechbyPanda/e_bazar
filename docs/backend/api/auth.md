@@ -1,4 +1,4 @@
-# Accounts and sessions
+# Accounts and tokens
 
 GraphQL only (`POST /graphql`). Code: `apps/api/src/modules/auth/` and `modules/users/`.
 
@@ -11,12 +11,15 @@ type Query {
 type Mutation {
   signUp(input: SignUpInput!): AuthResult! # name, email, password
   signIn(input: SignInInput!): AuthResult! # email, password
-  signOut: Boolean!
+  refreshSession(refreshToken: String!): AuthResult! # swaps the refresh token for a new pair
+  signOut(refreshToken: String!): Boolean!
 }
 type AuthResult {
   user: User!
-  token: String!
-  expiresAt: String!
+  accessToken: String! # send it as Authorization: Bearer <accessToken>
+  accessExpiresAt: String! # 15 minutes
+  refreshToken: String! # works once
+  refreshExpiresAt: String! # 7 days
 }
 type User {
   id: ID!
@@ -32,23 +35,28 @@ enum Role {
 }
 ```
 
-| Operation | Input rules                                                                    | Errors                            |
-| --------- | ------------------------------------------------------------------------------ | --------------------------------- |
-| `signUp`  | name 1–80 characters; valid email, any letter case; password 8–128 characters  | `EMAIL_TAKEN`, `VALIDATION_ERROR` |
-| `signIn`  | email, password                                                                | `INVALID_CREDENTIALS`             |
-| `signOut` | none; ends the session of the token sent, and still answers `true` without one | none                              |
+| Operation        | Input rules                                                                      | Errors                                        |
+| ---------------- | -------------------------------------------------------------------------------- | --------------------------------------------- |
+| `signUp`         | name 1–80 characters; valid email, any letter case; password 8–128 characters    | `EMAIL_TAKEN`, `VALIDATION_ERROR`             |
+| `signIn`         | email, password                                                                  | `INVALID_CREDENTIALS`                         |
+| `refreshSession` | the refresh token                                                                | `UNAUTHENTICATED`: unknown, expired or reused |
+| `signOut`        | the refresh token; ends that sign-in, and answers `true` even for an unknown one | none                                          |
 
 ## Try it
 
 ```bash
-curl localhost:4000/graphql -H "Content-Type: application/json" -d '{"query":"mutation { signIn(input: { email: \"asha@example.com\", password: \"chowkly-demo\" }) { token } }"}'
-curl localhost:4000/graphql -H "Content-Type: application/json" -H "Authorization: Bearer <token>" -d '{"query":"{ me { name role } }"}'
+curl localhost:4000/graphql -H "Content-Type: application/json" -d '{"query":"mutation { signIn(input: { email: \"asha@example.com\", password: \"chowkly-demo\" }) { accessToken refreshToken } }"}'
+curl localhost:4000/graphql -H "Content-Type: application/json" -H "Authorization: Bearer <accessToken>" -d '{"query":"{ me { name role } }"}'
 ```
 
 ## How it works
 
-- **Token:** 32 random bytes, returned once. The `sessions` collection keeps only its SHA-256 hash, the user and
-  `expiresAt` (7 days). MongoDB deletes expired sessions; reads also check the time, because that delete runs late.
+- **Access token:** a JWT signed with `JWT_SECRET` (HS256), holding only the user's id. It can't be taken back, so it lasts
+  15 minutes. The user is still read from the database on every request, so a changed role counts at once.
+- **Refresh token:** 32 random bytes. The `refreshtokens` collection keeps only its SHA-256 hash, the user, `expiresAt`
+  (7 days, counted again from every refresh) and a `familyId` shared by all tokens from one sign-in.
+- **Rotation:** each refresh token works once. Using it again more than 30 seconds later ends the whole family, because a thief
+  and the owner can't be told apart. The 30 seconds are for pages that refresh twice at the same moment.
 - **Password:** stored as a salted scrypt hash. `passwordHash` is `select: false`, so only `findUserWithPassword` reads it.
 - **Unknown email or wrong password:** same message, and a hash is checked either way so both take about as long.
 - **Roles:** sign-up always makes a `CUSTOMER`. An admin is made only by `npm run create-admin -w api`.

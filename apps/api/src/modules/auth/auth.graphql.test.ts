@@ -1,4 +1,5 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { SignJWT } from "jose";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { postGraphql } from "#test/graphql";
 import {
   clearTestDb,
@@ -7,12 +8,16 @@ import {
   TEST_DB_HOOK_TIMEOUT_MS,
 } from "#test/testDb";
 import { UserModel } from "#modules/users/users.model";
-import { SessionModel } from "./sessions.model.ts";
+import { REFRESH_GRACE_MS } from "./auth.constants.ts";
+import { RefreshTokenModel } from "./refreshTokens.model.ts";
 
 const SIGN_UP =
-  "mutation ($input: SignUpInput!) { signUp(input: $input) { token expiresAt user { name email role } } }";
+  "mutation ($input: SignUpInput!) { signUp(input: $input) { accessToken refreshToken user { name email role } } }";
 const SIGN_IN =
-  "mutation ($input: SignInInput!) { signIn(input: $input) { token user { email } } }";
+  "mutation ($input: SignInInput!) { signIn(input: $input) { accessToken refreshToken user { email } } }";
+const REFRESH =
+  "mutation ($refreshToken: String!) { refreshSession(refreshToken: $refreshToken) { accessToken refreshToken } }";
+const SIGN_OUT = "mutation ($refreshToken: String!) { signOut(refreshToken: $refreshToken) }";
 const ME = "{ me { email role } }";
 
 const CREDENTIALS = { email: "asha@example.com", password: "a good password" };
@@ -20,7 +25,24 @@ const ASHA = { ...CREDENTIALS, name: "Asha" };
 
 async function signUp() {
   const response = await postGraphql(SIGN_UP, { input: ASHA });
-  return response.body.data.signUp.token as string;
+  return response.body.data.signUp as { accessToken: string; refreshToken: string };
+}
+
+async function refresh(refreshToken: string) {
+  const { body } = await postGraphql(REFRESH, { refreshToken });
+  return {
+    tokens: body.data?.refreshSession as { accessToken: string; refreshToken: string } | undefined,
+    code: body.errors?.[0].extensions.code as string | undefined,
+  };
+}
+
+async function isSignedIn(accessToken: string) {
+  return (await postGraphql(ME, undefined, accessToken)).body.data.me !== null;
+}
+
+// Only the clock of Date: real timers keep MongoDB and the requests running.
+function moveTime(ms: number) {
+  vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + ms });
 }
 
 beforeAll(async () => {
@@ -30,6 +52,7 @@ beforeAll(async () => {
 }, TEST_DB_HOOK_TIMEOUT_MS);
 
 afterEach(async () => {
+  vi.useRealTimers();
   await clearTestDb();
 });
 
@@ -43,22 +66,22 @@ describe("signUp", () => {
       input: { ...ASHA, email: " Asha@Example.com " },
     });
 
-    const { token, user } = response.body.data.signUp;
+    const { accessToken, user } = response.body.data.signUp;
     expect(user).toEqual({ name: "Asha", email: "asha@example.com", role: "CUSTOMER" });
-    const me = await postGraphql(ME, undefined, token);
+    const me = await postGraphql(ME, undefined, accessToken);
     expect(me.body.data.me).toEqual({ email: "asha@example.com", role: "CUSTOMER" });
   });
 
-  it("stores neither the password nor the session token", async () => {
-    const token = await signUp();
+  it("stores neither the password nor the refresh token", async () => {
+    const { refreshToken } = await signUp();
 
     const stored = JSON.stringify([
       await UserModel.find().select("+passwordHash").lean(),
-      await SessionModel.find().lean(),
+      await RefreshTokenModel.find().lean(),
     ]);
     expect(stored).toContain("passwordHash");
     expect(stored).not.toContain(ASHA.password);
-    expect(stored).not.toContain(token);
+    expect(stored).not.toContain(refreshToken);
   });
 
   it("refuses an email that already has an account, whatever its letter case", async () => {
@@ -119,32 +142,88 @@ describe("signIn", () => {
   });
 });
 
-describe("sessions", () => {
-  it("end on sign-out, only for that device", async () => {
-    const phone = await signUp();
-    const signIn = await postGraphql(SIGN_IN, { input: CREDENTIALS });
-    const laptop = signIn.body.data.signIn.token;
+describe("access token", () => {
+  it("stops working after 15 minutes", async () => {
+    const { accessToken } = await signUp();
+    expect(await isSignedIn(accessToken)).toBe(true);
 
-    await postGraphql("mutation { signOut }", undefined, phone);
+    moveTime(15 * 60 * 1000 + 1000);
 
-    expect((await postGraphql(ME, undefined, phone)).body.data.me).toBeNull();
-    expect((await postGraphql(ME, undefined, laptop)).body.data.me).not.toBeNull();
+    expect(await isSignedIn(accessToken)).toBe(false);
   });
 
-  it("stop working once they expire", async () => {
-    const token = await signUp();
-    await SessionModel.updateMany({}, { expiresAt: new Date(Date.now() - 1000) });
+  it("is refused when it was signed with another key", async () => {
+    await signUp();
+    const user = await UserModel.findOne().lean();
+    const forged = await new SignJWT()
+      .setProtectedHeader({ alg: "HS256" })
+      .setSubject(String(user?._id))
+      .setExpirationTime("15m")
+      .sign(new TextEncoder().encode("a-secret-that-an-attacker-made-up-123"));
 
-    expect((await postGraphql(ME, undefined, token)).body.data.me).toBeNull();
+    expect(await isSignedIn(forged)).toBe(false);
   });
 
-  it("aren't needed to ask who is signed in: a guest gets null", async () => {
+  it("is refused when it isn't signed at all", async () => {
+    await signUp();
+    const user = await UserModel.findOne().lean();
+    const encode = (part: object) => Buffer.from(JSON.stringify(part)).toString("base64url");
+    const exp = Math.floor(Date.now() / 1000) + 900;
+    const unsigned = `${encode({ alg: "none" })}.${encode({ sub: String(user?._id), exp })}.`;
+
+    expect(await isSignedIn(unsigned)).toBe(false);
+  });
+
+  it("isn't needed to ask who is signed in: a guest gets null", async () => {
     expect((await postGraphql(ME)).body).toEqual({ data: { me: null } });
   });
+});
 
-  it("don't exist for a made-up token", async () => {
-    await signUp();
+describe("refreshSession", () => {
+  it("gives a new pair that works", async () => {
+    const first = await signUp();
 
-    expect((await postGraphql(ME, undefined, "made-up")).body.data.me).toBeNull();
+    const { tokens } = await refresh(first.refreshToken);
+
+    expect(tokens?.refreshToken).not.toBe(first.refreshToken);
+    expect(await isSignedIn(tokens?.accessToken ?? "")).toBe(true);
+  });
+
+  it("lets two requests refresh at the same moment", async () => {
+    const { refreshToken } = await signUp();
+
+    const results = await Promise.all([refresh(refreshToken), refresh(refreshToken)]);
+
+    expect(results.map(({ code }) => code)).toEqual([undefined, undefined]);
+  });
+
+  it("ends the whole sign-in when an old token comes back later", async () => {
+    const stolen = (await signUp()).refreshToken;
+    const { tokens } = await refresh(stolen);
+
+    moveTime(REFRESH_GRACE_MS + 1000);
+
+    expect((await refresh(stolen)).code).toBe("UNAUTHENTICATED");
+    expect((await refresh(tokens?.refreshToken ?? "")).code).toBe("UNAUTHENTICATED");
+  });
+
+  it("refuses an expired or made-up token", async () => {
+    const { refreshToken } = await signUp();
+    moveTime(7 * 24 * 60 * 60 * 1000 + 1000);
+
+    expect((await refresh(refreshToken)).code).toBe("UNAUTHENTICATED");
+    expect((await refresh("made-up")).code).toBe("UNAUTHENTICATED");
+  });
+});
+
+describe("signOut", () => {
+  it("ends the sign-in on this device only", async () => {
+    const phone = await signUp();
+    const laptop = (await postGraphql(SIGN_IN, { input: CREDENTIALS })).body.data.signIn;
+
+    await postGraphql(SIGN_OUT, { refreshToken: phone.refreshToken });
+
+    expect((await refresh(phone.refreshToken)).code).toBe("UNAUTHENTICATED");
+    expect((await refresh(laptop.refreshToken)).code).toBeUndefined();
   });
 });

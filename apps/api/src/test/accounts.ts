@@ -11,6 +11,6 @@ export async function createAccount(name: string, role: Role = "CUSTOMER") {
     role,
   });
   if (!user) throw new Error(`${name} already has an account`);
-  const { token } = await authService.startSession(user);
-  return { id: user.id, token };
+  const { accessToken } = await authService.startSession(user);
+  return { id: user.id, token: accessToken };
 }

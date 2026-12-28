@@ -44,3 +44,5 @@ export const signInArgsSchema = z.strictObject({
 });
 
 export type SignInInput = z.infer<typeof signInArgsSchema>["input"];
+
+export const refreshTokenArgsSchema = z.strictObject({ refreshToken: z.string() });

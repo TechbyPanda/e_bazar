@@ -51,7 +51,7 @@ page with a pager below (`/?page=2`). Click a product to open its page (`/produc
 
 ## Settings
 
-The API reads `NODE_ENV`, `PORT` and `MONGODB_URI` and refuses to start if one is invalid. Names, defaults
+The API reads `NODE_ENV`, `PORT`, `MONGODB_URI` and `JWT_SECRET` and refuses to start if one is invalid. Names, defaults
 and safe local values are in [apps/api/.env.example](apps/api/.env.example).
 
 The web reads `API_URL` (default `http://localhost:4000`, so no web settings file is needed locally); see

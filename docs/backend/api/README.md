@@ -9,7 +9,7 @@ the docs get fixed in the same change.
   to 100 KB.
 - **Versioning:** feature endpoints live under `/api/v1`. Infrastructure endpoints (`/health`, `/ready`)
   are unversioned.
-- **Auth:** `Authorization: Bearer <token>`, with the token from `signIn` or `signUp` ([auth.md](auth.md)). A missing,
+- **Auth:** `Authorization: Bearer <accessToken>`, from `signIn`, `signUp` or `refreshSession` ([auth.md](auth.md)). A missing,
   wrong or expired token means a guest.
 - **GraphQL** (`/graphql`) answers errors in GraphQL's `errors` array instead of the shape below, with the
   same codes in `extensions.code`: see [graphql.md](graphql.md#errors).

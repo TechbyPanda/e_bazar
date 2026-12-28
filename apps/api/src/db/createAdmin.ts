@@ -4,7 +4,7 @@ import mongoose from "mongoose";
 import { env } from "#config/env";
 import { DB_SERVER_SELECTION_TIMEOUT_MS } from "#constants/server";
 import { hashPassword } from "#modules/auth/password";
-import { deleteSessionsOfUser } from "#modules/auth/sessions.repository";
+import { deleteRefreshTokensOfUser } from "#modules/auth/refreshTokens.repository";
 import { saveAdmin } from "#modules/users/users.repository";
 
 const ADMIN_NAME = "Admin";
@@ -28,7 +28,7 @@ async function createAdmin() {
       passwordHash: await hashPassword(env.ADMIN_PASSWORD),
     });
     // Whoever was signed in to this account before must sign in with the new password.
-    await deleteSessionsOfUser(adminId);
+    await deleteRefreshTokensOfUser(adminId);
     console.info(`${env.ADMIN_EMAIL} is now an admin`);
   } catch (err) {
     console.error(err);

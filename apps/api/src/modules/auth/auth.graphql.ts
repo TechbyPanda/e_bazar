@@ -1,16 +1,19 @@
-import type { GraphqlContext } from "#graphql/context";
 import { parseArgs } from "#graphql/errors";
 import type { AuthResult } from "./auth.service.ts";
 import * as authService from "./auth.service.ts";
-import { signInArgsSchema, signUpArgsSchema } from "./auth.validator.ts";
+import { refreshTokenArgsSchema, signInArgsSchema, signUpArgsSchema } from "./auth.validator.ts";
 
 export const typeDefs = /* GraphQL */ `
   type AuthResult {
     user: User!
-    "Send it as Authorization: Bearer <token>. Shown only once."
-    token: String!
+    "Send it as Authorization: Bearer <accessToken>. Works for 15 minutes."
+    accessToken: String!
     "ISO 8601, UTC."
-    expiresAt: String!
+    accessExpiresAt: String!
+    "Swap it for a new pair with refreshSession. Works once, within 7 days."
+    refreshToken: String!
+    "ISO 8601, UTC."
+    refreshExpiresAt: String!
   }
 
   input SignUpInput {
@@ -29,13 +32,19 @@ export const typeDefs = /* GraphQL */ `
     "Creates a customer account and signs it in."
     signUp(input: SignUpInput!): AuthResult!
     signIn(input: SignInInput!): AuthResult!
-    "Ends the session the request was sent with."
-    signOut: Boolean!
+    "A new pair of tokens. UNAUTHENTICATED: sign in again."
+    refreshSession(refreshToken: String!): AuthResult!
+    "Ends the sign-in this refresh token belongs to."
+    signOut(refreshToken: String!): Boolean!
   }
 `;
 
 function toGraphqlAuthResult(result: AuthResult) {
-  return { ...result, expiresAt: result.expiresAt.toISOString() };
+  return {
+    ...result,
+    accessExpiresAt: result.accessExpiresAt.toISOString(),
+    refreshExpiresAt: result.refreshExpiresAt.toISOString(),
+  };
 }
 
 export const resolvers = {
@@ -48,8 +57,13 @@ export const resolvers = {
       const { input } = parseArgs(signInArgsSchema, args);
       return toGraphqlAuthResult(await authService.signIn(input));
     },
-    signOut: async (_parent: unknown, _args: unknown, context: GraphqlContext) => {
-      if (context.token) await authService.signOut(context.token);
+    refreshSession: async (_parent: unknown, args: unknown) => {
+      const { refreshToken } = parseArgs(refreshTokenArgsSchema, args);
+      return toGraphqlAuthResult(await authService.refreshSession(refreshToken));
+    },
+    signOut: async (_parent: unknown, args: unknown) => {
+      const { refreshToken } = parseArgs(refreshTokenArgsSchema, args);
+      await authService.signOut(refreshToken);
       return true;
     },
   },

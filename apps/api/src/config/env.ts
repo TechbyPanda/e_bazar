@@ -3,6 +3,9 @@ import { emailSchema, passwordSchema } from "#modules/auth/auth.validator";
 
 const NODE_ENVS = ["development", "test", "production"] as const;
 const PORT_MESSAGE = "must be a whole number between 1 and 65535";
+const JWT_SECRET_MIN_LENGTH = 32;
+// Public, so only for a computer that says it is for development. Production has to set its own.
+const DEVELOPMENT_DEFAULTS = { JWT_SECRET: "development-only-secret-that-everyone-can-read" };
 const MONGODB_URI_PATTERN = /^mongodb(\+srv)?:\/\//;
 
 const envSchema = z.object({
@@ -18,6 +21,10 @@ const envSchema = z.object({
   MONGODB_URI: z
     .string({ error: "required" })
     .regex(MONGODB_URI_PATTERN, { error: "must start with mongodb:// or mongodb+srv://" }),
+  // Signs access tokens: whoever knows it can sign in as anyone.
+  JWT_SECRET: z
+    .string({ error: "required" })
+    .min(JWT_SECRET_MIN_LENGTH, { error: `must be at least ${JWT_SECRET_MIN_LENGTH} characters` }),
   // Only for `npm run create-admin`.
   ADMIN_EMAIL: emailSchema.optional(),
   ADMIN_PASSWORD: passwordSchema.optional(),
@@ -32,7 +39,9 @@ function formatProblems(error: z.ZodError) {
 
 // The only place that reads process.env. Fails fast, before the server starts.
 function loadEnv(): Env {
-  const result = envSchema.safeParse(process.env);
+  // NODE_ENV must say "development" itself: left out by mistake on a server, it must not turn these on.
+  const defaults = process.env.NODE_ENV === "development" ? DEVELOPMENT_DEFAULTS : {};
+  const result = envSchema.safeParse({ ...defaults, ...process.env });
   if (!result.success) {
     console.error(`Invalid API settings:\n${formatProblems(result.error)}`);
     process.exit(1);
