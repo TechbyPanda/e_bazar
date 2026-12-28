@@ -32,16 +32,7 @@
   width: 40%;
 }
 
-/* Read by screen readers, not shown. The global reduced-motion rule stops the pulse. */
-.visuallyHidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
+/* The global reduced-motion rule stops the pulse. */
 @keyframes pulse {
   50% {
     opacity: 0.5;

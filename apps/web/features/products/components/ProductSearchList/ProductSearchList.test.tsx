@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
@@ -45,6 +45,20 @@ describe("ProductSearchList", () => {
 
     await userEvent.click(screen.getByRole("button", { name: SEARCH_LABELS.clear }));
 
+    expect(shownNames()).toEqual(["Red shoe", "Blue shoe", "Jute bag"]);
+  });
+
+  it("says that nothing matches, and restores the list from there", async () => {
+    render(<ProductSearchList products={PRODUCTS} />);
+
+    await userEvent.type(screen.getByRole("searchbox"), "sofa");
+
+    const message = screen.getByText(SEARCH_LABELS.noMatch("sofa"));
+    expect(screen.getByRole("status").textContent).toBe("0 products found");
+
+    await userEvent.click(
+      within(message.parentElement!).getByRole("button", { name: SEARCH_LABELS.clear }),
+    );
     expect(shownNames()).toEqual(["Red shoe", "Blue shoe", "Jute bag"]);
   });
 

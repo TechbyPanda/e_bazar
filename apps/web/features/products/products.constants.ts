@@ -23,6 +23,8 @@ export const PAGER_LABELS = {
 export const SEARCH_LABELS = {
   input: "Search products",
   clear: "Clear search",
+  found: (count: number) => `${count} ${count === 1 ? "product" : "products"} found`,
+  noMatch: (query: string) => `No products match “${query}”.`,
 } as const;
 
 export const RESULTS_SUMMARY_LABELS = {

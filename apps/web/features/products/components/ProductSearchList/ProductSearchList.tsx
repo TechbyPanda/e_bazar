@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { ProductList } from "@/features/products/components/ProductList/ProductList";
 import { SearchInput } from "@/features/products/components/SearchInput/SearchInput";
+import { SearchStatus } from "@/features/products/components/SearchStatus/SearchStatus";
 import { useSlashToFocus } from "@/features/products/hooks/useSlashToFocus";
 import { SEARCH_LABELS } from "@/features/products/products.constants";
 import type { ProductSummary } from "@/features/products/products.service";
@@ -36,7 +37,17 @@ export function ProductSearchList({ products }: ProductSearchListProps) {
         onChange={setQuery}
         onClear={handleClear}
       />
-      <ProductList products={visibleProducts} />
+      <SearchStatus count={visibleProducts.length} />
+      {visibleProducts.length > 0 ? (
+        <ProductList products={visibleProducts} />
+      ) : (
+        <div className={styles.empty}>
+          <p>{SEARCH_LABELS.noMatch(query.trim())}</p>
+          <button type="button" onClick={handleClear} className={styles.clear}>
+            {SEARCH_LABELS.clear}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
