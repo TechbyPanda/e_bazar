@@ -1,10 +1,19 @@
 // @vitest-environment jsdom
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SEARCH_LABELS } from "@/features/products/products.constants";
 import { ProductSearchList } from "./ProductSearchList";
+
+// The real hook needs the Next.js router; the test's address bar stands in for it.
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}));
+
+beforeEach(() => {
+  window.history.replaceState(null, "", "/products");
+});
 
 const buildProduct = (id: string, name: string) => ({
   id,
@@ -46,6 +55,36 @@ describe("ProductSearchList", () => {
     await userEvent.click(screen.getByRole("button", { name: SEARCH_LABELS.clear }));
 
     expect(shownNames()).toEqual(["Red shoe", "Blue shoe", "Jute bag"]);
+  });
+
+  it("starts with the search in the URL", () => {
+    window.history.replaceState(null, "", "/products?q=shoe");
+
+    render(<ProductSearchList products={PRODUCTS} />);
+
+    expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("shoe");
+    expect(shownNames()).toEqual(["Red shoe", "Blue shoe"]);
+  });
+
+  it("keeps the search in the URL without adding history, and leaves page alone", async () => {
+    window.history.replaceState(null, "", "/products?page=2");
+    const entries = window.history.length;
+    render(<ProductSearchList products={PRODUCTS} />);
+
+    await userEvent.type(screen.getByRole("searchbox"), "red & shoe");
+
+    expect(new URLSearchParams(window.location.search).get("q")).toBe("red & shoe");
+    expect(new URLSearchParams(window.location.search).get("page")).toBe("2");
+    expect(window.history.length).toBe(entries);
+  });
+
+  it("removes q from the URL when the search is cleared", async () => {
+    window.history.replaceState(null, "", "/products?q=shoe");
+    render(<ProductSearchList products={PRODUCTS} />);
+
+    await userEvent.type(screen.getByRole("searchbox"), "{Escape}");
+
+    expect(window.location.href).toMatch(/\/products$/);
   });
 
   it("says that nothing matches, and restores the list from there", async () => {

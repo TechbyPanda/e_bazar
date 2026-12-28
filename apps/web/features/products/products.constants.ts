@@ -20,6 +20,9 @@ export const PAGER_LABELS = {
   next: "Next ›",
 } as const;
 
+// The search text's name in the URL: /products?q=shoe.
+export const SEARCH_PARAM = "q";
+
 export const SEARCH_LABELS = {
   input: "Search products",
   clear: "Clear search",
