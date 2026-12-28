@@ -1,7 +1,7 @@
 import request from "supertest";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { app } from "../app.ts";
-import { connectTestDb, startTestDb, stopTestDb, TEST_DB_HOOK_TIMEOUT_MS } from "../test/testDb.ts";
+import { connectTestDb, disconnectTestDb } from "../test/testDb.ts";
 
 describe("GET /health", () => {
   it("returns 200 with status ok", async () => {
@@ -13,12 +13,8 @@ describe("GET /health", () => {
 });
 
 describe("GET /ready", () => {
-  beforeAll(async () => {
-    await startTestDb();
-  }, TEST_DB_HOOK_TIMEOUT_MS);
-
   afterAll(async () => {
-    await stopTestDb();
+    await disconnectTestDb();
   });
 
   // Runs before the connect below: tests in a file run in order.

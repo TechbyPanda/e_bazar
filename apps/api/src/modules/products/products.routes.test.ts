@@ -5,8 +5,7 @@ import { app } from "../../app.ts";
 import {
   clearTestDb,
   connectTestDb,
-  startTestDb,
-  stopTestDb,
+  disconnectTestDb,
   TEST_DB_HOOK_TIMEOUT_MS,
 } from "../../test/testDb.ts";
 import { ProductModel } from "./products.model.ts";
@@ -48,7 +47,6 @@ function buildNumberedProducts(count: number) {
 }
 
 beforeAll(async () => {
-  await startTestDb();
   await connectTestDb();
 }, TEST_DB_HOOK_TIMEOUT_MS);
 
@@ -59,7 +57,7 @@ afterEach(async () => {
 });
 
 afterAll(async () => {
-  await stopTestDb();
+  await disconnectTestDb();
 });
 
 describe("GET /api/v1/products", () => {

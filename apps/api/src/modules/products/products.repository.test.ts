@@ -3,8 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   clearTestDb,
   connectTestDb,
-  startTestDb,
-  stopTestDb,
+  disconnectTestDb,
   TEST_DB_HOOK_TIMEOUT_MS,
 } from "../../test/testDb.ts";
 import { ProductModel } from "./products.model.ts";
@@ -27,7 +26,6 @@ async function insertProducts(products: Record<string, unknown>[]) {
 
 describe("products repository", () => {
   beforeAll(async () => {
-    await startTestDb();
     await connectTestDb();
   }, TEST_DB_HOOK_TIMEOUT_MS);
 
@@ -36,7 +34,7 @@ describe("products repository", () => {
   });
 
   afterAll(async () => {
-    await stopTestDb();
+    await disconnectTestDb();
   });
 
   it("returns products newest first", async () => {

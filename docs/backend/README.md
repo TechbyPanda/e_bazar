@@ -114,13 +114,14 @@ Local values: copy `apps/api/.env.example` to `apps/api/.env`. Real environment 
 
 - `npm run test -w api` (or `npm run test` from the root). No Docker needed.
 - CI runs them on every push ([README](../../README.md#ci)), caching the MongoDB binary between runs.
-- Supertest calls `app` directly; DB tests start an in-memory MongoDB replica set and stop it afterwards.
+- Supertest calls `app` directly; DB tests use an in-memory MongoDB replica set that stops afterwards.
 - `vitest.config.ts` sets a placeholder `MONGODB_URI` so importing `config/env.ts` doesn't exit; tests
   never connect to it. It also resolves packages without the `development` condition, as Node does;
   otherwise source files would get `graphql`'s dev build and Yoga the normal one ([journal](../journal/2026-12-06-two-graphql-instances-in-tests.md)).
-- DB tests use the helper in `src/test/testDb.ts`: `startTestDb()` in `beforeAll` (with
-  `TEST_DB_HOOK_TIMEOUT_MS`), then `connectTestDb()`, `clearTestDb()` in `afterEach`, `stopTestDb()` in
-  `afterAll`. Start and connect are separate so a test can check the not-connected case first.
+- One MongoDB serves the whole run (`src/test/globalSetup.ts`); each test file gets its own database in it, so files can run
+  side by side ([why](../journal/2026-12-28-test-databases-time-out.md)). Helpers in `src/test/testDb.ts`: `connectTestDb()` in
+  `beforeAll` (with `TEST_DB_HOOK_TIMEOUT_MS`), `clearTestDb()` in `afterEach`, `disconnectTestDb()` in `afterAll`.
+- `src/test/graphql.ts` sends a GraphQL request, `src/test/accounts.ts` makes a signed-in customer or admin.
 - Repositories are tested against that database, never a mocked Mongoose.
 - Install note: install `mongodb-memory-server` with `MONGOMS_DISABLE_POSTINSTALL=1` (see the
   [journal entry](../journal/2026-12-01-wrong-mongodb-download.md)). The first run downloads ~770 MB.

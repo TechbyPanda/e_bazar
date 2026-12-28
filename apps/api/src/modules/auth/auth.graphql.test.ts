@@ -3,8 +3,7 @@ import { postGraphql } from "../../test/graphql.ts";
 import {
   clearTestDb,
   connectTestDb,
-  startTestDb,
-  stopTestDb,
+  disconnectTestDb,
   TEST_DB_HOOK_TIMEOUT_MS,
 } from "../../test/testDb.ts";
 import { UserModel } from "../users/users.model.ts";
@@ -25,7 +24,6 @@ async function signUp() {
 }
 
 beforeAll(async () => {
-  await startTestDb();
   await connectTestDb();
   // The unique email index must exist before the duplicate tests.
   await UserModel.init();
@@ -36,7 +34,7 @@ afterEach(async () => {
 });
 
 afterAll(async () => {
-  await stopTestDb();
+  await disconnectTestDb();
 });
 
 describe("signUp", () => {

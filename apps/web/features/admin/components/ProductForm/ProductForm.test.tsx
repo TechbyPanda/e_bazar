@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { saveProductAction } from "@/features/admin/admin.actions";
@@ -40,7 +40,8 @@ describe("ProductForm", () => {
     await screen.findByText("Enter a price.");
     const price = screen.getByLabelText<HTMLInputElement>("Price in ₹");
     expect(price.getAttribute("aria-invalid")).toBe("true");
-    expect(document.activeElement).toBe(price);
+    // Focus moves in an effect, just after the message appears.
+    await waitFor(() => expect(document.activeElement).toBe(price));
     expect(price.value).toBe("free");
     expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("Lamp");
   });

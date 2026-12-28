@@ -4,8 +4,7 @@ import { postGraphql } from "../../test/graphql.ts";
 import {
   clearTestDb,
   connectTestDb,
-  startTestDb,
-  stopTestDb,
+  disconnectTestDb,
   TEST_DB_HOOK_TIMEOUT_MS,
 } from "../../test/testDb.ts";
 import { CartModel } from "../cart/cart.model.ts";
@@ -38,7 +37,6 @@ async function createLamp(overrides: Partial<typeof LAMP> = {}) {
 }
 
 beforeAll(async () => {
-  await startTestDb();
   await connectTestDb();
 }, TEST_DB_HOOK_TIMEOUT_MS);
 
@@ -51,7 +49,7 @@ afterEach(async () => {
 });
 
 afterAll(async () => {
-  await stopTestDb();
+  await disconnectTestDb();
 });
 
 describe("access", () => {

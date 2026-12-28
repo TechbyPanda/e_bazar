@@ -7,6 +7,8 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
     environment: "node",
+    // `npm run verify` runs the web and API tests side by side: half the processors each.
+    maxWorkers: "50%",
     include: ["**/*.test.{ts,tsx}"],
     exclude: ["**/node_modules/**", "**/.next/**"],
     setupFiles: ["./vitest.setup.ts"],

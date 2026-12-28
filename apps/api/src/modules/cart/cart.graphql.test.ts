@@ -4,8 +4,7 @@ import { postGraphql } from "../../test/graphql.ts";
 import {
   clearTestDb,
   connectTestDb,
-  startTestDb,
-  stopTestDb,
+  disconnectTestDb,
   TEST_DB_HOOK_TIMEOUT_MS,
 } from "../../test/testDb.ts";
 import { ProductModel } from "../products/products.model.ts";
@@ -24,7 +23,6 @@ async function createProduct(name: string, pricePaise: number, stock: number) {
 }
 
 beforeAll(async () => {
-  await startTestDb();
   await connectTestDb();
 }, TEST_DB_HOOK_TIMEOUT_MS);
 
@@ -33,7 +31,7 @@ afterEach(async () => {
 });
 
 afterAll(async () => {
-  await stopTestDb();
+  await disconnectTestDb();
 });
 
 describe("addToCart", () => {

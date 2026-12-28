@@ -7,11 +7,15 @@ export default defineConfig({
   ssr: { resolve: { conditions: ["module", "node"] } },
   test: {
     environment: "node",
+    // `npm run verify` runs the web and API tests side by side: half the processors each.
+    maxWorkers: "50%",
     // Only source tests: compiled copies in dist/ would otherwise run twice.
     include: ["src/**/*.test.ts"],
-    // config/env.ts requires it and the app imports env.ts; tests use the in-memory DB, never this URI.
+    // Starts the one MongoDB that the test files share.
+    globalSetup: ["src/test/globalSetup.ts"],
     // Password hashing is slow on purpose, and the test files run side by side.
     testTimeout: 20_000,
+    // config/env.ts requires it and the app imports env.ts; tests use the in-memory DB, never this URI.
     env: { MONGODB_URI: "mongodb://unused-in-tests" },
   },
 });
