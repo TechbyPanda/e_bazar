@@ -1,6 +1,6 @@
 # M21 — Invoices, background worker and CSV export
 
-Status: draft
+Status: approved
 Requested: 2026-12-28 · "invoice download in PDF, sending same invoice in the email, creating worker and Redis, export CSV in the admin page"
 
 ## Goal
@@ -43,6 +43,7 @@ Files can't travel well over GraphQL, so these two are REST:
 
 ## Decisions
 
+- **Built after M22 and M23,** so the invoice and the CSV include the store, discounts and gift cards.
 - **The worker is its own process** (`apps/api/src/worker.ts`), started by `npm run dev`. A crash there can't stop the shop.
 - **BullMQ on Redis:** the job holds only the order's id; five tries with growing waits.
 - **No lost emails:** the order is saved as `pending` first. The worker regularly looks for orders still pending and queues

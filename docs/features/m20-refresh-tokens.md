@@ -1,6 +1,6 @@
 # M20 — Access and refresh tokens
 
-Status: draft
+Status: approved
 Requested: 2026-12-28 · "did you implement authorization with refresh token concept, where we are storing the refresh token in our DB"
 
 ## Goal

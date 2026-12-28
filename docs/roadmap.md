@@ -44,6 +44,9 @@ Status: `done` · `next` · `planned` · `later`
 | M19 | Orders per seller, reviews, admin, payouts | Seller order management, ratings, moderation, payouts                                                             | later  |
 | M20 | Access and refresh tokens                  | 15-minute access token, refresh token stored hashed and replaced on every use                                     | next   |
 | M21 | Invoices, worker and CSV export            | Invoice as PDF and by email through a Redis worker; admin exports orders as CSV                                   | later  |
+| M22 | Stores, walk-ins, analytics role           | Staff sell to walk-in customers; orders split into online and store; sales dashboard                              | later  |
+| M23 | Coupons and gift cards                     | One main and several extra coupons per order; gift cards for one user or anyone                                   | later  |
+| M24 | Online payments                            | Demo gateway, Razorpay and Stripe in test mode, next to cash on delivery                                          | later  |
 
 The design system (Clean Material tokens) grows with M2 and M9. A Claude setup milestone (`CLAUDE.md`,
 hooks) is added once the API and web both run.
@@ -88,3 +91,6 @@ hooks) is added once the API and web both run.
 - 2026-12-28 — M16 done: the admin dashboard (overview, products and stock, orders, customers).
 - 2026-12-28 — Planned M20 (access and refresh tokens) and M21 (invoice PDF and email with a Redis worker, admin CSV
   export), both ahead of M17–M19.
+- 2026-12-28 — Planned M22 (stores, walk-ins, analytics role), M23 (coupons, gift cards) and M24 (online payments). Build
+  order: M20, M22, M23, M21, M24. Invoices and the CSV (M21) must show stores and discounts, and payments (M24) need M21's
+  worker to release unpaid orders.
