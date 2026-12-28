@@ -9,6 +9,11 @@ export const MAX_PAGE = 2_147_483_647;
 // The products section's id (ProductsSection), the target of links that jump to the grid.
 export const PRODUCTS_SECTION_ID = "products";
 
+export const PRODUCTS_SECTION_TITLES = {
+  latest: "Latest products",
+  all: "All products",
+} as const;
+
 export const PAGER_LABELS = {
   navigation: "Pagination",
   previous: "‹ Previous",

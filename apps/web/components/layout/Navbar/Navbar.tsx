@@ -25,6 +25,11 @@ export async function Navbar() {
         </Link>
         <ul className={styles.links}>
           <li>
+            <Link href={ROUTES.products} className={styles.link}>
+              Products
+            </Link>
+          </li>
+          <li>
             <Link href={ROUTES.signIn} className={styles.link}>
               Sign in
             </Link>

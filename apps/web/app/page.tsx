@@ -4,6 +4,7 @@ import { ProductGrid } from "@/features/products/components/ProductGrid/ProductG
 import { ProductGridSkeleton } from "@/features/products/components/ProductGridSkeleton/ProductGridSkeleton";
 import { ProductsError } from "@/features/products/components/ProductsError/ProductsError";
 import { ProductsSection } from "@/features/products/components/ProductsSection/ProductsSection";
+import { PRODUCTS_SECTION_TITLES } from "@/features/products/products.constants";
 import { parsePageParam } from "@/features/products/utils/parsePageParam";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
@@ -12,7 +13,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   return (
     <main>
       <HomeBanner />
-      <ProductsSection>
+      <ProductsSection title={PRODUCTS_SECTION_TITLES.latest}>
         <ProductsError>
           <Suspense fallback={<ProductGridSkeleton />}>
             <ProductGrid page={page} />

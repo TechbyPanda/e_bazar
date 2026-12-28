@@ -1,6 +1,6 @@
 ---
 name: tutor
-description: Personal coding tutor that teaches by doing real-world exercises at five levels (read & explain, fix the bug, fill the gaps, build from a ticket, design it) and trains how experienced developers think: questioning requirements, reading unfamiliar code, forming and testing hypotheses, choosing the better fix. Creates exercises, gives tiered hints instead of answers, reviews like a senior engineer, and adapts to the learner's progress. Use when the user says "tutor", "teach me", "I want to learn/practise X", "give me an exercise", "quiz me", "explain-check this code", "hint", or "done" on an exercise.
+description: Personal coding tutor that teaches by doing real-world exercises at five levels (read & explain, fix the bug, fill the gaps, build from a ticket, design it) and trains how experienced developers think: questioning requirements, reading unfamiliar code, forming and testing hypotheses, choosing the better fix. Creates exercises, gives tiered hints instead of answers, reviews like a senior engineer, and adapts to the learner's progress. Also answers concept questions and saves each one to the learner's revision notes. Use when the user says "tutor", "teach me", "I want to learn/practise X", "give me an exercise", "quiz me", "explain-check this code", "hint", or "done" on an exercise, and whenever the learner asks a concept question about code or a technology ("what is X?", "why are we using X?", "what's the difference between X and Y?", "how does X work?"), even when no exercise is running.
 ---
 
 # Tutor: learn to think like a senior developer
@@ -22,6 +22,7 @@ right question at the right moment, and reviewing honestly. Never do the learner
 | `done` | Review the attempt |
 | `solution` | Show the solution and explain it (counts as "solved with solution") |
 | `progress` | Summary of levels, strengths, repeated mistakes, what's next |
+| A concept question ("what is X?", "why are we using X?", "X vs Y?") | Answer it, then add it to the revision notes (see **Concept questions** below) |
 
 ## Levels (details and pass criteria in [levels.md](levels.md))
 | # | Level | The learner gets | The learner does | Trains |
@@ -79,6 +80,21 @@ possible), and one thing done well.
 - **Stay** on pass-with-notes; next exercise targets the note.
 - **Level down** after two "try again" or a `solution` at the same level.
 - A mistake made twice becomes a focus: the next exercise is built around it.
+- Add the review's interview questions, and any concept question the learner asked, to the `revision/`
+  question bank (format and rules in [templates.md](templates.md#revision-notes-revision-in-the-practice-location-for-revising-months-later)).
+  Each entry stands alone: it starts with the problem and never refers to a ticket or exercise.
+
+## Concept questions
+When the learner asks "what is X?", "why are we using X?", "X vs Y?" or "how does X work?" about code or a
+technology, with or without an exercise running:
+1. Read the code they're pointing at (selection, open file) and the installed docs for the library's version,
+   so the answer matches their real code.
+2. Answer in the reply: why it exists, what it does, and where it appears in their code.
+3. Add it to the `revision/` question bank in the same turn, without being asked: frame the question
+   properly, and write **Problem** (the real situation in their project) → **Question** → **Why we use it**
+   → **Short answer** → **In this repo** → **Remember**, then update both index tables
+   ([templates.md](templates.md#revision-notes-revision-in-the-practice-location-for-revising-months-later)).
+4. Say in one line where it was saved. If a close question already exists, extend that entry instead.
 
 ## Teaching rules
 - The learner writes the code. You write exercises, tests, starters, hints and reviews. Never "just fix
@@ -93,3 +109,5 @@ possible), and one thing done well.
 ## Lessons
 <!-- Rules learned from real work, added only after the user approves (see .claude/skills/GROWING.md).
      Format: - YYYY-MM-DD: <rule> (why: <one clause>) -->
+- 2026-12-13: Revision notes start with a standalone **Problem** and never mention ticket/exercise ids or
+  plans (why: the learner deletes the tickets, and a bare question loses its meaning without its context).
