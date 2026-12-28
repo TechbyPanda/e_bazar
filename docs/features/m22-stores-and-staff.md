@@ -17,9 +17,9 @@ and what was sold in each store.
 - [x] A walk-in ends when its order is placed, or when staff close it because the customer left. Its cart can't be used again.
 - [x] A store can't open or change another store's walk-ins.
 - [x] `/admin/orders` shows `Online` or the store's name on each order, and can filter by it.
-- [ ] `/analytics` shows sales, number of orders and average order for 7, 30 or 90 days, split into online and each store, with
+- [x] `/analytics` shows sales, number of orders and average order for 7, 30 or 90 days, split into online and each store, with
       sales per day and the best-selling products.
-- [ ] Analytics can't open `/admin`, and store staff can open neither. The API refuses them too.
+- [x] Analytics can't open `/admin`, and store staff can open neither. The API refuses them too.
 
 ## API contract
 
@@ -98,15 +98,26 @@ and what was sold in each store.
 
 ### T4 — Analytics dashboard
 
-- **Status:** todo
+- **Status:** done
 - **Skill:** node-ts + react-ts (+ `dataviz`)
 - **Goal:** Someone with the analytics role understands the sales at a glance.
 - **Where:** `modules/analytics/*`, web `app/analytics`, `features/analytics`
 - **Follow:** `modules/admin/*`, `Overview`
 - **Done when:** outcomes 7–8; tests that the parts add up to the total and that days follow Indian time
 
+### T5 — Demo data to show the shop with
+
+- **Status:** done
+- **Skill:** node-ts
+- **Goal:** After `npm run seed`, the shop looks used: several customers and staff accounts, and three months of orders.
+- **Where:** `apps/api/src/db/*`
+- **Follow:** `db/seed.ts`
+- **Done when:** the seed makes several customers, stores and staff, with online and store orders in every status spread over
+  90 days; running it again gives the same data, not twice as much; orders of real accounts are never touched
+
 ## Changelog
 
 - T2: "Who is being served" is a slim bar under the header instead of a menu inside it, so the header stays one row at 360px.
 - T2: a walk-in's cart is kept on the walk-in, not in `carts`, so it ends with the walk-in. `placeStoreOrder` is separate from
   `placeOrder`, because it asks for no name, phone or address.
+- T5 added on request (2026-12-28): seed data with orders, customers and staff.

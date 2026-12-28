@@ -11,7 +11,7 @@ From the repo root:
 npm install                              # first time only
 cp apps/api/.env.example apps/api/.env   # first time only: the API's local settings
 npm run db:up                            # start MongoDB (Docker must be running)
-npm run seed                             # optional: 30 sample products (replaces existing ones)
+npm run seed                             # optional: a demo shop (replaces all products)
 npm run dev -w api                       # API only, on http://localhost:4000 (restarts on change)
 ```
 
@@ -53,18 +53,18 @@ The replica set (not a plain server) is because orders and stock will need multi
 
 ## Folders (`apps/api/src`)
 
-| Path          | What                                                                                                                 |
-| ------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `index.ts`    | Starts the server, connects MongoDB, handles graceful shutdown                                                       |
-| `app.ts`      | Builds the Express app (middleware, routes); tests import this                                                       |
-| `config/`     | `env.ts` (validated settings, the only reader of `process.env`), `db.ts`                                             |
-| `db/`         | `seed.ts`: sample data for local development; `createAdmin.ts`: makes the admin account                              |
-| `constants/`  | Fixed values: body limit, DB retry and shutdown timeouts, list limit                                                 |
-| `errors/`     | `AppError` and subclasses; `errorCodes.ts` holds every error code                                                    |
-| `middleware/` | `validateQuery` / `validateParams` (Zod, 400), `notFound` (404), `errorHandler` (the only writer of error responses) |
-| `routes/`     | Infrastructure routers (`/health`, `/ready`) and their tests                                                         |
-| `graphql/`    | `schema.ts`: joins each module's GraphQL parts into one schema, creates the Yoga server                              |
-| `modules/`    | One folder per feature: `products/` (`products.<layer>.ts` files, incl. `products.graphql.ts`)                       |
+| Path          | What                                                                                                                                     |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.ts`    | Starts the server, connects MongoDB, handles graceful shutdown                                                                           |
+| `app.ts`      | Builds the Express app (middleware, routes); tests import this                                                                           |
+| `config/`     | `env.ts` (validated settings, the only reader of `process.env`), `db.ts`                                                                 |
+| `db/`         | `seed.ts`: a demo shop for local development (`sampleProducts`, `demoAccounts`, `demoOrders`); `createAdmin.ts`: makes the admin account |
+| `constants/`  | Fixed values: body limit, DB retry and shutdown timeouts, list limit                                                                     |
+| `errors/`     | `AppError` and subclasses; `errorCodes.ts` holds every error code                                                                        |
+| `middleware/` | `validateQuery` / `validateParams` (Zod, 400), `notFound` (404), `errorHandler` (the only writer of error responses)                     |
+| `routes/`     | Infrastructure routers (`/health`, `/ready`) and their tests                                                                             |
+| `graphql/`    | `schema.ts`: joins each module's GraphQL parts into one schema, creates the Yoga server                                                  |
+| `modules/`    | One folder per feature: `products/` (`products.<layer>.ts` files, incl. `products.graphql.ts`)                                           |
 
 **Imports:** `#` means the source folder, so `#modules/cart/cart.service` is `src/modules/cart/cart.service.ts` from any file.
 A neighbour in the same folder keeps `./name.ts`. The alias is `imports` in `apps/api/package.json`, a Node feature that
@@ -107,9 +107,10 @@ Local values: copy `apps/api/.env.example` to `apps/api/.env`. Real environment 
   `modules/products/products.model.ts`.
 - `npm run create-admin -w api` makes the account in `ADMIN_EMAIL` / `ADMIN_PASSWORD` an admin (creating it if needed).
   Run it again to change the password; that also signs the account out everywhere. Works in production.
-- The seed also resets four local accounts, password `chowkly-demo`: `asha@example.com` (customer), `mumbai@example.com`
-  (store), `analytics@example.com` and
-  `admin@example.com` (admin).
+- The seed's accounts all have the password `chowkly-demo`. Main ones: `admin@example.com`, `analytics@example.com`,
+  `mumbai@example.com` (store staff) and `asha@example.com` (customer). It prints the rest; they are in `db/demoAccounts.ts`.
+- It also makes about 230 orders over the last 90 days (`db/demoOrders.ts`), the same ones each time. Running it again replaces only
+  the demo orders: other accounts, and orders that were really placed, stay.
 - `npm run seed -w api` deletes every product and inserts 30 samples (placeholder images from
   picsum.photos). It connects once and fails fast if MongoDB is down; it refuses when `NODE_ENV` is
   `production`.
