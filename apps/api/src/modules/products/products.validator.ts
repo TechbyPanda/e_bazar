@@ -5,6 +5,7 @@ import { SEARCH_MAX_LENGTH } from "./products.constants.ts";
 const PAGE_MESSAGE = "must be a whole number of 1 or more";
 const LIMIT_MESSAGE = `must be a whole number between 1 and ${MAX_LIMIT}`;
 const SEARCH_MESSAGE = `must be text of at most ${SEARCH_MAX_LENGTH} characters`;
+const SEARCH_NULL_MESSAGE = "must not contain null characters";
 const PRODUCT_ID_MESSAGE = "must be a valid product id";
 // A MongoDB ObjectId as text: 24 hex characters.
 const PRODUCT_ID_PATTERN = /^[a-f\d]{24}$/i;
@@ -32,6 +33,8 @@ export const searchProductsQuerySchema = listProductsQuerySchema.extend({
     .string({ error: SEARCH_MESSAGE })
     .trim()
     .max(SEARCH_MAX_LENGTH, { error: SEARCH_MESSAGE })
+    // MongoDB refuses a regular expression with a null byte, which would surface as an internal error.
+    .refine((search) => !search.includes("\0"), { error: SEARCH_NULL_MESSAGE })
     .nullish()
     .transform((search) => search || undefined),
 });

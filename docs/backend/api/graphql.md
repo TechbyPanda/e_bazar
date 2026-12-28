@@ -90,7 +90,8 @@ like `.` and `(` are matched as plain text.
 }
 ```
 
-More than 100 characters → `VALIDATION_ERROR` `search must be text of at most 100 characters`.
+`VALIDATION_ERROR`: more than 100 characters (`search must be text of at most 100 characters`) or a null
+character (`search must not contain null characters`).
 
 ### product
 

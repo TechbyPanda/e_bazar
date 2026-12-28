@@ -11,6 +11,7 @@ describe("parseSearchParam", () => {
     ["nothing", undefined, undefined],
     ["an empty value", "", undefined],
     ["only spaces", "   ", undefined],
+    ["a null character, which the API rejects", "sh\0oe", "shoe"],
     ["a repeated q", ["shoe", "bag"], undefined],
   ])("reads %s", (_label, value, expected) => {
     expect(parseSearchParam(value)).toBe(expected);

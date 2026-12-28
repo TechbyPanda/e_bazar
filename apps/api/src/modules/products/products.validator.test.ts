@@ -45,6 +45,13 @@ describe("searchProductsQuerySchema", () => {
     });
   });
 
+  it("rejects a null character, which MongoDB can't search for", () => {
+    expect(searchError("a\0b")).toMatchObject({
+      path: ["search"],
+      message: "must not contain null characters",
+    });
+  });
+
   it("keeps the page and limit rules and rejects unknown keys", () => {
     expect(searchProductsQuerySchema.parse({})).toMatchObject({ page: 1, limit: 20 });
     expect(searchProductsQuerySchema.safeParse({ page: 0 }).success).toBe(false);
