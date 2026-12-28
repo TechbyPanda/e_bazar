@@ -6,7 +6,7 @@ import { getAuthHref } from "@/features/auth/utils/getAuthHref";
 import { postGraphql } from "@/lib/graphql";
 import { getSessionToken } from "@/lib/session";
 
-const ME_QUERY = "query CurrentUser { me { name role } }";
+const ME_QUERY = "query CurrentUser { me { name email role } }";
 const SIGN_IN_MUTATION =
   "mutation SignIn($input: SignInInput!) { signIn(input: $input) { token expiresAt } }";
 const SIGN_UP_MUTATION =

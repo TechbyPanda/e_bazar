@@ -50,8 +50,8 @@
   background: var(--color-primary-tint);
 }
 
-.userName {
-  max-width: 8rem;
+.account {
+  max-width: 14rem;
   overflow: hidden;
   padding: 0 var(--space-3);
   color: var(--color-muted);

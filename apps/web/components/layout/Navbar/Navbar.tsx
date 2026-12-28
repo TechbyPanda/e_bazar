@@ -20,6 +20,12 @@ async function getCartCount(): Promise<number | null> {
   }
 }
 
+// Read out by screen readers in place of the badge.
+function getCartLabel(count: number | null): string {
+  if (count === null) return "Cart";
+  return `Cart, ${count} ${count === 1 ? "item" : "items"}`;
+}
+
 export async function Navbar() {
   // Different for every visitor, so never part of a page built in advance.
   await connection();
@@ -45,6 +51,7 @@ export async function Navbar() {
               </Link>
             </li>
           )}
+          {/* A guest has no cart or orders yet, so those links would only lead to the sign-in page. */}
           {user ? (
             <>
               <li>
@@ -52,7 +59,23 @@ export async function Navbar() {
                   {ORDER_LABELS.myOrders}
                 </Link>
               </li>
-              <li className={styles.userName}>{user.name.split(" ")[0]}</li>
+              <li>
+                <Link
+                  href={ROUTES.cart}
+                  className={styles.link}
+                  aria-label={getCartLabel(cartCount)}
+                >
+                  Cart
+                  {cartCount !== null && (
+                    <span className={styles.badge} aria-hidden="true">
+                      {cartCount}
+                    </span>
+                  )}
+                </Link>
+              </li>
+              <li className={styles.account} title={user.email}>
+                {user.email}
+              </li>
               <li>
                 <form action={signOutAction}>
                   <button type="submit" className={styles.link}>
@@ -68,20 +91,6 @@ export async function Navbar() {
               </Link>
             </li>
           )}
-          <li>
-            <Link
-              href={ROUTES.cart}
-              className={styles.link}
-              aria-label={cartCount === null ? "Cart" : `Cart, ${cartCount} items`}
-            >
-              Cart
-              {cartCount !== null && (
-                <span className={styles.badge} aria-hidden="true">
-                  {cartCount}
-                </span>
-              )}
-            </Link>
-          </li>
         </ul>
       </nav>
     </header>

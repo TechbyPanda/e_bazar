@@ -1,5 +1,6 @@
 export type CurrentUser = {
   name: string;
+  email: string;
   role: "CUSTOMER" | "ADMIN";
 };
 
