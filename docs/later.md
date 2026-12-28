@@ -22,6 +22,7 @@ When an item is done, delete its line.
 
 ## Search
 
+- The search box on `/products` only sees the 12 products on the current page (`ProductSearchList.tsx`).
 - Ignore accents when matching names, so "é" matches "e" (`filterProducts.ts`).
 
 ## API

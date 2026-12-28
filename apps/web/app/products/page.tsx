@@ -15,7 +15,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
       <ProductsSection title={PRODUCTS_SECTION_TITLES.all} headingLevel={1}>
         <ProductsError>
           <Suspense fallback={<ProductGridSkeleton />}>
-            <ProductGrid page={page} basePath={ROUTES.products} showSummary />
+            <ProductGrid page={page} basePath={ROUTES.products} showSummary isSearchable />
           </Suspense>
         </ProductsError>
       </ProductsSection>
