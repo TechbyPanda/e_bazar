@@ -19,6 +19,7 @@ export const ANALYTICS_LABELS = {
   day: "Day",
   bySource: "Where it was sold",
   bestSellers: "Best-selling products",
+  bestSellersHint: "Sales of a product are before coupons, which belong to the whole order.",
   product: "Product",
   units: "Units sold",
   empty: "No sales in this period.",

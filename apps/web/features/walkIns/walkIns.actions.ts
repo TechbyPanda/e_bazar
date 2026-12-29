@@ -54,10 +54,13 @@ export async function closeWalkInAction(
   return { error: null };
 }
 
-export async function placeStoreOrderAction(): Promise<WalkInActionState> {
+export async function placeStoreOrderAction(
+  _previous: WalkInActionState,
+  formData: FormData,
+): Promise<WalkInActionState> {
   let orderId: string;
   try {
-    orderId = await placeStoreOrder();
+    orderId = await placeStoreOrder(Number(formData.get("expectedPaise")));
     await clearWalkInId();
   } catch (error) {
     redirectIfSignedOut(error, ROUTES.checkout);

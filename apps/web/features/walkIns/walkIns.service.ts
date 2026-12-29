@@ -12,7 +12,8 @@ const WALK_INS_QUERY = "query WalkIns { walkIns { id name phone itemCount } }";
 const OPEN_MUTATION =
   "mutation OpenWalkIn($input: WalkInInput!) { openWalkIn(input: $input) { id } }";
 const CLOSE_MUTATION = "mutation CloseWalkIn($id: ID!) { closeWalkIn(id: $id) }";
-const PLACE_ORDER_MUTATION = "mutation PlaceStoreOrder { placeStoreOrder { id } }";
+const PLACE_ORDER_MUTATION =
+  "mutation PlaceStoreOrder($expectedPaise: Int) { placeStoreOrder(expectedPaise: $expectedPaise) { id } }";
 
 export async function requireStaffPage(path: string): Promise<CurrentUser> {
   const user = await requireSignIn(path);
@@ -67,11 +68,12 @@ export async function closeWalkIn(id: string): Promise<void> {
   await postGraphql("close walk-in", CLOSE_MUTATION, { id });
 }
 
-// Orders the cart of the customer being served. Returns the new order's id.
-export async function placeStoreOrder(): Promise<string> {
+// Orders the cart of the customer being served. Returns the new order's id. expectedPaise: the total staff saw.
+export async function placeStoreOrder(expectedPaise: number): Promise<string> {
   const data = await postGraphql<{ placeStoreOrder: { id: string } }>(
     "place store order",
     PLACE_ORDER_MUTATION,
+    { expectedPaise },
   );
   return data.placeStoreOrder.id;
 }

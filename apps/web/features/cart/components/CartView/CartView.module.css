@@ -16,8 +16,7 @@
   list-style: none;
 }
 
-.empty,
-.summary {
+.empty {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -25,12 +24,13 @@
 }
 
 .summary {
-  align-items: flex-end;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
-.total {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
+.summary .action {
+  align-self: flex-end;
 }
 
 /* Same look as the banner's call to action; min-height keeps the ~40px click target from ui.md. */
@@ -47,6 +47,11 @@
 }
 
 @media (min-width: 40rem) {
+  .summary {
+    align-self: flex-end;
+    width: 24rem;
+  }
+
   .cart {
     padding: var(--space-8) var(--space-8) var(--space-12);
   }

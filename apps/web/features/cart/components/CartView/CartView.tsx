@@ -3,7 +3,8 @@ import { ROUTES } from "@/constants/routes";
 import { CART_LABELS } from "@/features/cart/cart.constants";
 import type { Cart } from "@/features/cart/cart.types";
 import { CartItemRow } from "@/features/cart/components/CartItemRow/CartItemRow";
-import { formatPrice } from "@/features/products/utils/formatPrice";
+import { DiscountBox } from "@/features/discounts/components/DiscountBox/DiscountBox";
+import { TotalLines } from "@/features/discounts/components/TotalLines/TotalLines";
 import styles from "./CartView.module.css";
 
 type CartViewProps = {
@@ -30,9 +31,8 @@ export function CartView({ cart, title }: CartViewProps) {
             ))}
           </ul>
           <div className={styles.summary}>
-            <p className={styles.total}>
-              {CART_LABELS.total}: {formatPrice(cart.totalPaise)}
-            </p>
+            <DiscountBox />
+            <TotalLines totals={cart} canRemove />
             <Link href={ROUTES.checkout} className={styles.action}>
               {CART_LABELS.checkout}
             </Link>

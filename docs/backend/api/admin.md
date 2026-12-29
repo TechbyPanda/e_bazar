@@ -2,7 +2,7 @@
 
 GraphQL only (`POST /graphql`). Every operation here needs an admin (`Authorization: Bearer <token>`, see
 [auth.md](auth.md)): a guest gets `UNAUTHENTICATED`, every other role `FORBIDDEN` (except `salesReport`). Code: `modules/products/products.admin.graphql.ts`,
-`modules/orders/orders.admin.graphql.ts`, `modules/stores/`, `modules/accounts/`, `modules/admin/`.
+`modules/orders/orders.admin.graphql.ts`, `modules/coupons/`, `modules/stores/`, `modules/accounts/`, `modules/admin/`.
 
 ## Queries
 
@@ -14,6 +14,7 @@ GraphQL only (`POST /graphql`). Every operation here needs an admin (`Authorizat
 | `adminOrders`    | `page`, `limit`, `status`, `channel`, `storeId` | A page of everyone's `Order`s, newest first. `channel`: `ONLINE` or `STORE`; `storeId`: one store's                                                            |
 | `adminCustomers` | `page`, `limit`                                 | A page of customers with `orderCount`; never a password hash                                                                                                   |
 | `stores`         | none                                            | Every store by name: `isActive`, the `email` its staff sign in with and that account's `loginId`                                                               |
+| `coupons`        | none                                            | Every coupon, newest first, with `usedCount`                                                                                                                   |
 | `analyticsUsers` | none                                            | The accounts with the analytics role                                                                                                                           |
 | `salesReport`    | `days`: 7, 30 (default) or 90                   | Also for the `ANALYTICS` role. Total, orders, average; sales per day, per place (online and each store) and the 5 products with the most units sold            |
 
@@ -30,6 +31,8 @@ Paging is the same as `productPage`: `page` from 1, `limit` 1–50 (default 20).
 | `advanceOrder`        | `id`, `to`                                                  | `placed` → `shipped` → `delivered`, one step; anything else is a `VALIDATION_ERROR`                                                                                                                    |
 | `createStore`         | `input: { name, email, password }`                          | Makes the store and its login together; the name must be new (`VALIDATION_ERROR`), the email too (`EMAIL_TAKEN`)                                                                                       |
 | `setStoreActive`      | `id`, `isActive`                                            | `false` signs the store out at once and refuses its login (`ACCOUNT_DISABLED`); its orders stay                                                                                                        |
+| `createCoupon`        | `input: { code, kind, percent or amountPaise, … }`          | code 3–12 letters or digits, saved in capitals, new; `kind`: `MAIN` or `EXTRA`; percent 1–50; optional `maxDiscountPaise` (only with percent), `minOrderPaise`, `startsAt`, `endsAt`, `maxUses`        |
+| `setCouponActive`     | `id`, `isActive`                                            | A coupon that is off stops working in open carts too; past orders keep their discount                                                                                                                  |
 | `createAnalyticsUser` | the same `input`                                            | An account with the role `ANALYTICS`                                                                                                                                                                   |
 | `createCustomer`      | `input: { name, email, password }`                          | A customer account, with the same rules as `signUp`; signs nobody in. `EMAIL_TAKEN`                                                                                                                    |
 | `setUserPassword`     | `id`, `password`                                            | A new password (8–128 characters) for a customer, store login or analytics account. Ends its sign-ins: a page that is open works for up to 15 minutes more. `NOT_FOUND` for an unknown id or an admin  |
@@ -46,6 +49,7 @@ curl localhost:4000/graphql -H "Content-Type: application/json" -H "Authorizatio
 
 - **Sales report** (`modules/analytics`): the totals, days and places are added up from the same rows, so they always agree. A
   day is an Indian day (it starts at 18:30 UTC), whatever the server's time zone. It never names a customer.
+  Sales are after discounts; the sales of a single product are before them, because a coupon belongs to the whole order.
 - **Passwords** can be replaced, never read: only a one-way hash is stored.
 - **Stock** changes with one conditional `$inc`, so a sale at the same moment is never overwritten.
 - **Order status** changes only if the order still has the previous status, so two open tabs can't both move it.

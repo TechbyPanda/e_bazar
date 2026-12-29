@@ -3,7 +3,7 @@ import type { Order, OrderPage } from "@/features/orders/orders.types";
 import { postGraphql } from "@/lib/graphql";
 
 const ORDER_QUERY =
-  "query Order($id: ID!) { order(id: $id) { id status totalPaise name phone address paymentMethod items { productId name pricePaise quantity lineTotalPaise } } }";
+  "query Order($id: ID!) { order(id: $id) { id status subtotalPaise totalPaise discounts { code amountPaise } name phone address paymentMethod items { productId name pricePaise quantity lineTotalPaise } } }";
 
 const MY_ORDERS_QUERY =
   "query MyOrders($page: Int!, $limit: Int!) { myOrders(page: $page, limit: $limit) { page total totalPages items { id createdAt status totalPaise name paymentMethod items { productId name quantity } } } }";

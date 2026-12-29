@@ -110,7 +110,8 @@ Local values: copy `apps/api/.env.example` to `apps/api/.env`. Real environment 
 - The seed's accounts all have the password `chowkly-demo`. Main ones: `admin@example.com`, `analytics@example.com`,
   `mumbai@example.com` (store staff) and `asha@example.com` (customer). It prints the rest; they are in `db/demoAccounts.ts`.
 - It also makes about 240 orders over the last 90 days (`db/demoOrders.ts`), the same ones each time. Running it again replaces only
-  the demo orders: other accounts, and orders that were really placed, stay.
+  the demo orders: other accounts, and orders that were really placed, stay. The demo coupons (`db/demoDiscounts.ts`) are reset too;
+  coupons you made yourself stay.
 - `npm run seed -w api` creates the 30 sample products (`db/sampleProducts.ts`) or resets them, matching by name, so they keep
   their ids and carts still work. Products you added stay. After renaming a sample, the old one stays too: hide it in the
   admin. The photos are in `apps/web/public/images/products`, with their licences in `CREDITS.md`. The script connects once and fails fast if MongoDB is down; it refuses when `NODE_ENV` is

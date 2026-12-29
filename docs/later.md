@@ -59,12 +59,20 @@ When an item is done, delete its line.
 - Linking a walk-in to an online account with the same phone number: anyone could type any number.
 - Closing forgotten walk-ins automatically.
 
+## Coupons and gift cards (from M23)
+
+- **Before the site is public:** limit wrong codes per account, so nobody can guess them (`cart.service.ts`).
+- Coupons once per customer, for one product or category, or applied automatically.
+- Pages for the admin's coupon list, once there are hundreds.
+- Give a coupon back when an order is cancelled (orders can't be cancelled yet).
+- A very popular limited coupon makes orders wait for each other, because each one updates the same document.
+
 ## Cart, checkout and orders (from M14)
 
 - Tell the shopper when a product in their cart was removed or its price changed (the line is skipped today).
 - Checkout: field-by-field error messages (today the browser's required/pattern checks and one API
   message); structured address (city, state, pincode); save the edited address back to the user.
-- Payments, discounts, coupons, tax, shipping fee; cancel an order; emails.
+- Payments, tax, shipping fee; cancel an order; emails.
 - Loading pages (`loading.tsx`) for `/cart`, `/checkout`, `/orders` and `/profile`.
 - One shared not-found component (orders copy the product one's styles); `formatPrice` and `toErrorMessage`
   move to a shared folder (cart, checkout and orders import them across features).

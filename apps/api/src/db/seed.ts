@@ -4,6 +4,7 @@
 import mongoose from "mongoose";
 import { env } from "#config/env";
 import { DB_SERVER_SELECTION_TIMEOUT_MS } from "#constants/server";
+import { CouponModel } from "#modules/coupons/coupons.model";
 import { hashPassword } from "#modules/auth/password";
 import { CartModel } from "#modules/cart/cart.model";
 import { OrderModel } from "#modules/orders/orders.model";
@@ -19,6 +20,7 @@ import {
   DEMO_STORES,
   DEMO_WALK_INS,
 } from "./demoAccounts.ts";
+import { buildDemoCoupons, DEMO_ORDER_COUPON } from "./demoDiscounts.ts";
 import { buildDemoOrders } from "./demoOrders.ts";
 import { SAMPLE_PRODUCTS } from "./sampleProducts.ts";
 
@@ -62,7 +64,17 @@ async function seedOrders(products: Awaited<ReturnType<typeof seedProducts>>) {
       items: [{ productId: products[index]!.id, quantity: index + 1 }],
     })),
   );
-  return orders.length;
+  return orders;
+}
+
+// Replaced by code, so coupons you made yourself stay.
+async function seedCoupons(orders: Awaited<ReturnType<typeof seedOrders>>) {
+  const usedCount = orders.filter(({ discounts }) => discounts.length > 0).length;
+  const coupons = buildDemoCoupons(new Date()).map((coupon) =>
+    coupon.code === DEMO_ORDER_COUPON.code ? { ...coupon, usedCount } : coupon,
+  );
+  await CouponModel.deleteMany({ code: { $in: coupons.map(({ code }) => code) } });
+  await CouponModel.insertMany(coupons);
 }
 
 async function seed() {
@@ -86,8 +98,10 @@ async function seed() {
   try {
     await seedAccounts();
     const products = await seedProducts();
-    const orderCount = await seedOrders(products);
-    console.info(`Seeded ${products.length} products and ${orderCount} orders.`);
+    const orders = await seedOrders(products);
+    await seedCoupons(orders);
+    console.info(`Seeded ${products.length} products and ${orders.length} orders.`);
+    console.info("Coupons to try: WELCOME10 or FESTIVE20, together with EXTRA5 and SAVE50.");
     console.info(`Sign in with password ${DEMO_PASSWORD}:`);
     const emails = (accounts: { email: string }[]) => accounts.map(({ email }) => email).join(", ");
     console.info(`  Admin and analytics: ${emails(DEMO_OFFICE)}`);

@@ -1,3 +1,5 @@
+import { TotalLines } from "@/features/discounts/components/TotalLines/TotalLines";
+import type { Totals } from "@/features/discounts/discounts.types";
 import { ORDER_LABELS } from "@/features/orders/orders.constants";
 import type { SummaryLine } from "@/features/orders/orders.types";
 import { formatPrice } from "@/features/products/utils/formatPrice";
@@ -5,11 +7,11 @@ import styles from "./OrderSummary.module.css";
 
 type OrderSummaryProps = {
   lines: SummaryLine[];
-  totalPaise: number;
+  totals: Totals;
 };
 
 // Used by checkout (before ordering) and the order placed page (after).
-export function OrderSummary({ lines, totalPaise }: OrderSummaryProps) {
+export function OrderSummary({ lines, totals }: OrderSummaryProps) {
   return (
     <section className={styles.summary} aria-labelledby="order-summary-title">
       <h2 id="order-summary-title" className={styles.title}>
@@ -25,10 +27,7 @@ export function OrderSummary({ lines, totalPaise }: OrderSummaryProps) {
           </li>
         ))}
       </ul>
-      <p className={styles.total}>
-        <span>{ORDER_LABELS.total}</span>
-        <span>{formatPrice(totalPaise)}</span>
-      </p>
+      <TotalLines totals={totals} />
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import type { OrderStatus } from "#modules/orders/orders.constants";
 import { DEMO_CUSTOMERS, DEMO_STORE_LOGINS } from "./demoAccounts.ts";
+import { DEMO_ORDER_COUPON } from "./demoDiscounts.ts";
 
 export const DEMO_ORDER_DAYS = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -7,6 +8,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const SHIPPED_AFTER_DAYS = 4;
 const DELIVERED_AFTER_DAYS = 9;
 const ONLINE_SHARE = 0.6;
+// Every sixth order used a coupon.
+const COUPON_EVERY = 6;
 const WALK_IN_NAMES = [
   "Rahul Deshpande",
   "Sneha Kulkarni",
@@ -38,6 +41,16 @@ function createRandom(seed: number) {
 function getOnlineStatus(ageDays: number): OrderStatus {
   if (ageDays < SHIPPED_AFTER_DAYS) return "placed";
   return ageDays < DELIVERED_AFTER_DAYS ? "shipped" : "delivered";
+}
+
+function priceOrder(subtotalPaise: number, hasCoupon: boolean) {
+  const { code, percent } = DEMO_ORDER_COUPON;
+  const amountPaise = hasCoupon ? Math.floor((subtotalPaise * percent) / 100) : 0;
+  return {
+    subtotalPaise,
+    discounts: hasCoupon ? [{ code, amountPaise }] : [],
+    totalPaise: subtotalPaise - amountPaise,
+  };
 }
 
 /** Three months of orders up to `now`, a few a day and slowly growing. The same on every run, apart from the dates. */
@@ -102,5 +115,6 @@ export function buildDemoOrders(products: DemoProduct[], now: Date) {
   return orders.map((order, index) => ({
     _id: (0xd0000 + index).toString(16).padStart(24, "0"),
     ...order,
+    ...priceOrder(order.totalPaise, index % COUPON_EVERY === 0),
   }));
 }

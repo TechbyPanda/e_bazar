@@ -24,7 +24,7 @@ export function OrderPlaced({ order }: OrderPlacedProps) {
       <p className={styles.muted}>
         {ORDER_LABELS.orderId}: {order.id}
       </p>
-      <OrderSummary lines={lines} totalPaise={order.totalPaise} />
+      <OrderSummary lines={lines} totals={order} />
       <div className={styles.delivery}>
         <h2 className={styles.subtitle}>
           {isStoreSale ? ORDER_LABELS.customer : ORDER_LABELS.deliverTo}

@@ -1,4 +1,5 @@
 import type { Product } from "@repo/shared";
+import type { Totals } from "@/features/discounts/discounts.types";
 
 export type CartItem = {
   product: Pick<Product, "id" | "name" | "pricePaise" | "imageUrl" | "stock">;
@@ -6,10 +7,9 @@ export type CartItem = {
   lineTotalPaise: number;
 };
 
-export type Cart = {
+export type Cart = Totals & {
   items: CartItem[];
   itemCount: number;
-  totalPaise: number;
 };
 
 // What a cart Server Action hands back to its form: null = nothing to show, otherwise a message.

@@ -30,8 +30,12 @@ export default async function CheckoutPage() {
     <main className={styles.checkout}>
       <h1 className={styles.title}>{CHECKOUT_LABELS.title}</h1>
       <div className={styles.layout}>
-        {walkIn ? <StoreCheckout walkIn={walkIn} /> : <CheckoutForm customer={customer} />}
-        <OrderSummary lines={lines} totalPaise={cart.totalPaise} />
+        {walkIn ? (
+          <StoreCheckout walkIn={walkIn} expectedPaise={cart.totalPaise} />
+        ) : (
+          <CheckoutForm customer={customer} expectedPaise={cart.totalPaise} />
+        )}
+        <OrderSummary lines={lines} totals={cart} />
       </div>
     </main>
   );

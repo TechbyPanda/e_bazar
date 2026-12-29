@@ -15,15 +15,18 @@ const INITIAL_STATE: PlaceOrderState = { error: null, details: null };
 
 type CheckoutFormProps = {
   customer: SavedCustomer;
+  expectedPaise: number;
 };
 
 // LATER: field-by-field error messages; today the browser's required/pattern checks and one API message.
-export function CheckoutForm({ customer }: CheckoutFormProps) {
+export function CheckoutForm({ customer, expectedPaise }: CheckoutFormProps) {
   const [state, formAction, isPending] = useActionState(placeOrderAction, INITIAL_STATE);
   const details = state.details ?? customer;
 
   return (
     <form action={formAction} className={styles.form}>
+      {/* The total they see: if it changed in the meantime, the API asks them to look again. */}
+      <input type="hidden" name="expectedPaise" value={expectedPaise} />
       <h2 className={styles.title}>{CHECKOUT_LABELS.delivery}</h2>
       <label className={styles.field}>
         {CHECKOUT_LABELS.name}

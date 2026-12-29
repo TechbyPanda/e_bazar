@@ -9,12 +9,12 @@ The admin creates coupons and gift cards. Shoppers and store staff use them in t
 
 ## Outcomes (what the user checks)
 
-- [ ] The admin creates a coupon: code, `Main` or `Extra`, percent or rupees off, smallest order, dates, how many times it
+- [x] The admin creates a coupon: code, `Main` or `Extra`, percent or rupees off, smallest order, dates, how many times it
       can be used. It can be turned off.
-- [ ] A cart takes one main coupon and up to three extra ones. A second main coupon offers to replace the first.
-- [ ] The cart lists each discount with its amount. Discounts never add up to more than 50% of the order.
-- [ ] A coupon that expired, ran out or doesn't fit the order says why, in plain words.
-- [ ] A coupon limited to 100 uses is never used 101 times, even when many people order at once.
+- [x] A cart takes one main coupon and up to three extra ones. A second main coupon offers to replace the first.
+- [x] The cart lists each discount with its amount. Discounts never add up to more than 50% of the order.
+- [x] A coupon that expired, ran out or doesn't fit the order says why, in plain words.
+- [x] A coupon limited to 100 uses is never used 101 times, even when many people order at once.
 - [ ] The admin creates a ₹100 gift card, for one customer or for anyone who has the code.
 - [ ] A ₹100 card on a ₹60 order leaves ₹40 on the card. Two orders at once can't spend the same money.
 - [ ] A card made for one customer doesn't work for anyone else.
@@ -77,7 +77,7 @@ The admin creates coupons and gift cards. Shoppers and store staff use them in t
 
 ### T2 — Coupons
 
-- **Status:** todo
+- **Status:** done
 - **Skill:** node-ts + react-ts
 - **Goal:** The admin makes coupons, and shoppers combine them in the cart.
 - **Where:** `modules/coupons/*`, `modules/cart/*`, `modules/orders/*`, web `app/admin/coupons`, `CartView`, `OrderSummary`
@@ -94,3 +94,7 @@ The admin creates coupons and gift cards. Shoppers and store staff use them in t
 - **Done when:** outcomes 6–8; tests for spending in parts, two orders at once, and someone else's card
 
 ## Changelog
+
+- 2026-12-29: `placeOrder` and `placeStoreOrder` take `expectedPaise`, the total the buyer saw. If it changed, nothing is ordered
+  (`PRICE_CHANGED`). This covers a changed product price as well as a coupon that stopped working.
+- 2026-12-29: coupon codes have 3–12 characters, so the cart's single box can tell them from a gift card's 16.

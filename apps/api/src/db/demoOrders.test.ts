@@ -30,7 +30,11 @@ it("has several orders to look at in every status", () => {
 });
 
 it("adds up", () => {
-  for (const { items, totalPaise } of orders) {
-    expect(items.reduce((sum, item) => sum + item.pricePaise * item.quantity, 0)).toBe(totalPaise);
+  for (const { items, subtotalPaise, discounts, totalPaise } of orders) {
+    const itemsPaise = items.reduce((sum, item) => sum + item.pricePaise * item.quantity, 0);
+    const discountPaise = discounts.reduce((sum, { amountPaise }) => sum + amountPaise, 0);
+    expect(subtotalPaise).toBe(itemsPaise);
+    expect(totalPaise).toBe(itemsPaise - discountPaise);
   }
+  expect(orders.some(({ discounts }) => discounts.length > 0)).toBe(true);
 });

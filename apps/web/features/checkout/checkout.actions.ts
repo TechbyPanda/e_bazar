@@ -20,7 +20,7 @@ export async function placeOrderAction(
   let orderId: string;
   try {
     // The API validates and trims; the form's required/pattern attributes catch most mistakes first.
-    orderId = await placeOrder(details);
+    orderId = await placeOrder(details, Number(formData.get("expectedPaise")));
   } catch (error) {
     redirectIfSignedOut(error, ROUTES.checkout);
     // The API may have taken a product that is no longer sold out of the cart: show the new summary.

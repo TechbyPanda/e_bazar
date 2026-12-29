@@ -12,6 +12,8 @@ export const ROUTES = {
   walkIns: "/walk-ins",
   analytics: "/analytics",
   admin: "/admin",
+  adminCoupons: "/admin/coupons",
+  adminNewCoupon: "/admin/coupons/new",
   adminCustomers: "/admin/customers",
   adminNewCustomer: "/admin/customers/new",
   adminOrders: "/admin/orders",

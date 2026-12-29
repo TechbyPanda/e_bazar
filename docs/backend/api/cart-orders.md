@@ -21,7 +21,20 @@ type Cart {
   items: [CartItem!]!
   "Sum of the quantities (the Navbar count)."
   itemCount: Int!
+  "Before discounts."
+  subtotalPaise: Int!
+  "In the order they are taken off; one that stopped working comes last, with its reason."
+  discounts: [CartDiscount!]!
+  discountPaise: Int!
+  "After discounts."
   totalPaise: Int!
+}
+
+type CartDiscount {
+  code: String!
+  amountPaise: Int!
+  "Why it takes nothing off right now; null when it works."
+  problem: String
 }
 
 type OrderItem {
@@ -36,6 +49,9 @@ type OrderItem {
 type Order {
   id: ID!
   items: [OrderItem!]!
+  subtotalPaise: Int!
+  discounts: [OrderDiscount!]! # code, amountPaise
+  "After discounts. Sales reports count this."
   totalPaise: Int!
   name: String!
   phone: String!
@@ -72,12 +88,27 @@ type Mutation {
   "Removing a product that isn't in the cart leaves the cart as it is."
   removeFromCart(productId: ID!): Cart!
   "Orders everything in the cart: checks and reduces stock, saves the order, empties the cart."
-  placeOrder(input: PlaceOrderInput!): Order!
+  placeOrder(input: PlaceOrderInput!, expectedPaise: Int): Order!
+  "A second main coupon is refused unless replaceMain is true."
+  applyCoupon(code: String!, replaceMain: Boolean = false): Cart!
+  removeCoupon(code: String!): Cart!
 }
 ```
 
 **All or nothing:** stock, order and cart change in one MongoDB transaction (`config/transaction.ts`). When something fails
 halfway, everything is undone. Two buyers can't get the last unit, and pressing the button twice makes one order.
+
+## Coupons
+
+Code: `modules/coupons` (`calculateDiscounts.ts` has the sum).
+
+- **How many:** one `MAIN` coupon and up to three `EXTRA` ones. Together they take at most 50% off.
+- **Fixed order:** main coupon, then extra percentages, then extra rupee amounts, each on what is left. So the order of
+  typing never changes the total. Amounts round down to whole paise.
+- **Checked again when ordering.** Send `expectedPaise`, the total the buyer saw: if it is different now, nothing is ordered and
+  the answer is `PRICE_CHANGED`. Without it, the order is placed at today's total.
+- **Limited coupons:** a use is counted inside the order's transaction with one conditional update, so the last use goes to one
+  buyer, and a failed order gives its use back.
 
 ## Walk-ins (store staff)
 
@@ -98,7 +129,7 @@ extend type Query {
 extend type Mutation {
   openWalkIn(input: { name, phone }): WalkIn!
   closeWalkIn(id: ID!): Boolean! # left without buying
-  placeStoreOrder: Order! # paid at the counter, already delivered; ends the walk-in
+  placeStoreOrder(expectedPaise: Int): Order! # paid at the counter, already delivered; ends the walk-in
 }
 ```
 
@@ -145,15 +176,18 @@ mutation {
 
 In `errors[0]`, with `data: null` and HTTP 200, like the [product queries](graphql.md#errors):
 
-| `extensions.code`  | When                                                                      | Message (example)                                     |
-| ------------------ | ------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `UNAUTHENTICATED`  | The demo user isn't in the database (seed not run)                        | `Sign in required`                                    |
-| `VALIDATION_ERROR` | Bad product id, quantity not 1–10, a bad name / phone / address           | `input.phone must be a 10-digit mobile number`        |
-| `VALIDATION_ERROR` | Adding would take one product past 10 in the cart                         | `You can have at most 10 of one product in your cart` |
-| `NOT_FOUND`        | No product has this id (add, update, place order)                         | `Product not found`                                   |
-| `OUT_OF_STOCK`     | Cart or order quantity above the stock; nothing is changed                | `Only 2 left of Tote` / `Tote is out of stock`        |
-| `WALK_IN_REQUIRED` | Store staff: no `Walk-In-Id` header, or not an open walk-in of this store | `Add or choose a walk-in customer first`              |
-| `FORBIDDEN`        | `placeOrder` as store staff; walk-in operations as anyone else            | `Only store staff can do this`                        |
-| `EMPTY_CART`       | `placeOrder` with nothing in the cart                                     | `Your cart is empty`                                  |
+| `extensions.code`       | When                                                                           | Message (example)                                             |
+| ----------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| `UNAUTHENTICATED`       | The demo user isn't in the database (seed not run)                             | `Sign in required`                                            |
+| `VALIDATION_ERROR`      | Bad product id, quantity not 1–10, a bad name / phone / address                | `input.phone must be a 10-digit mobile number`                |
+| `VALIDATION_ERROR`      | Adding would take one product past 10 in the cart                              | `You can have at most 10 of one product in your cart`         |
+| `NOT_FOUND`             | No product has this id (add, update, place order)                              | `Product not found`                                           |
+| `OUT_OF_STOCK`          | Cart or order quantity above the stock; nothing is changed                     | `Only 2 left of Tote` / `Tote is out of stock`                |
+| `WALK_IN_REQUIRED`      | Store staff: no `Walk-In-Id` header, or not an open walk-in of this store      | `Add or choose a walk-in customer first`                      |
+| `FORBIDDEN`             | `placeOrder` as store staff; walk-in operations as anyone else                 | `Only store staff can do this`                                |
+| `COUPON_INVALID`        | The coupon is unknown, turned off, expired, used up, or the order is too small | `This coupon has expired`                                     |
+| `COUPON_NOT_COMBINABLE` | A second main coupon without `replaceMain`                                     | `Only one main coupon fits on an order. Use B instead of A?`  |
+| `PRICE_CHANGED`         | The total isn't `expectedPaise` any more; nothing is ordered                   | `The total is now ₹1,000.00. Check your order and try again.` |
+| `EMPTY_CART`            | `placeOrder` with nothing in the cart                                          | `Your cart is empty`                                          |
 
 [← API reference](README.md)

@@ -5,7 +5,6 @@ export const CART_LABELS = {
   title: "Your cart",
   empty: "Your cart is empty.",
   browse: "Browse products",
-  total: "Total",
   checkout: "Proceed to checkout",
   remove: "Remove",
   decrease: "Decrease quantity",

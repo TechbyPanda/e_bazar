@@ -5,7 +5,6 @@ export const ORDERS_PAGE_SIZE = 10;
 
 export const ORDER_LABELS = {
   summary: "Order summary",
-  total: "Total",
   title: { placed: "Order placed", shipped: "Order shipped", delivered: "Order delivered" },
   status: { placed: "Placed", shipped: "Shipped", delivered: "Delivered" },
   orderId: "Order id",

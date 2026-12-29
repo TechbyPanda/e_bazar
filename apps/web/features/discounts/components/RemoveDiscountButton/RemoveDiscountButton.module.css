@@ -1,0 +1,11 @@
+/* Same as Remove on a cart row. */
+.remove {
+  min-height: 2.5rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}

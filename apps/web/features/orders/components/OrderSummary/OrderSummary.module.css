@@ -20,8 +20,7 @@
   list-style: none;
 }
 
-.line,
-.total {
+.line {
   display: flex;
   justify-content: space-between;
   gap: var(--space-4);
@@ -29,10 +28,4 @@
 
 .line span:first-child {
   overflow-wrap: anywhere;
-}
-
-.total {
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--color-border);
-  font-weight: var(--font-weight-bold);
 }

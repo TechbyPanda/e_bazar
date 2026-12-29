@@ -87,6 +87,7 @@ export async function SalesReport({ days }: { days: ReportDays }) {
           <h2 id="best-sellers" className={styles.subtitle}>
             {LABELS.bestSellers}
           </h2>
+          <p className={adminStyles.muted}>{LABELS.bestSellersHint}</p>
           <table className={styles.table}>
             <thead>
               <tr>

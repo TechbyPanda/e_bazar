@@ -1,3 +1,5 @@
+import type { Totals } from "@/features/discounts/discounts.types";
+
 export type OrderItem = {
   productId: string;
   name: string;
@@ -8,11 +10,10 @@ export type OrderItem = {
 
 export type OrderStatus = "placed" | "shipped" | "delivered";
 
-export type Order = {
+export type Order = Totals & {
   id: string;
   status: OrderStatus;
   items: OrderItem[];
-  totalPaise: number;
   name: string;
   phone: string;
   /** null for a store sale: the customer took the goods with them. */

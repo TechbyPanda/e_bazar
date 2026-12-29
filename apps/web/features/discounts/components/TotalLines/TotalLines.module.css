@@ -1,0 +1,40 @@
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.line,
+.total {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.line dt {
+  overflow-wrap: anywhere;
+}
+
+.line dd,
+.total dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.problem {
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+}
+
+.total {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
