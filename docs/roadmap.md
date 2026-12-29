@@ -49,6 +49,7 @@ Status: `done` · `next` · `planned` · `later`
 | M24 | Online payments                            | Demo gateway, Razorpay and Stripe in test mode, next to cash on delivery                                          | later  |
 | M25 | Simpler code, more hooks                   | Toasts, sliding tab line, instant cart quantity; a readability review against official guides                     | later  |
 | M26 | Security lab                               | Attack a local, separate practice app, fix each hole, then close the shop's real gaps                             | later  |
+| M27 | Admin adds customers, resets passwords     | The admin makes a customer account and sets a new password for a customer, store or analyst                       | next   |
 
 The design system (Clean Material tokens) grows with M2 and M9. A Claude setup milestone (`CLAUDE.md`,
 hooks) is added once the API and web both run.
@@ -100,3 +101,4 @@ hooks) is added once the API and web both run.
 - 2026-12-28 — M20 done: access and refresh tokens. M22 (stores, walk-ins, analytics) is next.
 - 2026-12-28 — M22 done: stores, walk-ins, order sources, sales reports and a demo shop. M23's T1 (one transaction per order) was
   built with it. M23 (coupons and gift cards) is next.
+- 2026-12-29 — Planned M27 (the admin adds customers and resets passwords), built before M23.
