@@ -6,6 +6,8 @@ export type OrderItem = {
   pricePaise: number;
   quantity: number;
   lineTotalPaise: number;
+  /** null when the product is gone. */
+  imageUrl: string | null;
 };
 
 export type OrderStatus = "placed" | "shipped" | "delivered";
@@ -13,6 +15,11 @@ export type OrderStatus = "placed" | "shipped" | "delivered";
 export type Order = Totals & {
   id: string;
   status: OrderStatus;
+  /** ISO 8601, UTC. */
+  createdAt: string;
+  channel: "ONLINE" | "STORE";
+  /** The store that sold it; null for an online order. */
+  store: { name: string } | null;
   items: OrderItem[];
   name: string;
   phone: string;
@@ -24,10 +31,8 @@ export type Order = Totals & {
 // One order in a list.
 export type OrderListItem = Pick<
   Order,
-  "id" | "status" | "totalPaise" | "name" | "paymentMethod"
+  "id" | "status" | "totalPaise" | "name" | "channel" | "createdAt"
 > & {
-  /** ISO 8601, UTC. */
-  createdAt: string;
   items: Pick<OrderItem, "productId" | "name" | "quantity">[];
 };
 

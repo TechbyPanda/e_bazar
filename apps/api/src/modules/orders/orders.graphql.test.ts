@@ -171,6 +171,32 @@ describe("order", () => {
   });
 });
 
+describe("order items", () => {
+  it("show the product's picture, also after it left the shop, and none when it is gone", async () => {
+    const { id: userId, token } = await createAccount("Asha");
+    const tote = await createProduct("Tote", 49_900, 5);
+    const diya = await createProduct("Diya", 89_900, 5);
+    await fillCart(userId, [
+      { productId: tote, quantity: 1 },
+      { productId: diya, quantity: 1 },
+    ]);
+    const { id } = (await postGraphql(PLACE_ORDER, { input: DETAILS }, token)).body.data.placeOrder;
+    await ProductModel.updateOne({ _id: tote }, { isHidden: true });
+    await ProductModel.deleteOne({ _id: diya });
+
+    const { body } = await postGraphql(
+      "query ($id: ID!) { order(id: $id) { items { name imageUrl } } }",
+      { id },
+      token,
+    );
+
+    expect(body.data.order.items).toEqual([
+      { name: "Tote", imageUrl: "https://x.test/a.jpg" },
+      { name: "Diya", imageUrl: null },
+    ]);
+  });
+});
+
 describe("myOrders", () => {
   const MY_ORDERS =
     "query ($page: Int, $limit: Int) { myOrders(page: $page, limit: $limit) { total totalPages items { id } } }";

@@ -1,0 +1,128 @@
+/* The width of this box decides the layout: it is narrow beside the list and wide on its own page. */
+.container {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.subtitle {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.id {
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.columns,
+.side {
+  display: grid;
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* The total brings its own line. */
+.item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.picture {
+  position: relative;
+  flex-shrink: 0;
+  width: 4rem;
+  height: 4rem;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-skeleton);
+}
+
+.picture img {
+  object-fit: cover;
+}
+
+.itemText {
+  flex: 1;
+  min-width: 0;
+}
+
+.itemName {
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.itemName:hover {
+  text-decoration: underline;
+}
+
+.itemTotal {
+  font-weight: var(--font-weight-medium);
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.name {
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+/* Keeps the line breaks typed into the address box. */
+.address {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@container (min-width: 44rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+  }
+}

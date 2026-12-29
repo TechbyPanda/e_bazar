@@ -1,6 +1,5 @@
 "use client";
 
-import listStyles from "@/features/orders/components/OrderList/OrderList.module.css";
 import { ORDER_LABELS } from "@/features/orders/orders.constants";
 import styles from "./orders.module.css";
 
@@ -13,9 +12,9 @@ export default function OrdersError({
 }) {
   return (
     <main className={styles.page}>
-      <div role="alert" className={listStyles.empty}>
+      <div role="alert" className={styles.empty}>
         <p>{ORDER_LABELS.loadError}</p>
-        <button type="button" className={listStyles.action} onClick={retry}>
+        <button type="button" className={styles.action} onClick={retry}>
           {ORDER_LABELS.retry}
         </button>
       </div>

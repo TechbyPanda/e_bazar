@@ -1,0 +1,16 @@
+.panel {
+  min-width: 0;
+}
+
+/* Stays in view while the list scrolls; a long order scrolls inside it. */
+@media (min-width: 64rem) {
+  .panel {
+    position: sticky;
+    top: var(--space-4);
+    max-height: calc(100vh - 2 * var(--space-4));
+    overflow-y: auto;
+    /* Room for the cards' shadows, which overflow would cut off. */
+    margin: calc(-1 * var(--space-1));
+    padding: var(--space-1);
+  }
+}

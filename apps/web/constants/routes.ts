@@ -7,6 +7,9 @@ export const ROUTES = {
   cart: "/cart",
   checkout: "/checkout",
   orders: "/orders",
+  /** One order beside the list. */
+  ordersWith: (id: string, page: number) =>
+    `/orders?${page > 1 ? `page=${page}&` : ""}order=${encodeURIComponent(id)}`,
   order: (id: string) => `/orders/${encodeURIComponent(id)}`,
   invoice: (id: string) => `/orders/${encodeURIComponent(id)}/invoice`,
   products: "/products",

@@ -58,6 +58,7 @@ type OrderItem {
   pricePaise: Int!
   quantity: Int!
   lineTotalPaise: Int!
+  imageUrl: String # the product's picture today; null when the product is gone
 }
 
 type Order {

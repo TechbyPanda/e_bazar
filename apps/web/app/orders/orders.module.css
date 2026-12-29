@@ -1,9 +1,7 @@
-/* Same page frame as the cart. */
 .page {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  max-width: 48rem;
   padding: var(--space-6) var(--space-4) var(--space-12);
 }
 
@@ -12,8 +10,77 @@
   font-weight: var(--font-weight-bold);
 }
 
+.listColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  color: var(--color-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+/* A small screen shows one of the two: the list, or the order that was chosen. */
+@media (max-width: 63.99rem) {
+  .page:not(.chosen) .orderColumn,
+  .chosen .listColumn,
+  .chosen .title {
+    display: none;
+  }
+}
+
 @media (min-width: 40rem) {
   .page {
     padding: var(--space-8) var(--space-8) var(--space-12);
   }
+}
+
+@media (min-width: 64rem) {
+  .columns {
+    display: grid;
+    grid-template-columns: 24rem minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-8);
+  }
+
+  /* The full height, so the order can stay in view beside a longer list. */
+  .orderColumn {
+    align-self: stretch;
+  }
+
+  .back {
+    display: none;
+  }
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+/* Same look as the banner's call to action; min-height keeps the ~40px click target from ui.md. */
+.action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 var(--space-6);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  box-shadow: var(--shadow);
+  cursor: pointer;
 }

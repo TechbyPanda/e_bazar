@@ -6,7 +6,10 @@ export type AdminProduct = Pick<
   "id" | "name" | "description" | "pricePaise" | "imageUrl" | "stock"
 > & { isHidden: boolean };
 
-export type AdminOrder = Omit<Order, "items" | "subtotalPaise" | "discounts" | "giftCards"> & {
+export type AdminOrder = Omit<
+  Order,
+  "items" | "subtotalPaise" | "discounts" | "giftCards" | "channel"
+> & {
   /** ISO 8601, UTC. */
   createdAt: string;
   /** The store that sold it; null for an online order. */

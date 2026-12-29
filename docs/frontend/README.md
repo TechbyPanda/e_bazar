@@ -48,7 +48,7 @@ Each component is a folder: `Name/Name.tsx` + `Name/Name.module.css`.
 | `/profile/password`                     | Change your own password (not for store staff, who share a login)                                          | done (M28)              |
 | `/cart`                                 | Cart                                                                                                       | done (M14)              |
 | `/checkout`                             | Delivery details, place order                                                                              | done (M14)              |
-| `/orders`                               | My orders: newest first, 10 per page, with status                                                          | done (M16)              |
+| `/orders`                               | My orders: newest first, 10 per page; one order beside the list (`?order=`)                                | done (M16)              |
 | `/orders/<id>`                          | A placed order                                                                                             | done (M14)              |
 | `/walk-ins`                             | Store staff: add, choose or close a customer being served (`?next=`)                                       | done (M22)              |
 | `/analytics`                            | Sales for 7, 30 or 90 days (`?days=`); admin and analytics accounts                                        | done (M22)              |
@@ -143,6 +143,10 @@ Two columns from 48rem, one below.
 - **`/walk-ins`:** a form for the next customer beside a card for everyone in the store, in the order they came in. The one being
   served is outlined and keeps their place. An arrival on an earlier day shows its date: probably one that was never closed.
 - **Checkout** (`StoreCheckout`) shows the amount to collect in large type and asks for no address: staff take the payment and press `Complete sale`.
+- **Orders** (`/orders`): from 64rem, the list is on the left and one order on the right: the chosen one (`?order=<id>`), else the newest. It is
+  `sticky`, so it stays in view while the list scrolls. Below 64rem only one of the two shows. `/orders/<id>` is the same order as a whole
+  page, also right after ordering. `OrderDetails` arranges itself with a container query, by the space it gets.
+- **`overflow-x: clip` in `globals.css`,** not `hidden`: with `hidden`, the body becomes its own scroll box and `sticky` stops working.
 - **Shared login:** `/orders` is called `Store orders` and shows the customer's name on each sale.
 
 ### Coupons and gift cards (`features/discounts`, `features/giftCards`)

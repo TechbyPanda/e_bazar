@@ -1,6 +1,7 @@
 import { ForbiddenError } from "#errors/AppError";
 import type { GraphqlContext } from "#graphql/context";
 import { parseArgs } from "#graphql/errors";
+import * as productsRepository from "#modules/products/products.repository";
 import { listProductsQuerySchema } from "#modules/products/products.validator";
 import { requireUser } from "#modules/users/users.service";
 import { USE_STORE_ORDER_MESSAGE } from "#modules/walkIns/walkIns.constants";
@@ -32,6 +33,8 @@ export const typeDefs = /* GraphQL */ `
     pricePaise: Int!
     quantity: Int!
     lineTotalPaise: Int!
+    "The product's picture today; null when the product is gone."
+    imageUrl: String
   }
 
   type OrderDiscount {
@@ -101,8 +104,23 @@ export const typeDefs = /* GraphQL */ `
   }
 `;
 
+// GraphQL calls imageUrl only when a query asks for it. Then one search finds the pictures of the whole order.
+function withImages(items: Order["items"]) {
+  let images: Promise<Map<string, string>> | undefined;
+  const loadImages = () =>
+    (images ??= productsRepository.findImageUrls(items.map((item) => item.productId)));
+  return items.map((item) => ({
+    ...item,
+    imageUrl: async () => (await loadImages()).get(item.productId) ?? null,
+  }));
+}
+
 export function toGraphqlOrder(order: Order) {
-  return { ...order, createdAt: order.createdAt.toISOString() };
+  return {
+    ...order,
+    items: withImages(order.items),
+    createdAt: order.createdAt.toISOString(),
+  };
 }
 
 export const resolvers = {

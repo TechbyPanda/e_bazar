@@ -54,7 +54,8 @@
 html,
 body {
   max-width: 100vw;
-  overflow-x: hidden;
+  /* Not hidden: that would make the body a scroll box of its own, and nothing in it could be sticky. */
+  overflow-x: clip;
 }
 
 body {

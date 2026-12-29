@@ -176,3 +176,11 @@ export async function listLowStock(maxStock: number, limit: number): Promise<Adm
     .lean();
   return docs.map(toAdminProduct);
 }
+
+// Also of products that were taken out of the shop: an old order still shows its picture.
+export async function findImageUrls(ids: string[]): Promise<Map<string, string>> {
+  const docs = await ProductModel.find({ _id: { $in: ids } })
+    .select("imageUrl")
+    .lean();
+  return new Map(docs.map((doc) => [doc._id.toString(), doc.imageUrl]));
+}

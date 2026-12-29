@@ -53,6 +53,21 @@ function priceOrder(subtotalPaise: number, hasCoupon: boolean) {
   };
 }
 
+const HOUR_MS = 60 * 60 * 1000;
+const INDIA_AHEAD_MS = 5.5 * HOUR_MS;
+const STORE_OPENS_AT = 10;
+const STORE_OPEN_HOURS = 11;
+
+// Squeezes the day into opening hours, in Indian time: nobody buys in a store at 3 am.
+function toOpeningHours(date: Date, now: Date): Date {
+  const inIndia = date.getTime() + INDIA_AHEAD_MS;
+  const dayStart = Math.floor(inIndia / DAY_MS) * DAY_MS;
+  const partOfDay = (inIndia - dayStart) / DAY_MS;
+  const sinceMidnight = (STORE_OPENS_AT + partOfDay * STORE_OPEN_HOURS) * HOUR_MS;
+  const moved = new Date(dayStart + sinceMidnight - INDIA_AHEAD_MS);
+  return moved <= now ? moved : new Date(moved.getTime() - DAY_MS);
+}
+
 /** Three months of orders up to `now`, a few a day and slowly growing. The same on every run, apart from the dates. */
 export function buildDemoOrders(products: DemoProduct[], now: Date) {
   const random = createRandom(4);
@@ -95,6 +110,7 @@ export function buildDemoOrders(products: DemoProduct[], now: Date) {
     const login = pick(DEMO_STORE_LOGINS.filter((store) => !store.isDisabled || ageDays > 45));
     return {
       ...common,
+      createdAt: toOpeningHours(common.createdAt, now),
       userId: login._id,
       name: pick(WALK_IN_NAMES),
       phone: `98765${String(Math.floor(random() * 100_000)).padStart(5, "0")}`,
