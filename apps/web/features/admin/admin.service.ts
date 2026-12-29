@@ -19,7 +19,7 @@ const CUSTOMERS_QUERY =
   "query AdminCustomers($page: Int!) { adminCustomers(page: $page) { page total totalPages items { id name email createdAt orderCount } } }";
 const PRODUCTS_QUERY = `query AdminProducts($page: Int!, $search: String) { adminProducts(page: $page, search: $search) { page total totalPages items { ${PRODUCT_FIELDS} } } }`;
 const ORDERS_QUERY =
-  "query AdminOrders($page: Int!, $status: OrderStatus, $channel: OrderChannel, $storeId: ID) { adminOrders(page: $page, status: $status, channel: $channel, storeId: $storeId) { page total totalPages items { id createdAt status totalPaise payablePaise name phone address store { name } items { productId name quantity } } } }";
+  "query AdminOrders($page: Int!, $status: OrderStatus, $channel: OrderChannel, $storeId: ID) { adminOrders(page: $page, status: $status, channel: $channel, storeId: $storeId) { page total totalPages items { id createdAt status totalPaise payablePaise paymentMethod paymentStatus name phone address store { name } items { productId name quantity } } } }";
 const ORDER_COUNT_QUERY =
   "query CountAdminOrders($status: OrderStatus, $channel: OrderChannel, $storeId: ID) { adminOrders(limit: 1, status: $status, channel: $channel, storeId: $storeId) { total } }";
 const ADVANCE_ORDER_MUTATION =

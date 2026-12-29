@@ -5,6 +5,7 @@ import {
 } from "@/features/analytics/analytics.constants";
 import { getSalesReport } from "@/features/analytics/analytics.service";
 import { SalesChart } from "@/features/analytics/components/SalesChart/SalesChart";
+import { PAYMENT_METHOD_TEXTS } from "@/features/payments/payments.constants";
 import { formatPrice } from "@/features/products/utils/formatPrice";
 import { formatDay } from "@/lib/formatDate";
 import styles from "./SalesReport.module.css";
@@ -18,7 +19,6 @@ export async function SalesReport({ days }: { days: ReportDays }) {
     { label: LABELS.orders, value: LABELS.count(report.orderCount) },
     { label: LABELS.average, value: formatPrice(report.averagePaise) },
   ];
-  const highestSource = Math.max(...report.bySource.map((source) => source.totalPaise));
 
   return (
     <>
@@ -64,23 +64,25 @@ export async function SalesReport({ days }: { days: ReportDays }) {
           <h2 id="sales-by-source" className={styles.subtitle}>
             {LABELS.bySource}
           </h2>
-          <ul className={styles.sources}>
-            {report.bySource.map(({ storeId, name, totalPaise, orderCount }) => (
-              <li key={storeId ?? "online"}>
-                <p className={styles.source}>
-                  <span>
-                    {name}{" "}
-                    <span className={adminStyles.muted}>{LABELS.orderCount(orderCount)}</span>
-                  </span>
-                  <strong>{formatPrice(totalPaise)}</strong>
-                </p>
-                <span
-                  className={styles.bar}
-                  style={{ width: `${(totalPaise / highestSource) * 100}%` }}
-                />
-              </li>
-            ))}
-          </ul>
+          <SalesBars
+            rows={report.bySource.map(({ storeId, ...sales }) => ({
+              ...sales,
+              key: storeId ?? "online",
+            }))}
+          />
+        </section>
+
+        <section className={styles.card} aria-labelledby="sales-by-payment">
+          <h2 id="sales-by-payment" className={styles.subtitle}>
+            {LABELS.byPaymentMethod}
+          </h2>
+          <SalesBars
+            rows={report.byPaymentMethod.map(({ paymentMethod, ...sales }) => ({
+              ...sales,
+              key: paymentMethod,
+              name: PAYMENT_METHOD_TEXTS[paymentMethod].name,
+            }))}
+          />
         </section>
 
         <section className={styles.card} aria-labelledby="best-sellers">
@@ -109,5 +111,29 @@ export async function SalesReport({ days }: { days: ReportDays }) {
         </section>
       </div>
     </>
+  );
+}
+
+type SalesBarsProps = {
+  rows: { key: string; name: string; totalPaise: number; orderCount: number }[];
+};
+
+// Bars as wide as their share of the highest one. The numbers stand next to them.
+function SalesBars({ rows }: SalesBarsProps) {
+  const highest = Math.max(...rows.map((row) => row.totalPaise));
+  return (
+    <ul className={styles.sources}>
+      {rows.map(({ key, name, totalPaise, orderCount }) => (
+        <li key={key}>
+          <p className={styles.source}>
+            <span>
+              {name} <span className={adminStyles.muted}>{LABELS.orderCount(orderCount)}</span>
+            </span>
+            <strong>{formatPrice(totalPaise)}</strong>
+          </p>
+          <span className={styles.bar} style={{ width: `${(totalPaise / highest) * 100}%` }} />
+        </li>
+      ))}
+    </ul>
   );
 }

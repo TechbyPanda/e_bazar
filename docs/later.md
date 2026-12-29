@@ -77,12 +77,19 @@ When an item is done, delete its line.
 - A warning when invoices stay unsent; after two days the worker stops trying.
 - Redis for caching, and for limiting sign-in attempts.
 
+## Payments (from M24)
+
+- Refunds from the admin page, saved cards, instalments, real (live) payments.
+- An order paid completely by gift card counts as cash in `How it was paid`.
+- While a gateway doesn't answer, its unpaid orders keep their stock, because the last look can't be done. Give up after a day.
+- A countdown on an order that waits for payment; today it shows the time until which the items are kept.
+
 ## Cart, checkout and orders (from M14)
 
 - Tell the shopper when a product in their cart was removed or its price changed (the line is skipped today).
 - Checkout: field-by-field error messages (today the browser's required/pattern checks and one API
   message); structured address (city, state, pincode); save the edited address back to the user.
-- Payments, tax, shipping fee; cancel an order.
+- Tax, shipping fee; cancel an order.
 - Loading pages (`loading.tsx`) for `/cart`, `/checkout`, `/orders` and `/profile`.
 - One shared not-found component (orders copy the product one's styles); `formatPrice` and `toErrorMessage`
   move to a shared folder (cart, checkout and orders import them across features).

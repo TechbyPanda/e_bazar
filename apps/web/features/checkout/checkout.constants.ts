@@ -9,9 +9,7 @@ export const CHECKOUT_LABELS = {
   name: "Full name",
   phone: "Mobile number (10 digits)",
   address: "Delivery address",
-  payment: "Payment",
-  cashOnDelivery: "Cash on delivery",
-  giftCard: "Gift card, nothing left to pay",
+  giftCard: "Your gift card pays for everything.",
   placeOrder: "Place order",
   placing: "Placing order…",
 } as const;

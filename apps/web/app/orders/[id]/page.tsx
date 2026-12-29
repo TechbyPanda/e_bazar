@@ -12,11 +12,15 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
   await requireSignIn(ROUTES.order(id));
   const order = await getOrder(id);
   if (!order) notFound();
-  const { invoice } = await searchParams;
+  const { invoice, payment } = await searchParams;
 
   return (
     <main>
-      <OrderPlaced order={order} invoiceFailed={invoice === "failed"} />
+      <OrderPlaced
+        order={order}
+        invoiceFailed={invoice === "failed"}
+        paymentFailed={payment === "failed"}
+      />
     </main>
   );
 }

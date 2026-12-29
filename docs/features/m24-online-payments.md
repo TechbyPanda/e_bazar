@@ -9,13 +9,13 @@ Shoppers choose how to pay: cash on delivery or an online gateway. An order only
 
 ## Outcomes (what the user checks)
 
-- [ ] Checkout offers cash on delivery and every gateway that has its keys set. Without keys, a gateway isn't shown.
-- [ ] The demo gateway lets anyone try a successful, a failed and an abandoned payment without an account.
+- [x] Checkout offers cash on delivery and every gateway that has its keys set. Without keys, a gateway isn't shown.
+- [x] The demo gateway lets anyone try a successful, a failed and an abandoned payment without an account.
 - [ ] Paying with Razorpay's test UPI id `success@razorpay` ends on the order page with `Paid`.
-- [ ] After a failed payment the shopper can try again or pick another way, without filling the cart again.
-- [ ] An order not paid within 30 minutes is released: stock, coupon uses and gift card money come back.
-- [ ] A made-up "paid" message to the API is refused, and the same real message twice counts once.
-- [ ] A gift card that covers the whole order skips the payment step.
+- [x] After a failed payment the shopper can try again or pick another way, without filling the cart again.
+- [x] An order not paid within 30 minutes is released: stock, coupon uses and gift card money come back.
+- [x] A made-up "paid" message to the API is refused, and the same real message twice counts once.
+- [x] A gift card that covers the whole order skips the payment step.
 
 ## API contract
 
@@ -60,7 +60,7 @@ Shoppers choose how to pay: cash on delivery or an online gateway. An order only
 
 ### T1 — Pay online with the demo gateway
 
-- **Status:** todo
+- **Status:** done (2026-12-29)
 - **Skill:** node-ts + react-ts
 - **Goal:** The whole payment flow works without any account.
 - **Where:** `modules/payments/*`, `modules/orders/*`, `worker.ts`, web `app/checkout`, `app/orders/[id]`, `features/payments`
@@ -69,7 +69,7 @@ Shoppers choose how to pay: cash on delivery or an online gateway. An order only
 
 ### T2 — Razorpay
 
-- **Status:** todo
+- **Status:** waiting for the user's test keys
 - **Skill:** node-ts + react-ts
 - **Goal:** Pay with Razorpay in test mode.
 - **Where:** `modules/payments/gateways/razorpay.ts`, `features/payments`
@@ -79,7 +79,7 @@ Shoppers choose how to pay: cash on delivery or an online gateway. An order only
 
 ### T3 — Stripe
 
-- **Status:** todo
+- **Status:** waiting for an account
 - **Skill:** node-ts + react-ts
 - **Goal:** Pay with Stripe in test mode.
 - **Where:** `modules/payments/gateways/stripe.ts`
@@ -88,3 +88,12 @@ Shoppers choose how to pay: cash on delivery or an online gateway. An order only
 - **Done when:** a Stripe test card ends on the order page with `Paid`
 
 ## Changelog
+
+- 2026-12-29 (T1): `Order.paymentStatus` also has `waiting`, so an order that can expire is never mixed up with cash on delivery.
+- 2026-12-29 (T1): `placeOrder` returns only the order. `startPayment` gives what a payment needs, and also replaces `retryPayment`.
+- 2026-12-29 (T1): added `payWithCash`: cash after all, without a new order.
+- 2026-12-29 (T1): a gateway's message only says which payment to look at. The gateway itself is always asked, so even a stolen webhook
+  secret can't make an order paid.
+- 2026-12-29 (T1): no invoice and no next step for orders that wait or expired; the CSV has a `Payment status` column.
+
+What the API and pages do now: [payments.md](../backend/api/payments.md).

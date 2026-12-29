@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ROUTES } from "@/constants/routes";
 import { ORDER_LABELS as LABELS } from "@/features/orders/orders.constants";
 import type { OrderListItem, OrderPage } from "@/features/orders/orders.types";
+import { getStatusLabel } from "@/features/orders/utils/getStatusLabel";
 import { Pager } from "@/features/products/components/Pager/Pager";
 import { formatPrice } from "@/features/products/utils/formatPrice";
 import { formatDateTime } from "@/lib/formatDate";
@@ -56,8 +57,10 @@ function OrderCard({ order, page, isSelected }: OrderCardProps) {
         <span className={styles.muted}>
           {formatDateTime(order.createdAt)} · {LABELS.itemCount(itemCount)}
         </span>
-        {/* A store sale is always handed over at once. */}
-        {!isStoreSale && <span className={styles.status}>{LABELS.status[order.status]}</span>}
+        {/* A finished store sale is always handed over at once. */}
+        {!(isStoreSale && order.paymentStatus === "paid") && (
+          <span className={styles.status}>{getStatusLabel(order)}</span>
+        )}
       </span>
     </Link>
   );

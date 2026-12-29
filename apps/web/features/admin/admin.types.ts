@@ -8,7 +8,7 @@ export type AdminProduct = Pick<
 
 export type AdminOrder = Omit<
   Order,
-  "items" | "subtotalPaise" | "discounts" | "giftCards" | "channel"
+  "items" | "subtotalPaise" | "discounts" | "giftCards" | "channel" | "payBy"
 > & {
   /** ISO 8601, UTC. */
   createdAt: string;

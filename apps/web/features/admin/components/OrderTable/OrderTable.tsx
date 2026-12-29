@@ -5,8 +5,10 @@ import { AdvanceOrderButton } from "@/features/admin/components/AdvanceOrderButt
 import { PageMissing } from "@/features/admin/components/PageMissing/PageMissing";
 import adminStyles from "@/features/admin/styles/admin.module.css";
 import { toOrderSource } from "@/features/admin/utils/parseSourceParam";
-import { ORDER_LABELS } from "@/features/orders/orders.constants";
 import type { OrderStatus } from "@/features/orders/orders.types";
+import { getStatusLabel } from "@/features/orders/utils/getStatusLabel";
+import type { PaymentStatus } from "@/features/payments/payments.types";
+import { describePayment } from "@/features/payments/utils/describePayment";
 import { Pager } from "@/features/products/components/Pager/Pager";
 import { FIRST_PAGE } from "@/features/products/products.constants";
 import { formatPrice } from "@/features/products/utils/formatPrice";
@@ -19,6 +21,11 @@ type OrderTableProps = {
   status?: OrderStatus | undefined;
   source?: string | undefined;
 };
+
+// Not while it waits for a payment, or when that never came: then there is nothing to send and no invoice.
+function isSold({ paymentStatus }: { paymentStatus: PaymentStatus }) {
+  return paymentStatus === "paid" || paymentStatus === "unpaid";
+}
 
 export async function OrderTable({ page, status, source }: OrderTableProps) {
   const { items, total, totalPages } = await getAdminOrders({
@@ -74,16 +81,19 @@ export async function OrderTable({ page, status, source }: OrderTableProps) {
                     {LABELS.afterGiftCard(formatPrice(order.payablePaise))}
                   </p>
                 )}
-                <p>
-                  <a href={ROUTES.invoice(order.id)} className={styles.invoice}>
-                    {LABELS.invoice}
-                  </a>
-                </p>
+                {isSold(order) && (
+                  <p>
+                    <a href={ROUTES.invoice(order.id)} className={styles.invoice}>
+                      {LABELS.invoice}
+                    </a>
+                  </p>
+                )}
               </td>
-              <td data-label={LABELS.status}>{ORDER_LABELS.status[order.status]}</td>
-              <td>
-                <AdvanceOrderButton order={order} />
+              <td data-label={LABELS.status}>
+                {getStatusLabel(order)}
+                <p className={adminStyles.muted}>{describePayment(order)}</p>
               </td>
+              <td>{isSold(order) && <AdvanceOrderButton order={order} />}</td>
             </tr>
           ))}
         </tbody>

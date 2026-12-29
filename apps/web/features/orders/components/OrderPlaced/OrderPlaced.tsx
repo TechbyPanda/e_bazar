@@ -9,10 +9,12 @@ type OrderPlacedProps = {
   order: Order;
   /** The download just went wrong. */
   invoiceFailed?: boolean;
+  /** A payment just went wrong. */
+  paymentFailed?: boolean;
 };
 
 // The page of one order, also right after ordering: it ends with what to do next.
-export function OrderPlaced({ order, invoiceFailed = false }: OrderPlacedProps) {
+export function OrderPlaced({ order, ...failed }: OrderPlacedProps) {
   const isStoreSale = order.channel === "STORE";
 
   return (
@@ -20,10 +22,13 @@ export function OrderPlaced({ order, invoiceFailed = false }: OrderPlacedProps) 
       <Link href={ROUTES.orders} className={styles.back}>
         ‹ {isStoreSale ? ORDER_LABELS.storeOrders : ORDER_LABELS.myOrders}
       </Link>
-      <OrderDetails order={order} heading="h1" invoiceFailed={invoiceFailed} />
-      <Link href={isStoreSale ? ROUTES.walkIns : ROUTES.home} className={styles.action}>
-        {isStoreSale ? ORDER_LABELS.nextCustomer : ORDER_LABELS.continueShopping}
-      </Link>
+      <OrderDetails order={order} heading="h1" {...failed} />
+      {/* While it isn't paid, paying is what to do next. */}
+      {order.paymentStatus !== "waiting" && (
+        <Link href={isStoreSale ? ROUTES.walkIns : ROUTES.home} className={styles.action}>
+          {isStoreSale ? ORDER_LABELS.nextCustomer : ORDER_LABELS.continueShopping}
+        </Link>
+      )}
     </section>
   );
 }

@@ -21,36 +21,36 @@ as the simplest working version, and refinements go to [later.md](later.md). Tic
 
 Status: `done` · `next` · `planned` · `later`
 
-| #   | Milestone                                  | Goal: what you can check when it's done                                                                           | Status |
-| --- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | ------ |
-| M1  | Repo skeleton                              | `npm install`, build, lint, type-check pass; MongoDB starts in Docker                                             | done   |
-| M2  | Web runs                                   | `npm run dev` → `localhost:3000` shows a navbar and a banner (dummy content)                                      | done   |
-| M3  | API runs                                   | `npm run dev` → `GET localhost:4000/health` answers `{ "status": "ok" }`                                          | done   |
-| M4  | API error handling                         | Unknown route → 404, broken JSON → 400, too large → 413, crash → 500, one error shape                             | done   |
-| M5  | API settings check                         | API refuses to start with a clear message when a setting is missing                                               | done   |
-| M6  | Database connection                        | API connects to MongoDB; `GET /ready` says whether the DB is reachable                                            | done   |
-| M7  | API tests setup                            | `npm run test` runs API tests for `/health` and `/ready` (no Docker needed)                                       | done   |
-| M8  | Products: list (simplest)                  | Seeded products come from `GET /api/v1/products`; bad query → 400 with field details (Zod)                        | done   |
-| M9  | Products on the web                        | Home page lists products from the API (loading / error / empty states)                                            | done   |
-| M10 | Web tests setup                            | `npm run test` runs one web component test                                                                        | done   |
-| M11 | GraphQL: products query                    | `POST /graphql` answers a `products` query; the home page reads products through it                               | done   |
-| M12 | Products: detail + pagination              | Product page by id; list is paginated                                                                             | done   |
-| M13 | CI                                         | Every push runs format, lint, type-check, tests and build on GitHub; README shows the badge                       | done   |
-| M14 | Cart, checkout and place order             | Add to cart; cart page; checkout with delivery details (cash on delivery); place order saves it and reduces stock | done   |
-| M15 | Auth and roles                             | Sign up, sign in, sign out; customer and admin roles; replaces the demo buyer                                     | done   |
-| M16 | Admin dashboard                            | One admin adds products and stock, manages orders, sees customers and sales                                       | done   |
-| M17 | Sellers and their products                 | A buyer becomes a seller; sellers add, edit and remove their products (with images)                               | later  |
-| M18 | Search and categories                      | Buyers search products (M18a, done) and filter them by category (later)                                           | later  |
-| M19 | Orders per seller, reviews, admin, payouts | Seller order management, ratings, moderation, payouts                                                             | later  |
-| M20 | Access and refresh tokens                  | 15-minute access token, refresh token stored hashed and replaced on every use                                     | done   |
-| M21 | Invoices, worker and CSV export            | Invoice as PDF and by email through a Redis worker; admin exports orders as CSV                                   | done   |
-| M22 | Stores, walk-ins, analytics role           | Staff sell to walk-in customers; orders split into online and store; sales dashboard                              | done   |
-| M23 | Coupons and gift cards                     | One main and several extra coupons per order; gift cards for one user or anyone                                   | done   |
-| M24 | Online payments                            | Demo gateway, Razorpay and Stripe in test mode, next to cash on delivery                                          | next   |
-| M25 | Simpler code, more hooks                   | Toasts, sliding tab line, instant cart quantity; a readability review against official guides                     | later  |
-| M26 | Security lab                               | Attack a local, separate practice app, fix each hole, then close the shop's real gaps                             | later  |
-| M27 | Admin adds customers, resets passwords     | The admin makes a customer account and sets a new password for a customer, store or analyst                       | done   |
-| M28 | Change your own password                   | On the profile page; signs out your other devices                                                                 | done   |
+| #   | Milestone                                  | Goal: what you can check when it's done                                                                           | Status  |
+| --- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | ------- |
+| M1  | Repo skeleton                              | `npm install`, build, lint, type-check pass; MongoDB starts in Docker                                             | done    |
+| M2  | Web runs                                   | `npm run dev` → `localhost:3000` shows a navbar and a banner (dummy content)                                      | done    |
+| M3  | API runs                                   | `npm run dev` → `GET localhost:4000/health` answers `{ "status": "ok" }`                                          | done    |
+| M4  | API error handling                         | Unknown route → 404, broken JSON → 400, too large → 413, crash → 500, one error shape                             | done    |
+| M5  | API settings check                         | API refuses to start with a clear message when a setting is missing                                               | done    |
+| M6  | Database connection                        | API connects to MongoDB; `GET /ready` says whether the DB is reachable                                            | done    |
+| M7  | API tests setup                            | `npm run test` runs API tests for `/health` and `/ready` (no Docker needed)                                       | done    |
+| M8  | Products: list (simplest)                  | Seeded products come from `GET /api/v1/products`; bad query → 400 with field details (Zod)                        | done    |
+| M9  | Products on the web                        | Home page lists products from the API (loading / error / empty states)                                            | done    |
+| M10 | Web tests setup                            | `npm run test` runs one web component test                                                                        | done    |
+| M11 | GraphQL: products query                    | `POST /graphql` answers a `products` query; the home page reads products through it                               | done    |
+| M12 | Products: detail + pagination              | Product page by id; list is paginated                                                                             | done    |
+| M13 | CI                                         | Every push runs format, lint, type-check, tests and build on GitHub; README shows the badge                       | done    |
+| M14 | Cart, checkout and place order             | Add to cart; cart page; checkout with delivery details (cash on delivery); place order saves it and reduces stock | done    |
+| M15 | Auth and roles                             | Sign up, sign in, sign out; customer and admin roles; replaces the demo buyer                                     | done    |
+| M16 | Admin dashboard                            | One admin adds products and stock, manages orders, sees customers and sales                                       | done    |
+| M17 | Sellers and their products                 | A buyer becomes a seller; sellers add, edit and remove their products (with images)                               | later   |
+| M18 | Search and categories                      | Buyers search products (M18a, done) and filter them by category (later)                                           | later   |
+| M19 | Orders per seller, reviews, admin, payouts | Seller order management, ratings, moderation, payouts                                                             | later   |
+| M20 | Access and refresh tokens                  | 15-minute access token, refresh token stored hashed and replaced on every use                                     | done    |
+| M21 | Invoices, worker and CSV export            | Invoice as PDF and by email through a Redis worker; admin exports orders as CSV                                   | done    |
+| M22 | Stores, walk-ins, analytics role           | Staff sell to walk-in customers; orders split into online and store; sales dashboard                              | done    |
+| M23 | Coupons and gift cards                     | One main and several extra coupons per order; gift cards for one user or anyone                                   | done    |
+| M24 | Online payments                            | Demo gateway, Razorpay and Stripe in test mode, next to cash on delivery                                          | T1 done |
+| M25 | Simpler code, more hooks                   | Toasts, sliding tab line, instant cart quantity; a readability review against official guides                     | later   |
+| M26 | Security lab                               | Attack a local, separate practice app, fix each hole, then close the shop's real gaps                             | later   |
+| M27 | Admin adds customers, resets passwords     | The admin makes a customer account and sets a new password for a customer, store or analyst                       | done    |
+| M28 | Change your own password                   | On the profile page; signs out your other devices                                                                 | done    |
 
 The design system (Clean Material tokens) grows with M2 and M9. A Claude setup milestone (`CLAUDE.md`,
 hooks) is added once the API and web both run.
@@ -108,3 +108,4 @@ hooks) is added once the API and web both run.
 - 2026-12-29 — M28 done: change your own password. M23 (coupons and gift cards) is next.
 - 2026-12-29 — M23 done: coupons and gift cards. M21 (invoices, worker, CSV export) is next.
 - 2026-12-29 — M21 done: invoice as PDF and by email, background worker, CSV export. M24 (online payments) is next.
+- 2026-12-29 — M24 T1 done: online payments with the demo gateway. T2 (Razorpay) needs the user's test keys, T3 (Stripe) an invitation.

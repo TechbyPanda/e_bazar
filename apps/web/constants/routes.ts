@@ -11,6 +11,7 @@ export const ROUTES = {
   ordersWith: (id: string, page: number) =>
     `/orders?${page > 1 ? `page=${page}&` : ""}order=${encodeURIComponent(id)}`,
   order: (id: string) => `/orders/${encodeURIComponent(id)}`,
+  pay: (id: string) => `/orders/${encodeURIComponent(id)}/pay`,
   invoice: (id: string) => `/orders/${encodeURIComponent(id)}/invoice`,
   products: "/products",
   walkIns: "/walk-ins",

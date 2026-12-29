@@ -93,15 +93,16 @@ Routes throw `AppError`s; they never write error responses themselves.
 
 Validated with Zod at startup. Any problem → the API lists every invalid name (never the values) and exits.
 
-| Name          | Required                           | Default                            | Rule                                                 |
-| ------------- | ---------------------------------- | ---------------------------------- | ---------------------------------------------------- |
-| `NODE_ENV`    | no                                 | `development`                      | `development` \| `test` \| `production`              |
-| `PORT`        | no                                 | `4000`                             | whole number 1–65535                                 |
-| `MONGODB_URI` | yes                                | —                                  | starts with `mongodb://` or `mongodb+srv://`         |
-| `JWT_SECRET`  | yes, unless `NODE_ENV=development` | —                                  | at least 32 characters; signs access tokens          |
-| `REDIS_URL`   | yes, unless `NODE_ENV=development` | `redis://localhost:6379`           | starts with `redis://` or `rediss://`                |
-| `SMTP_URL`    | yes, unless `NODE_ENV=development` | `smtp://localhost:1025`            | starts with `smtp://` or `smtps://`; the mail server |
-| `MAIL_FROM`   | yes, unless `NODE_ENV=development` | `Chowkly <orders@chowkly.example>` | the sender of the shop's emails                      |
+| Name            | Required                           | Default                                      | Rule                                                              |
+| --------------- | ---------------------------------- | -------------------------------------------- | ----------------------------------------------------------------- |
+| `NODE_ENV`      | no                                 | `development`                                | `development` \| `test` \| `production`                           |
+| `PORT`          | no                                 | `4000`                                       | whole number 1–65535                                              |
+| `MONGODB_URI`   | yes                                | —                                            | starts with `mongodb://` or `mongodb+srv://`                      |
+| `JWT_SECRET`    | yes, unless `NODE_ENV=development` | —                                            | at least 32 characters; signs access tokens                       |
+| `REDIS_URL`     | yes, unless `NODE_ENV=development` | `redis://localhost:6379`                     | starts with `redis://` or `rediss://`                             |
+| `SMTP_URL`      | yes, unless `NODE_ENV=development` | `smtp://localhost:1025`                      | starts with `smtp://` or `smtps://`; the mail server              |
+| `MAIL_FROM`     | yes, unless `NODE_ENV=development` | `Chowkly <orders@chowkly.example>`           | the sender of the shop's emails                                   |
+| `DEMO_PAYMENTS` | no                                 | `on` when `NODE_ENV=development`, else `off` | `on` \| `off`; the pretend gateway. `on` is refused in production |
 
 Local values: copy `apps/api/.env.example` to `apps/api/.env`. Real environment variables win over the file.
 
@@ -143,6 +144,10 @@ worker     → takes the job → reads the order → makes the PDF → sends the
   repeat an email.
 - **See the emails:** http://localhost:8025. They never leave your computer. A real provider needs only `SMTP_URL` and `MAIL_FROM`.
 - **Store orders** get no email: a walk-in customer gives only a name and phone number.
+
+Every minute it also looks after [payments](api/payments.md): it asks about payments whose buyer closed the page, cancels orders that
+weren't paid in 30 minutes, and sends refunds. This part doesn't need Redis.
+
 - **In production** it runs beside the API: `npm run start:worker -w api`.
 
 ## Tests

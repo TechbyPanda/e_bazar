@@ -1,3 +1,4 @@
+import type { PaymentMethod, PaymentStatus } from "@/features/payments/payments.types";
 import type { Totals } from "@/features/discounts/discounts.types";
 
 export type OrderItem = {
@@ -25,13 +26,16 @@ export type Order = Totals & {
   phone: string;
   /** null for a store sale: the customer took the goods with them. */
   address: string | null;
-  paymentMethod: "COD" | "COUNTER";
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
+  /** Only while it waits for payment: then it is cancelled. ISO 8601, UTC. */
+  payBy: string | null;
 };
 
 // One order in a list.
 export type OrderListItem = Pick<
   Order,
-  "id" | "status" | "totalPaise" | "name" | "channel" | "createdAt"
+  "id" | "status" | "totalPaise" | "name" | "channel" | "createdAt" | "paymentStatus"
 > & {
   items: Pick<OrderItem, "productId" | "name" | "quantity">[];
 };

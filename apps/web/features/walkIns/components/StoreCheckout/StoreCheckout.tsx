@@ -1,9 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { FormError } from "@/components/ui/FormError/FormError";
 import { SubmitButton } from "@/components/ui/SubmitButton/SubmitButton";
 import { Avatar } from "@/features/auth/components/Avatar/Avatar";
+import { PaymentPicker } from "@/features/payments/components/PaymentPicker/PaymentPicker";
+import { PAYMENT_LABELS } from "@/features/payments/payments.constants";
+import type { PaymentMethod } from "@/features/payments/payments.types";
+import { isCash } from "@/features/payments/utils/isCash";
 import { formatPrice } from "@/features/products/utils/formatPrice";
 import { placeStoreOrderAction } from "@/features/walkIns/walkIns.actions";
 import { WALK_IN_LABELS as LABELS } from "@/features/walkIns/walkIns.constants";
@@ -13,14 +17,17 @@ import styles from "./StoreCheckout.module.css";
 const INITIAL_STATE: WalkInActionState = { error: null };
 
 // No address: the customer takes the goods with them.
-export function StoreCheckout({
-  walkIn,
-  expectedPaise,
-}: {
+type StoreCheckoutProps = {
   walkIn: WalkIn;
   expectedPaise: number;
-}) {
+  /** The first one is chosen at the start. */
+  paymentMethods: PaymentMethod[];
+};
+
+export function StoreCheckout({ walkIn, expectedPaise, paymentMethods }: StoreCheckoutProps) {
   const [state, formAction, isPending] = useActionState(placeStoreOrderAction, INITIAL_STATE);
+  const [method, setMethod] = useState(paymentMethods[0]);
+  const isPaidOnline = expectedPaise > 0 && method !== undefined && !isCash(method);
 
   return (
     <form action={formAction} className={styles.form}>
@@ -42,13 +49,13 @@ export function StoreCheckout({
             <br />
             <strong className={styles.amount}>{formatPrice(expectedPaise)}</strong>
           </p>
-          <p className={styles.muted}>{LABELS.payment}</p>
+          <PaymentPicker methods={paymentMethods} value={method} onChange={setMethod} />
         </>
       )}
       <FormError message={state.error} />
       <SubmitButton
-        label={LABELS.complete}
-        pendingLabel={LABELS.completing}
+        label={isPaidOnline ? PAYMENT_LABELS.pay(formatPrice(expectedPaise)) : LABELS.complete}
+        pendingLabel={isPaidOnline ? PAYMENT_LABELS.opening : LABELS.completing}
         isPending={isPending}
       />
     </form>

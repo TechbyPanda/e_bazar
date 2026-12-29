@@ -31,7 +31,6 @@ export const WALK_IN_LABELS = {
   cartTitle: (name: string) => `${name}'s cart`,
   addToCart: (name: string) => `Add to ${name}'s cart`,
   toCollect: "To collect",
-  payment: "Take the payment at the counter, then complete the sale.",
   paidWithGiftCard: "The gift card pays for everything: no payment to take.",
   complete: "Complete sale",
   completing: "Completing…",

@@ -47,7 +47,8 @@ Each component is a folder: `Name/Name.tsx` + `Name/Name.module.css`.
 | `/profile`                              | Name, email, links to My orders and (admin only) the dashboard, sign out                                   | done (M15)              |
 | `/profile/password`                     | Change your own password (not for store staff, who share a login)                                          | done (M28)              |
 | `/cart`                                 | Cart                                                                                                       | done (M14)              |
-| `/checkout`                             | Delivery details, place order                                                                              | done (M14)              |
+| `/checkout`                             | Delivery details, way to pay, place order                                                                  | done (M14, M24)         |
+| `/orders/<id>/pay`                      | Finish an online payment (the demo gateway's page); without a started payment it goes to the order         | done (M24 T1)           |
 | `/orders`                               | My orders: newest first, 10 per page; one order beside the list (`?order=`)                                | done (M16)              |
 | `/orders/<id>`                          | A placed order                                                                                             | done (M14)              |
 | `/walk-ins`                             | Store staff: add, choose or close a customer being served (`?next=`)                                       | done (M22)              |
@@ -142,12 +143,23 @@ Two columns from 48rem, one below.
 - **Nobody chosen yet:** `Add to cart`, the cart and checkout go to `/walk-ins?next=…` and come back afterwards.
 - **`/walk-ins`:** a form for the next customer beside a card for everyone in the store, in the order they came in. The one being
   served is outlined and keeps their place. An arrival on an earlier day shows its date: probably one that was never closed.
-- **Checkout** (`StoreCheckout`) shows the amount to collect in large type and asks for no address: staff take the payment and press `Complete sale`.
+- **Checkout** (`StoreCheckout`) shows the amount to collect in large type and asks for no address: staff take the payment and press `Complete sale`, or choose an online payment.
 - **Orders** (`/orders`): from 64rem, the list is on the left and one order on the right: the chosen one (`?order=<id>`), else the newest. It is
   `sticky`, so it stays in view while the list scrolls. Below 64rem only one of the two shows. `/orders/<id>` is the same order as a whole
   page, also right after ordering. `OrderDetails` arranges itself with a container query, by the space it gets.
 - **`overflow-x: clip` in `globals.css`,** not `hidden`: with `hidden`, the body becomes its own scroll box and `sticky` stops working.
 - **Shared login:** `/orders` is called `Store orders` and shows the customer's name on each sale.
+
+### Payments (`features/payments`, `app/orders/[id]/pay`)
+
+- **Checkout:** `PaymentPicker` lists what the API offers, and the button says what happens: `Place order` or `Pay ₹649.00`. Without
+  anything to pay (gift card) there is no choice to make.
+- **After ordering,** `openPayment` starts the payment and goes to `/orders/<id>/pay`. If the gateway doesn't answer, the buyer lands on
+  the order, never on a failed checkout: the order exists.
+- **An order that waits** shows `PayPanel`: the amount, until when the items are kept, and every way to pay it, cash too.
+- **`DemoGateway`** stands in for a bank's page: pay, fail or leave.
+- **Admin and sales:** the orders table shows how each order was paid, and offers no next step for an unpaid one. `/analytics` has
+  `How it was paid`.
 
 ### Coupons and gift cards (`features/discounts`, `features/giftCards`)
 

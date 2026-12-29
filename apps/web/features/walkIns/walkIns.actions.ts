@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { ROUTES } from "@/constants/routes";
 import { getSafePath } from "@/features/auth/utils/getSafePath";
 import { redirectIfSignedOut } from "@/features/auth/utils/redirectIfSignedOut";
+import { openPayment } from "@/features/payments/utils/openPayment";
 import { redirectIfNoWalkIn } from "@/features/walkIns/utils/redirectIfNoWalkIn";
 import { closeWalkIn, openWalkIn, placeStoreOrder } from "@/features/walkIns/walkIns.service";
 import type { WalkInActionState, WalkInFormState } from "@/features/walkIns/walkIns.types";
@@ -58,9 +59,14 @@ export async function placeStoreOrderAction(
   _previous: WalkInActionState,
   formData: FormData,
 ): Promise<WalkInActionState> {
+  // Not there when a gift card pays for everything.
+  const paymentMethod = String(formData.get("paymentMethod") ?? "COUNTER");
   let orderId: string;
   try {
-    orderId = await placeStoreOrder(Number(formData.get("expectedPaise")));
+    orderId = await placeStoreOrder({
+      expectedPaise: Number(formData.get("expectedPaise")),
+      paymentMethod,
+    });
     await clearWalkInId();
   } catch (error) {
     redirectIfSignedOut(error, ROUTES.checkout);
@@ -69,5 +75,5 @@ export async function placeStoreOrderAction(
     revalidatePath("/", "layout");
     return { error: toErrorMessage(error) };
   }
-  leaveTo(ROUTES.order(orderId));
+  leaveTo(await openPayment(orderId, paymentMethod));
 }

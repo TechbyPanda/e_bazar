@@ -12,8 +12,6 @@ export const ORDER_LABELS = {
   andMore: (name: string, others: number) => (others === 0 ? name : `${name} and ${others} more`),
   deliverTo: "Delivery",
   payment: "Payment",
-  paymentMethod: { COD: "Cash on delivery", COUNTER: "Paid in the store" },
-  paidWithGiftCard: "Paid with gift card",
   store: "Store",
   walkIn: "Walk-in customer",
   saleTitle: "Sale completed",

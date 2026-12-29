@@ -18,6 +18,7 @@ export const ANALYTICS_LABELS = {
   asTable: "Show as a table",
   day: "Day",
   bySource: "Where it was sold",
+  byPaymentMethod: "How it was paid",
   bestSellers: "Best-selling products",
   bestSellersHint: "Sales of a product are before coupons, which belong to the whole order.",
   product: "Product",

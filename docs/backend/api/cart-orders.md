@@ -75,8 +75,10 @@ type Order {
   phone: String!
   "null for a store order: the customer took the goods with them."
   address: String
-  "COD (cash on delivery) or COUNTER (paid in the store)."
-  paymentMethod: String!
+  "COD (cash on delivery), COUNTER (paid in the store) or a gateway: see payments.md."
+  paymentMethod: PaymentMethod!
+  paymentStatus: PaymentStatus! # unpaid, waiting, paid, expired
+  payBy: String # only while waiting: after this it is cancelled
   status: OrderStatus! # placed, shipped, delivered
   channel: OrderChannel! # ONLINE, STORE
   store: Store # who sold it: id, name; null for an online order
@@ -106,7 +108,11 @@ type Mutation {
   "Removing a product that isn't in the cart leaves the cart as it is."
   removeFromCart(productId: ID!): Cart!
   "Orders everything in the cart: checks and reduces stock, saves the order, empties the cart."
-  placeOrder(input: PlaceOrderInput!, expectedPaise: Int): Order!
+  placeOrder(
+    input: PlaceOrderInput!
+    expectedPaise: Int
+    paymentMethod: PaymentMethod = COD
+  ): Order!
   "A second main coupon is refused unless replaceMain is true."
   applyCoupon(code: String!, replaceMain: Boolean = false): Cart!
   removeCoupon(code: String!): Cart!
@@ -162,7 +168,7 @@ extend type Query {
 extend type Mutation {
   openWalkIn(input: { name, phone }): WalkIn!
   closeWalkIn(id: ID!): Boolean! # left without buying
-  placeStoreOrder(expectedPaise: Int): Order! # paid at the counter, already delivered; ends the walk-in
+  placeStoreOrder(expectedPaise: Int, paymentMethod: PaymentMethod = COUNTER): Order! # already handed over; ends the walk-in
 }
 ```
 
@@ -233,7 +239,7 @@ The invoice as a PDF (`application/pdf`, saved as `invoice-<id>.pdf`). REST, bec
 - **Who:** the buyer, for their own order; an admin, for every order.
 - **Errors:** 401 `UNAUTHENTICATED`; 404 `NOT_FOUND` for an unknown id and for someone else's order alike.
 
-After `placeOrder`, the same PDF is emailed to the buyer's account ([how](../README.md#background-worker)).
+After `placeOrder`, the same PDF is emailed to the buyer's account ([how](../README.md#background-worker)). An order paid at a gateway gets it once it is paid; until then this answers 404.
 
 ```sh
 curl -OJ -H "Authorization: Bearer <accessToken>" localhost:4000/api/v1/orders/<id>/invoice

@@ -6,7 +6,7 @@ import { canSeeReports } from "@/features/auth/utils/roles";
 import { postGraphql } from "@/lib/graphql";
 
 const REPORT_QUERY =
-  "query SalesReport($days: Int!) { salesReport(days: $days) { totalPaise orderCount averagePaise byDay { day totalPaise orderCount } bySource { storeId name totalPaise orderCount } bestSellers { productId name quantity totalPaise } } }";
+  "query SalesReport($days: Int!) { salesReport(days: $days) { totalPaise orderCount averagePaise byDay { day totalPaise orderCount } bySource { storeId name totalPaise orderCount } byPaymentMethod { paymentMethod totalPaise orderCount } bestSellers { productId name quantity totalPaise } } }";
 
 // Everyone else gets "not found", like the admin pages. The API checks the role again.
 export async function requireReportsPage(path: string): Promise<void> {
