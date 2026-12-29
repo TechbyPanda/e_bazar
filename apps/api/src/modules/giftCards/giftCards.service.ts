@@ -45,16 +45,17 @@ export async function priceGiftCards(
 ): Promise<PricedGiftCards> {
   if (ids.length === 0) return { giftCards: [], giftCardPaise: 0 };
   const cards = await giftCardsRepository.findGiftCardsByIds(ids);
+  const giftCards: CartGiftCard[] = [];
   let leftPaise = totalPaise;
-  const giftCards = ids.flatMap((id) => {
+  for (const id of ids) {
     const card = cards.find((candidate) => candidate.id === id);
-    if (!card) return [];
+    if (!card) continue;
     const problem =
       findProblem(card, buyerId) ?? (leftPaise === 0 ? GIFT_CARD_NOT_NEEDED_MESSAGE : null);
     const amountPaise = problem ? 0 : Math.min(card.balancePaise, leftPaise);
     leftPaise -= amountPaise;
-    return [{ id, last4: card.last4, amountPaise, problem }];
-  });
+    giftCards.push({ id, last4: card.last4, amountPaise, problem });
+  }
   return { giftCards, giftCardPaise: totalPaise - leftPaise };
 }
 

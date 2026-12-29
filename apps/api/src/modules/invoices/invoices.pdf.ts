@@ -23,41 +23,31 @@ function toBold(text: string) {
   return { text, font: { src: BOLD } };
 }
 
+type InvoiceLine = [label: string, amount: string];
+
 /** The sum under the items: the same lines as on the website. */
 export function getInvoiceTotals(
   order: Pick<Order, "subtotalPaise" | "discounts" | "totalPaise" | "giftCards" | "payablePaise">,
-): [label: string, amount: string][] {
+): InvoiceLine[] {
   const { subtotalPaise, discounts, totalPaise, giftCards, payablePaise } = order;
-  return [
-    ...(discounts.length > 0 ? [["Subtotal", formatPaise(subtotalPaise)] as [string, string]] : []),
-    ...discounts.map(({ code, amountPaise }): [string, string] => [
-      `Coupon ${code}`,
-      `−${formatPaise(amountPaise)}`,
-    ]),
-    ["Total", formatPaise(totalPaise)],
-    ...giftCards.map(({ last4, amountPaise }): [string, string] => [
-      `Gift card ending in ${last4}`,
-      `−${formatPaise(amountPaise)}`,
-    ]),
-    ...(giftCards.length > 0 ? [["To pay", formatPaise(payablePaise)] as [string, string]] : []),
-  ];
+  const lines: InvoiceLine[] = [];
+
+  if (discounts.length > 0) lines.push(["Subtotal", formatPaise(subtotalPaise)]);
+  for (const { code, amountPaise } of discounts) {
+    lines.push([`Coupon ${code}`, `−${formatPaise(amountPaise)}`]);
+  }
+  lines.push(["Total", formatPaise(totalPaise)]);
+
+  for (const { last4, amountPaise } of giftCards) {
+    lines.push([`Gift card ending in ${last4}`, `−${formatPaise(amountPaise)}`]);
+  }
+  if (giftCards.length > 0) lines.push(["To pay", formatPaise(payablePaise)]);
+  return lines;
 }
 
-/** An invoice as a PDF file in memory. storeName: null for an online order. */
-export async function createInvoicePdf(order: Order, storeName: string | null): Promise<Buffer> {
-  const doc = new PDFDocument({
-    size: "A4",
-    margin: PAGE_MARGIN,
-    font: REGULAR,
-    info: { Title: `Invoice ${order.id}`, Author: SHOP_NAME },
-  });
-  const chunks: Buffer[] = [];
-  doc.on("data", (chunk: Buffer) => chunks.push(chunk));
-  const finished = new Promise<Buffer>((resolve, reject) => {
-    doc.on("end", () => resolve(Buffer.concat(chunks)));
-    doc.on("error", reject);
-  });
+type Doc = InstanceType<typeof PDFDocument>;
 
+function drawHeader(doc: Doc, order: Order, storeName: string | null) {
   doc.font(BOLD).fontSize(20).text(SHOP_NAME);
   doc.fontSize(14).text("Invoice").moveDown(0.5);
   doc.font(REGULAR).fontSize(10).fillColor(MUTED);
@@ -69,7 +59,9 @@ export async function createInvoicePdf(order: Order, storeName: string | null): 
   doc.font(REGULAR).text(order.name).text(order.phone);
   if (order.address) doc.text(order.address);
   doc.moveDown();
+}
 
+function drawItems(doc: Doc, order: Order) {
   doc.table({
     columnStyles: ["*", 50, 90, 90].map((width, column) => ({
       width,
@@ -87,6 +79,9 @@ export async function createInvoicePdf(order: Order, storeName: string | null): 
       ]),
     ],
   });
+}
+
+function drawTotals(doc: Doc, order: Order) {
   const totals = getInvoiceTotals(order);
   doc.font(REGULAR).table({
     columnStyles: [
@@ -97,7 +92,26 @@ export async function createInvoicePdf(order: Order, storeName: string | null): 
     // The last line is what the customer pays.
     data: totals.map((line, index) => (index === totals.length - 1 ? line.map(toBold) : line)),
   });
+}
 
+/** An invoice as a PDF file in memory. storeName: null for an online order. */
+export async function createInvoicePdf(order: Order, storeName: string | null): Promise<Buffer> {
+  const doc = new PDFDocument({
+    size: "A4",
+    margin: PAGE_MARGIN,
+    font: REGULAR,
+    info: { Title: `Invoice ${order.id}`, Author: SHOP_NAME },
+  });
+  const chunks: Buffer[] = [];
+  doc.on("data", (chunk: Buffer) => chunks.push(chunk));
+  const finished = new Promise<Buffer>((resolve, reject) => {
+    doc.on("end", () => resolve(Buffer.concat(chunks)));
+    doc.on("error", reject);
+  });
+
+  drawHeader(doc, order, storeName);
+  drawItems(doc, order);
+  drawTotals(doc, order);
   const payment = order.payablePaise === 0 ? "Paid with gift card" : PAYMENT[order.paymentMethod];
   doc.font(REGULAR).moveDown().text(`Payment: ${payment}`, PAGE_MARGIN);
   doc.end();

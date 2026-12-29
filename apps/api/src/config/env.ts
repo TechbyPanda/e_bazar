@@ -17,6 +17,7 @@ const MONGODB_URI_PATTERN = /^mongodb(\+srv)?:\/\//;
 
 const envSchema = z
   .object({
+    // Left out, it is "development" for the code, but without DEVELOPMENT_DEFAULTS: see loadEnv.
     NODE_ENV: z
       .enum(NODE_ENVS, { error: `must be one of ${NODE_ENVS.join(", ")}` })
       .default("development"),

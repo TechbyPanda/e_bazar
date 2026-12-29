@@ -48,24 +48,23 @@ export async function priceCoupons(codes: string[], subtotalPaise: number): Prom
   const now = new Date();
   const coupons = await couponsRepository.findCouponsByCodes(codes);
   const couponsByCode = new Map(coupons.map((coupon) => [coupon.code, coupon]));
-  const problems = codes.flatMap((code) => {
-    const problem = findProblem(couponsByCode.get(code), subtotalPaise, now);
-    return problem ? [{ code, amountPaise: 0, problem }] : [];
-  });
-  const withProblem = new Set(problems.map(({ code }) => code));
-  const working = calculateDiscounts(
-    subtotalPaise,
-    coupons.filter(({ code }) => !withProblem.has(code)),
-  );
+
+  const working: Coupon[] = [];
+  const notWorking: CartDiscount[] = [];
+  for (const code of codes) {
+    const coupon = couponsByCode.get(code);
+    const problem = findProblem(coupon, subtotalPaise, now);
+    if (coupon && !problem) working.push(coupon);
+    else notWorking.push({ code, amountPaise: 0, problem });
+  }
+
+  const discounts = calculateDiscounts(subtotalPaise, working).map((discount) => ({
+    ...discount,
+    problem: discount.amountPaise === 0 ? COUPON_ADDS_NOTHING_MESSAGE : null,
+  }));
   return {
-    discounts: [
-      ...working.map((discount) => ({
-        ...discount,
-        problem: discount.amountPaise === 0 ? COUPON_ADDS_NOTHING_MESSAGE : null,
-      })),
-      ...problems,
-    ],
-    discountPaise: working.reduce((sum, { amountPaise }) => sum + amountPaise, 0),
+    discounts: [...discounts, ...notWorking],
+    discountPaise: discounts.reduce((sum, { amountPaise }) => sum + amountPaise, 0),
   };
 }
 
