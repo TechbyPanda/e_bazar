@@ -24,8 +24,10 @@ export const pageSchema = z.strictObject({
 /** The id of anything in the database: a MongoDB ObjectId as text, 24 hex characters. */
 export const idSchema = z
   .string()
+  // The database takes capitals too, but the code compares ids as text, and stored ones are in small letters.
+  .toLowerCase()
   // Says "product" for every kind of id, because it began there and the message is part of the API now.
-  .regex(/^[a-f\d]{24}$/i, { error: "must be a valid product id" });
+  .regex(/^[a-f\d]{24}$/, { error: "must be a valid product id" });
 
 export function requiredText(maxLength: number) {
   return z

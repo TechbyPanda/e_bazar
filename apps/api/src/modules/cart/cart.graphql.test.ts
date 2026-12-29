@@ -70,6 +70,28 @@ describe("addToCart", () => {
     expect(cart.body.data.cart.itemCount).toBe(2);
   });
 
+  it("keeps both products when they are added at the same moment", async () => {
+    const { token } = await createAccount("Asha");
+    const ids = await Promise.all(
+      ["Tote", "Diya", "Lamp", "Shawl"].map((name) => createProduct(name, 100, 5)),
+    );
+
+    await Promise.all(ids.map((productId) => postGraphql(ADD_TO_CART, { productId }, token)));
+
+    const cart = await postGraphql("{ cart { itemCount } }", undefined, token);
+    expect(cart.body.data.cart.itemCount).toBe(4);
+  });
+
+  it("knows a product by its id in capital letters too", async () => {
+    const { token } = await createAccount("Asha");
+    const tote = await createProduct("Tote", 100, 5);
+
+    await postGraphql(ADD_TO_CART, { productId: tote }, token);
+    const response = await postGraphql(ADD_TO_CART, { productId: tote.toUpperCase() }, token);
+
+    expect(response.body.data.addToCart.items).toMatchObject([{ quantity: 2 }]);
+  });
+
   it("asks a guest to sign in", async () => {
     const tote = await createProduct("Tote", 49_900, 2);
 

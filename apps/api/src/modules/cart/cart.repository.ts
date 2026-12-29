@@ -1,3 +1,4 @@
+import { Types, type PipelineStage } from "mongoose";
 import { WalkInRequiredError } from "#errors/AppError";
 import { WALK_IN_REQUIRED_MESSAGE } from "#modules/walkIns/walkIns.constants";
 import { WalkInModel } from "#modules/walkIns/walkIns.model";
@@ -37,23 +38,36 @@ export async function findCartLines(owner: CartOwner): Promise<CartLine[]> {
 }
 
 type CartUpdate =
-  | { $set: { items?: CartLine[]; couponCodes?: string[]; giftCardIds?: string[] } }
+  | { $set: { items?: []; couponCodes?: string[]; giftCardIds?: string[] } }
+  | PipelineStage.Set[]
   | { $pull: { items: { productId: { $in: string[] } } } };
 
 async function updateCart(owner: CartOwner, update: CartUpdate): Promise<void> {
   if (owner.type === "user") {
     // upsert: creates the cart on first use.
-    await CartModel.updateOne({ userId: owner.id }, update, { upsert: true });
+    await CartModel.updateOne({ userId: owner.id }, update, { upsert: true, updatePipeline: true });
     return;
   }
   // The walk-in may have ended a moment ago, in another tab or on another till.
-  const result = await WalkInModel.updateOne({ _id: owner.id, status: "open" }, update);
+  const result = await WalkInModel.updateOne({ _id: owner.id, status: "open" }, update, {
+    updatePipeline: true,
+  });
   if (result.matchedCount === 0) throw new WalkInRequiredError(WALK_IN_REQUIRED_MESSAGE);
 }
 
-// Replaces the cart lines.
-export async function saveCartLines(owner: CartOwner, lines: CartLine[]): Promise<void> {
-  await updateCart(owner, { $set: { items: lines } });
+/**
+ * Sets the quantity of one product, as the last line. The database itself puts the line beside the other ones (an update
+ * written as a pipeline can read the document), so a product added at the same moment isn't lost.
+ */
+export async function saveCartLine(owner: CartOwner, line: CartLine): Promise<void> {
+  // Mongoose doesn't turn text into ids inside a pipeline.
+  const productId = new Types.ObjectId(line.productId);
+  const otherLines = {
+    // $ifNull: a new cart has no items yet.
+    $filter: { input: { $ifNull: ["$items", []] }, cond: { $ne: ["$$this.productId", productId] } },
+  };
+  const newLine = { productId, quantity: line.quantity };
+  await updateCart(owner, [{ $set: { items: { $concatArrays: [otherLines, [newLine]] } } }]);
 }
 
 export async function saveCouponCodes(owner: CartOwner, couponCodes: string[]): Promise<void> {

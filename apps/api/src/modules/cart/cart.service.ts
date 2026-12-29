@@ -124,12 +124,10 @@ async function loadCart(owner: CartOwner, stored: StoredCart): Promise<Cart> {
 }
 
 // Sets one product's quantity, adding the line if it isn't in the cart yet.
-async function setQuantity(owner: CartOwner, product: Product, cart: StoredCart, quantity: number) {
+async function setQuantity(owner: CartOwner, product: Product, quantity: number): Promise<Cart> {
   assertQuantityAllowed(product, quantity);
-  const others = cart.lines.filter((line) => line.productId !== product.id);
-  const lines = [...others, { productId: product.id, quantity }];
-  await cartRepository.saveCartLines(owner, lines);
-  return loadCart(owner, { ...cart, lines });
+  await cartRepository.saveCartLine(owner, { productId: product.id, quantity });
+  return getCart(owner);
 }
 
 export async function getCart(owner: CartOwner): Promise<Cart> {
@@ -143,9 +141,9 @@ export async function addToCart(
   quantity: number,
 ): Promise<Cart> {
   const product = await productsService.getProduct(productId);
-  const cart = await cartRepository.findCart(owner);
-  const current = cart.lines.find((line) => line.productId === productId)?.quantity ?? 0;
-  return setQuantity(owner, product, cart, current + quantity);
+  const lines = await cartRepository.findCartLines(owner);
+  const current = lines.find((line) => line.productId === productId)?.quantity ?? 0;
+  return setQuantity(owner, product, current + quantity);
 }
 
 export async function updateCartItem(
@@ -154,15 +152,13 @@ export async function updateCartItem(
   quantity: number,
 ): Promise<Cart> {
   const product = await productsService.getProduct(productId);
-  return setQuantity(owner, product, await cartRepository.findCart(owner), quantity);
+  return setQuantity(owner, product, quantity);
 }
 
 // Removing a product that isn't in the cart leaves the cart as it is.
 export async function removeFromCart(owner: CartOwner, productId: string): Promise<Cart> {
-  const cart = await cartRepository.findCart(owner);
-  const lines = cart.lines.filter((line) => line.productId !== productId);
-  await cartRepository.saveCartLines(owner, lines);
-  return loadCart(owner, { ...cart, lines });
+  await cartRepository.removeCartLines(owner, [productId]);
+  return getCart(owner);
 }
 
 export async function applyCoupon(
