@@ -9,6 +9,9 @@ export type OrderChannel = (typeof ORDER_CHANNELS)[number];
 export const ORDER_STATUSES = ["placed", "shipped", "delivered"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
+// The email with the invoice, for online orders only: a walk-in gives no address.
+export const INVOICE_EMAIL_STATES = ["pending", "sent"] as const;
+
 export const NAME_MAX_LENGTH = 80;
 export const ADDRESS_MAX_LENGTH = 300;
 // Indian mobile number, digits only.

@@ -1,5 +1,10 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
-import { ORDER_CHANNELS, ORDER_STATUSES, PAYMENT_METHODS } from "./orders.constants.ts";
+import {
+  INVOICE_EMAIL_STATES,
+  ORDER_CHANNELS,
+  ORDER_STATUSES,
+  PAYMENT_METHODS,
+} from "./orders.constants.ts";
 
 // Name and price are copied at order time, so later product changes don't rewrite past orders.
 const orderItemSchema = new Schema(
@@ -55,6 +60,8 @@ const orderSchema = new Schema(
     walkInId: { type: Schema.Types.ObjectId, ref: "WalkIn" },
     paymentMethod: { type: String, enum: PAYMENT_METHODS, required: true },
     status: { type: String, enum: ORDER_STATUSES, required: true },
+    // Missing: no email is sent (store orders, and orders from before there were emails).
+    invoiceEmail: { type: String, enum: INVOICE_EMAIL_STATES },
   },
   { timestamps: true },
 );
@@ -66,6 +73,9 @@ orderSchema.index({ status: 1, createdAt: -1, _id: -1 });
 orderSchema.index({ storeId: 1, createdAt: -1, _id: -1 });
 // A user's orders, newest first (the My orders page).
 orderSchema.index({ userId: 1, createdAt: -1 });
+
+// The worker's search for unsent invoices. Partial: it only holds the few that are waiting.
+orderSchema.index({ createdAt: 1 }, { partialFilterExpression: { invoiceEmail: "pending" } });
 
 export type OrderFields = InferSchemaType<typeof orderSchema>;
 

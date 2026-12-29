@@ -21,6 +21,7 @@ import { WALK_IN_REQUIRED_MESSAGE } from "#modules/walkIns/walkIns.constants";
 import type { WalkIn } from "#modules/walkIns/walkIns.repository";
 import * as walkInsRepository from "#modules/walkIns/walkIns.repository";
 import type { StoreStaff } from "#modules/walkIns/walkIns.service";
+import { queueInvoiceEmail } from "#queue/invoiceQueue";
 import {
   ORDER_NOT_FOUND_MESSAGE,
   ORDER_STATUSES,
@@ -118,7 +119,7 @@ export async function placeOrder(
 ): Promise<Order> {
   const owner: CartOwner = { type: "user", id: userId };
   await refuseGoneProducts(owner);
-  return runInTransaction(() =>
+  const order = await runInTransaction(() =>
     orderCart(
       owner,
       {
@@ -128,10 +129,14 @@ export async function placeOrder(
         storeId: null,
         paymentMethod: "COD",
         status: "placed",
+        invoiceEmail: "pending",
       },
       expectedPaise,
     ),
   );
+  // Only now that the order is saved, and without waiting for it.
+  void queueInvoiceEmail(order.id);
+  return order;
 }
 
 // The customer pays at the counter and takes the goods, so the order is already delivered. Ends the walk-in.

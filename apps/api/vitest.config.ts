@@ -19,6 +19,9 @@ export default defineConfig({
     env: {
       MONGODB_URI: "mongodb://unused-in-tests",
       JWT_SECRET: "a-secret-that-only-the-tests-use-1234",
+      REDIS_URL: "redis://unused-in-tests",
+      SMTP_URL: "smtp://unused-in-tests",
+      MAIL_FROM: "shop@example.com",
     },
   },
 });

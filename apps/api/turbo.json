@@ -1,0 +1,21 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "dev": {
+      "with": ["dev:worker"]
+    },
+    "dev:worker": {
+      "dependsOn": ["^build"],
+      "passThroughEnv": [
+        "NODE_ENV",
+        "MONGODB_URI",
+        "JWT_SECRET",
+        "REDIS_URL",
+        "SMTP_URL",
+        "MAIL_FROM"
+      ],
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

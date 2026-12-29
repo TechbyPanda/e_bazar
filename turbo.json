@@ -22,7 +22,16 @@
     },
     "dev": {
       "dependsOn": ["^build"],
-      "passThroughEnv": ["NODE_ENV", "PORT", "MONGODB_URI", "JWT_SECRET", "API_URL"],
+      "passThroughEnv": [
+        "NODE_ENV",
+        "PORT",
+        "MONGODB_URI",
+        "JWT_SECRET",
+        "REDIS_URL",
+        "SMTP_URL",
+        "MAIL_FROM",
+        "API_URL"
+      ],
       "cache": false,
       "persistent": true
     }

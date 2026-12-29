@@ -5,7 +5,13 @@ const NODE_ENVS = ["development", "test", "production"] as const;
 const PORT_MESSAGE = "must be a whole number between 1 and 65535";
 const JWT_SECRET_MIN_LENGTH = 32;
 // Public, so only for a computer that says it is for development. Production has to set its own.
-const DEVELOPMENT_DEFAULTS = { JWT_SECRET: "development-only-secret-that-everyone-can-read" };
+const DEVELOPMENT_DEFAULTS = {
+  JWT_SECRET: "development-only-secret-that-everyone-can-read",
+  // Both from docker-compose.yml.
+  REDIS_URL: "redis://localhost:6379",
+  SMTP_URL: "smtp://localhost:1025",
+  MAIL_FROM: "Chowkly <orders@chowkly.example>",
+};
 const MONGODB_URI_PATTERN = /^mongodb(\+srv)?:\/\//;
 
 const envSchema = z.object({
@@ -25,6 +31,15 @@ const envSchema = z.object({
   JWT_SECRET: z
     .string({ error: "required" })
     .min(JWT_SECRET_MIN_LENGTH, { error: `must be at least ${JWT_SECRET_MIN_LENGTH} characters` }),
+  // The queue of background jobs.
+  REDIS_URL: z
+    .string({ error: "required" })
+    .regex(/^rediss?:\/\//, { error: "must start with redis:// or rediss://" }),
+  // The mail server, and the sender of the shop's emails.
+  SMTP_URL: z
+    .string({ error: "required" })
+    .regex(/^smtps?:\/\//, { error: "must start with smtp:// or smtps://" }),
+  MAIL_FROM: z.string({ error: "required" }).min(1, { error: "required" }),
   // Only for `npm run create-admin`.
   ADMIN_EMAIL: emailSchema.optional(),
   ADMIN_PASSWORD: passwordSchema.optional(),

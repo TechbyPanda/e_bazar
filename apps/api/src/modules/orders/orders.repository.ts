@@ -32,10 +32,12 @@ export type NewOrder = {
   walkInId?: string;
   paymentMethod: OrderFields["paymentMethod"];
   status: OrderFields["status"];
+  /** Set when the buyer should get the invoice by email. */
+  invoiceEmail?: "pending";
 };
 
 // What the API returns for an order (userId stays on the server).
-export type Order = Omit<NewOrder, "userId" | "walkInId"> & {
+export type Order = Omit<NewOrder, "userId" | "walkInId" | "invoiceEmail"> & {
   id: string;
   /** What was left to pay after the gift cards. */
   payablePaise: number;
@@ -110,6 +112,27 @@ export async function findOrder(id: string): Promise<Order | null> {
   if (!isValidObjectId(id)) return null;
   const doc = await OrderModel.findById(id).lean();
   return doc ? toOrder(doc) : null;
+}
+
+// null when the email was already sent, or none is wanted.
+export async function findOrderWithPendingInvoice(
+  id: string,
+): Promise<{ order: Order; userId: string } | null> {
+  const doc = await OrderModel.findOne({ _id: id, invoiceEmail: "pending" }).lean();
+  return doc ? { order: toOrder(doc), userId: doc.userId.toString() } : null;
+}
+
+export async function markInvoiceSent(id: string): Promise<void> {
+  await OrderModel.updateOne({ _id: id }, { $set: { invoiceEmail: "sent" } });
+}
+
+// Oldest first.
+export async function listOrderIdsWithPendingInvoice(since: Date): Promise<string[]> {
+  const docs = await OrderModel.find({ invoiceEmail: "pending", createdAt: { $gte: since } })
+    .select("_id")
+    .sort({ createdAt: 1 })
+    .lean();
+  return docs.map((doc) => doc._id.toString());
 }
 
 // Scoped to the owner in the query itself: someone else's order id finds nothing.

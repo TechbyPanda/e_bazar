@@ -66,7 +66,7 @@ Files can't travel well over GraphQL, so these two are REST:
 
 ### T1 — Download the invoice as a PDF
 
-- **Status:** todo
+- **Status:** done
 - **Skill:** node-ts + react-ts
 - **Goal:** A shopper downloads an invoice from the order page.
 - **Where:** `modules/invoices/*`, `routes/`, web `app/orders/[id]/invoice/route.ts`, `OrderPlaced`
@@ -75,7 +75,7 @@ Files can't travel well over GraphQL, so these two are REST:
 
 ### T2 — Redis, worker and invoice email
 
-- **Status:** todo
+- **Status:** done
 - **Skill:** node-ts
 - **Goal:** Placing an order sends the invoice in the background.
 - **Where:** `docker-compose.yml`, `worker.ts`, `queue/*`, `modules/invoices/*`, `modules/orders/orders.service.ts`
