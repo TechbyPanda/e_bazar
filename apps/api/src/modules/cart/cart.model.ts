@@ -14,6 +14,8 @@ const cartSchema = new Schema(
     // One cart per user.
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true, unique: true },
     items: { type: [cartItemSchema], default: [] },
+    // Checked again every time the cart is read and when it is ordered.
+    couponCodes: { type: [String], default: [] },
   },
   { timestamps: true },
 );

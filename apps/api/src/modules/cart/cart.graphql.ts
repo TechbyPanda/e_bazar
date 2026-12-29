@@ -1,6 +1,7 @@
 import type { GraphqlContext } from "#graphql/context";
 import { parseArgs } from "#graphql/errors";
 import { toGraphqlProduct } from "#modules/products/products.graphql";
+import { applyCouponArgsSchema, removeCouponArgsSchema } from "#modules/coupons/coupons.validator";
 import { findCartOwner } from "#modules/walkIns/walkIns.service";
 import type { Cart } from "./cart.service.ts";
 import * as cartService from "./cart.service.ts";
@@ -18,7 +19,20 @@ export const typeDefs = /* GraphQL */ `
     items: [CartItem!]!
     "Sum of the quantities (the Navbar count)."
     itemCount: Int!
+    "Before discounts."
+    subtotalPaise: Int!
+    "In the order they are applied. One that stopped working stays, with its problem."
+    discounts: [CartDiscount!]!
+    discountPaise: Int!
+    "After discounts."
     totalPaise: Int!
+  }
+
+  type CartDiscount {
+    code: String!
+    amountPaise: Int!
+    "Why it takes nothing off right now; null when it works."
+    problem: String
   }
 
   extend type Query {
@@ -32,6 +46,9 @@ export const typeDefs = /* GraphQL */ `
     "Sets the quantity, 1–10."
     updateCartItem(productId: ID!, quantity: Int!): Cart!
     removeFromCart(productId: ID!): Cart!
+    "Any letter case. COUPON_NOT_COMBINABLE: there is a main coupon already; ask, then send replaceMain: true."
+    applyCoupon(code: String!, replaceMain: Boolean = false): Cart!
+    removeCoupon(code: String!): Cart!
   }
 `;
 
@@ -62,6 +79,16 @@ export const resolvers = {
       const owner = await findCartOwner(context.user, context.walkInId);
       const { productId } = parseArgs(removeFromCartArgsSchema, args);
       return toGraphqlCart(await cartService.removeFromCart(owner, productId));
+    },
+    applyCoupon: async (_parent: unknown, args: unknown, context: GraphqlContext) => {
+      const owner = await findCartOwner(context.user, context.walkInId);
+      const input = parseArgs(applyCouponArgsSchema, args);
+      return toGraphqlCart(await cartService.applyCoupon(owner, input));
+    },
+    removeCoupon: async (_parent: unknown, args: unknown, context: GraphqlContext) => {
+      const owner = await findCartOwner(context.user, context.walkInId);
+      const { code } = parseArgs(removeCouponArgsSchema, args);
+      return toGraphqlCart(await cartService.removeCoupon(owner, code));
     },
   },
 };

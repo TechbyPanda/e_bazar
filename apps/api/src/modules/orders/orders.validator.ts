@@ -8,7 +8,16 @@ import {
   PHONE_PATTERN,
 } from "./orders.constants.ts";
 
+// null: the caller doesn't mind what it costs.
+const expectedPaiseSchema = z
+  .int()
+  .nullish()
+  .transform((paise) => paise ?? undefined);
+
+export const placeStoreOrderArgsSchema = z.strictObject({ expectedPaise: expectedPaiseSchema });
+
 export const placeOrderArgsSchema = z.strictObject({
+  expectedPaise: expectedPaiseSchema,
   input: z.strictObject({
     name: z
       .string()

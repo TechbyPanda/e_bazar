@@ -12,21 +12,32 @@ export type CartLine = {
 // A shopper's own cart, or that of a customer in a store. walkIns.service.ts `findCartOwner` decides which.
 export type CartOwner = { type: "user" | "walkIn"; id: string };
 
+export type StoredCart = { lines: CartLine[]; couponCodes: string[] };
+
 // Someone with no cart yet has an empty one.
-export async function findCartLines(owner: CartOwner): Promise<CartLine[]> {
+export async function findCart(owner: CartOwner): Promise<StoredCart> {
   const doc =
     owner.type === "user"
-      ? await CartModel.findOne({ userId: owner.id }).select("items").lean()
-      : await WalkInModel.findOne({ _id: owner.id, status: "open" }).select("items").lean();
-  if (!doc) return [];
-  return doc.items.map((item) => ({
-    productId: item.productId.toString(),
-    quantity: item.quantity,
-  }));
+      ? await CartModel.findOne({ userId: owner.id }).lean()
+      : await WalkInModel.findOne({ _id: owner.id, status: "open" }).lean();
+  if (!doc) return { lines: [], couponCodes: [] };
+  return {
+    lines: doc.items.map((item) => ({
+      productId: item.productId.toString(),
+      quantity: item.quantity,
+    })),
+    // lean() skips the model's defaults: a cart from before coupons existed has none.
+    couponCodes: doc.couponCodes ?? [],
+  };
+}
+
+export async function findCartLines(owner: CartOwner): Promise<CartLine[]> {
+  return (await findCart(owner)).lines;
 }
 
 type CartUpdate =
-  { $set: { items: CartLine[] } } | { $pull: { items: { productId: { $in: string[] } } } };
+  | { $set: { items?: CartLine[]; couponCodes?: string[] } }
+  | { $pull: { items: { productId: { $in: string[] } } } };
 
 async function updateCart(owner: CartOwner, update: CartUpdate): Promise<void> {
   if (owner.type === "user") {
@@ -44,8 +55,12 @@ export async function saveCartLines(owner: CartOwner, lines: CartLine[]): Promis
   await updateCart(owner, { $set: { items: lines } });
 }
 
+export async function saveCouponCodes(owner: CartOwner, couponCodes: string[]): Promise<void> {
+  await updateCart(owner, { $set: { couponCodes } });
+}
+
 export async function clearCart(owner: CartOwner): Promise<void> {
-  await saveCartLines(owner, []);
+  await updateCart(owner, { $set: { items: [], couponCodes: [] } });
 }
 
 // Takes out only these products, so a product added at the same moment isn't lost.

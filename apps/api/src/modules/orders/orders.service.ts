@@ -4,11 +4,14 @@ import {
   EmptyCartError,
   NotFoundError,
   OutOfStockError,
+  PriceChangedError,
   ValidationError,
   WalkInRequiredError,
 } from "#errors/AppError";
+import { EMPTY_CART_MESSAGE } from "#modules/cart/cart.constants";
 import type { CartLine, CartOwner } from "#modules/cart/cart.repository";
 import * as cartRepository from "#modules/cart/cart.repository";
+import * as couponsService from "#modules/coupons/coupons.service";
 import { outOfStockMessage } from "#modules/products/products.constants";
 import type { Product } from "#modules/products/products.repository";
 import * as productsRepository from "#modules/products/products.repository";
@@ -17,9 +20,9 @@ import type { WalkIn } from "#modules/walkIns/walkIns.repository";
 import * as walkInsRepository from "#modules/walkIns/walkIns.repository";
 import type { StoreStaff } from "#modules/walkIns/walkIns.service";
 import {
-  EMPTY_CART_MESSAGE,
   ORDER_NOT_FOUND_MESSAGE,
   ORDER_STATUSES,
+  priceChangedMessage,
   PRODUCT_GONE_MESSAGE,
   wrongStepMessage,
   type OrderStatus,
@@ -69,53 +72,84 @@ async function refuseGoneProducts(owner: CartOwner) {
 
 // Turns a cart into an order. Only call it inside runInTransaction: stock, order and cart change together or not at
 // all. The cart is read here too, so pressing the button twice can't order the same cart twice.
+// expectedPaise: the total the buyer was shown. If it is different by now, they decide again.
 async function orderCart(
   owner: CartOwner,
-  details: Omit<NewOrder, "items" | "totalPaise">,
+  details: Omit<NewOrder, "items" | "subtotalPaise" | "discounts" | "totalPaise">,
+  expectedPaise: number | undefined,
 ): Promise<Order> {
-  const lines = await cartRepository.findCartLines(owner);
+  const { lines, couponCodes } = await cartRepository.findCart(owner);
   if (lines.length === 0) throw new EmptyCartError(EMPTY_CART_MESSAGE);
 
   const products = await productsRepository.findProductsByIds(lines.map((line) => line.productId));
   const items = buildOrderItems(lines, products);
+  const subtotalPaise = items.reduce((sum, item) => sum + item.lineTotalPaise, 0);
+  const priced = await couponsService.priceCoupons(couponCodes, subtotalPaise);
+  const totalPaise = subtotalPaise - priced.discountPaise;
+  if (expectedPaise !== undefined && expectedPaise !== totalPaise) {
+    throw new PriceChangedError(priceChangedMessage(totalPaise));
+  }
+
   await reduceStock(items);
-  const totalPaise = items.reduce((sum, item) => sum + item.lineTotalPaise, 0);
-  const order = await ordersRepository.createOrder({ ...details, items, totalPaise });
+  await couponsService.claimCoupons(priced.discounts);
+  const order = await ordersRepository.createOrder({
+    ...details,
+    items,
+    subtotalPaise,
+    discounts: priced.discounts.filter(({ amountPaise }) => amountPaise > 0),
+    totalPaise,
+  });
   await cartRepository.clearCart(owner);
   return order;
 }
 
-export async function placeOrder(userId: string, details: DeliveryDetails): Promise<Order> {
+export async function placeOrder(
+  userId: string,
+  details: DeliveryDetails,
+  expectedPaise?: number,
+): Promise<Order> {
   const owner: CartOwner = { type: "user", id: userId };
   await refuseGoneProducts(owner);
   return runInTransaction(() =>
-    orderCart(owner, {
-      ...details,
-      userId,
-      channel: "ONLINE",
-      storeId: null,
-      paymentMethod: "COD",
-      status: "placed",
-    }),
+    orderCart(
+      owner,
+      {
+        ...details,
+        userId,
+        channel: "ONLINE",
+        storeId: null,
+        paymentMethod: "COD",
+        status: "placed",
+      },
+      expectedPaise,
+    ),
   );
 }
 
 // The customer pays at the counter and takes the goods, so the order is already delivered. Ends the walk-in.
-export async function placeStoreOrder(staff: StoreStaff, walkIn: WalkIn): Promise<Order> {
+export async function placeStoreOrder(
+  staff: StoreStaff,
+  walkIn: WalkIn,
+  expectedPaise?: number,
+): Promise<Order> {
   const owner: CartOwner = { type: "walkIn", id: walkIn.id };
   await refuseGoneProducts(owner);
   return runInTransaction(async () => {
-    const order = await orderCart(owner, {
-      userId: staff.id,
-      name: walkIn.name,
-      phone: walkIn.phone,
-      address: null,
-      channel: "STORE",
-      storeId: staff.storeId,
-      walkInId: walkIn.id,
-      paymentMethod: "COUNTER",
-      status: "delivered",
-    });
+    const order = await orderCart(
+      owner,
+      {
+        userId: staff.id,
+        name: walkIn.name,
+        phone: walkIn.phone,
+        address: null,
+        channel: "STORE",
+        storeId: staff.storeId,
+        walkInId: walkIn.id,
+        paymentMethod: "COUNTER",
+        status: "delivered",
+      },
+      expectedPaise,
+    );
     const ended = await walkInsRepository.markWalkInOrdered(walkIn.id, staff.storeId, order.id);
     if (!ended) throw new WalkInRequiredError(WALK_IN_REQUIRED_MESSAGE);
     return order;

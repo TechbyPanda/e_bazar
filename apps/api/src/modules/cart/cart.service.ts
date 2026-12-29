@@ -1,10 +1,16 @@
-import { OutOfStockError, ValidationError } from "#errors/AppError";
+import { EmptyCartError, OutOfStockError, ValidationError } from "#errors/AppError";
+import type { CartDiscount } from "#modules/coupons/coupons.service";
+import * as couponsService from "#modules/coupons/coupons.service";
 import { outOfStockMessage } from "#modules/products/products.constants";
 import type { Product } from "#modules/products/products.repository";
 import * as productsRepository from "#modules/products/products.repository";
 import * as productsService from "#modules/products/products.service";
-import { MAX_QUANTITY_MESSAGE, MAX_QUANTITY_PER_ITEM } from "./cart.constants.ts";
-import type { CartLine, CartOwner } from "./cart.repository.ts";
+import {
+  EMPTY_CART_MESSAGE,
+  MAX_QUANTITY_MESSAGE,
+  MAX_QUANTITY_PER_ITEM,
+} from "./cart.constants.ts";
+import type { CartLine, CartOwner, StoredCart } from "./cart.repository.ts";
 import * as cartRepository from "./cart.repository.ts";
 
 export type CartItem = {
@@ -16,12 +22,17 @@ export type CartItem = {
 export type Cart = {
   items: CartItem[];
   itemCount: number;
+  /** Before discounts. */
+  subtotalPaise: number;
+  discounts: CartDiscount[];
+  discountPaise: number;
+  /** After discounts. */
   totalPaise: number;
 };
 
-// Pure: joins the stored lines with today's products and adds up the totals.
+// Pure: joins the stored lines with today's products and adds them up.
 // LATER: tell the shopper when a product in their cart was removed; for now its line is skipped.
-export function buildCart(lines: CartLine[], products: Product[]): Cart {
+function buildCartItems(lines: CartLine[], products: Product[]) {
   const productsById = new Map(products.map((product) => [product.id, product]));
   const items: CartItem[] = [];
   for (const line of lines) {
@@ -36,7 +47,7 @@ export function buildCart(lines: CartLine[], products: Product[]): Cart {
   return {
     items,
     itemCount: items.reduce((sum, item) => sum + item.quantity, 0),
-    totalPaise: items.reduce((sum, item) => sum + item.lineTotalPaise, 0),
+    subtotalPaise: items.reduce((sum, item) => sum + item.lineTotalPaise, 0),
   };
 }
 
@@ -48,30 +59,30 @@ function assertQuantityAllowed(product: Product, quantity: number) {
 
 // Lines whose product has left the shop (hidden) are taken out for good. Otherwise they would stay in the
 // cart unseen and make checkout fail.
-async function loadCart(owner: CartOwner, lines: CartLine[]): Promise<Cart> {
+async function loadCart(owner: CartOwner, { lines, couponCodes }: StoredCart): Promise<Cart> {
   const products = await productsRepository.findProductsByIds(lines.map((line) => line.productId));
   const inShop = new Set(products.map((product) => product.id));
   const goneIds = lines.map((line) => line.productId).filter((id) => !inShop.has(id));
   if (goneIds.length > 0) await cartRepository.removeCartLines(owner, goneIds);
-  return buildCart(lines, products);
+  const cart = buildCartItems(lines, products);
+  const { discounts, discountPaise } = await couponsService.priceCoupons(
+    couponCodes,
+    cart.subtotalPaise,
+  );
+  return { ...cart, discounts, discountPaise, totalPaise: cart.subtotalPaise - discountPaise };
 }
 
 // Sets one product's quantity, adding the line if it isn't in the cart yet.
-async function setQuantity(
-  owner: CartOwner,
-  product: Product,
-  lines: CartLine[],
-  quantity: number,
-) {
+async function setQuantity(owner: CartOwner, product: Product, cart: StoredCart, quantity: number) {
   assertQuantityAllowed(product, quantity);
-  const others = lines.filter((line) => line.productId !== product.id);
-  const updated = [...others, { productId: product.id, quantity }];
-  await cartRepository.saveCartLines(owner, updated);
-  return loadCart(owner, updated);
+  const others = cart.lines.filter((line) => line.productId !== product.id);
+  const lines = [...others, { productId: product.id, quantity }];
+  await cartRepository.saveCartLines(owner, lines);
+  return loadCart(owner, { ...cart, lines });
 }
 
 export async function getCart(owner: CartOwner): Promise<Cart> {
-  return loadCart(owner, await cartRepository.findCartLines(owner));
+  return loadCart(owner, await cartRepository.findCart(owner));
 }
 
 // Adds to whatever quantity is already in the cart.
@@ -81,9 +92,9 @@ export async function addToCart(
   quantity: number,
 ): Promise<Cart> {
   const product = await productsService.getProduct(productId);
-  const lines = await cartRepository.findCartLines(owner);
-  const current = lines.find((line) => line.productId === productId)?.quantity ?? 0;
-  return setQuantity(owner, product, lines, current + quantity);
+  const cart = await cartRepository.findCart(owner);
+  const current = cart.lines.find((line) => line.productId === productId)?.quantity ?? 0;
+  return setQuantity(owner, product, cart, current + quantity);
 }
 
 export async function updateCartItem(
@@ -92,14 +103,35 @@ export async function updateCartItem(
   quantity: number,
 ): Promise<Cart> {
   const product = await productsService.getProduct(productId);
-  const lines = await cartRepository.findCartLines(owner);
-  return setQuantity(owner, product, lines, quantity);
+  return setQuantity(owner, product, await cartRepository.findCart(owner), quantity);
 }
 
 // Removing a product that isn't in the cart leaves the cart as it is.
 export async function removeFromCart(owner: CartOwner, productId: string): Promise<Cart> {
-  const lines = await cartRepository.findCartLines(owner);
-  const updated = lines.filter((line) => line.productId !== productId);
-  await cartRepository.saveCartLines(owner, updated);
-  return loadCart(owner, updated);
+  const cart = await cartRepository.findCart(owner);
+  const lines = cart.lines.filter((line) => line.productId !== productId);
+  await cartRepository.saveCartLines(owner, lines);
+  return loadCart(owner, { ...cart, lines });
+}
+
+export async function applyCoupon(
+  owner: CartOwner,
+  input: { code: string; replaceMain: boolean },
+): Promise<Cart> {
+  const { items, subtotalPaise } = await getCart(owner);
+  if (items.length === 0) throw new EmptyCartError(EMPTY_CART_MESSAGE);
+  const { couponCodes } = await cartRepository.findCart(owner);
+  const updated = await couponsService.addCouponCode(couponCodes, input, subtotalPaise);
+  await cartRepository.saveCouponCodes(owner, updated);
+  return getCart(owner);
+}
+
+// Removing a coupon that isn't on the cart leaves the cart as it is.
+export async function removeCoupon(owner: CartOwner, code: string): Promise<Cart> {
+  const { couponCodes } = await cartRepository.findCart(owner);
+  await cartRepository.saveCouponCodes(
+    owner,
+    couponCodes.filter((applied) => applied !== code),
+  );
+  return getCart(owner);
 }

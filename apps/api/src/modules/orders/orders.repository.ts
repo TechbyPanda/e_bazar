@@ -10,9 +10,15 @@ export type OrderItem = {
   lineTotalPaise: number;
 };
 
+export type OrderDiscount = { code: string; amountPaise: number };
+
 export type NewOrder = {
   userId: string;
   items: OrderItem[];
+  /** Before discounts. */
+  subtotalPaise: number;
+  discounts: OrderDiscount[];
+  /** After discounts. */
   totalPaise: number;
   name: string;
   phone: string;
@@ -30,9 +36,18 @@ export type Order = Omit<NewOrder, "userId" | "walkInId"> & { id: string; create
 
 type OrderDocument = Omit<
   OrderFields,
-  "items" | "userId" | "address" | "channel" | "storeId" | "walkInId"
+  | "items"
+  | "userId"
+  | "subtotalPaise"
+  | "discounts"
+  | "address"
+  | "channel"
+  | "storeId"
+  | "walkInId"
 > & {
   _id: Types.ObjectId;
+  subtotalPaise?: number | null | undefined;
+  discounts?: OrderDiscount[];
   address?: string | null | undefined;
   channel?: OrderChannel;
   storeId?: Types.ObjectId | null | undefined;
@@ -49,6 +64,9 @@ function toOrder(doc: OrderDocument): Order {
       quantity: item.quantity,
       lineTotalPaise: item.lineTotalPaise,
     })),
+    // Like channel below: older orders don't have these.
+    subtotalPaise: doc.subtotalPaise ?? doc.totalPaise,
+    discounts: (doc.discounts ?? []).map(({ code, amountPaise }) => ({ code, amountPaise })),
     totalPaise: doc.totalPaise,
     name: doc.name,
     phone: doc.phone,

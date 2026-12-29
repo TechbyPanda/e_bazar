@@ -1,3 +1,5 @@
+import { formatPaise } from "#constants/money";
+
 // COD: cash on delivery. COUNTER: paid in the store. LATER: online payment.
 export const PAYMENT_METHODS = ["COD", "COUNTER"] as const;
 // Where an order was placed: by the shopper on the website, or by a store's staff.
@@ -12,7 +14,6 @@ export const ADDRESS_MAX_LENGTH = 300;
 // Indian mobile number, digits only.
 export const PHONE_PATTERN = /^\d{10}$/;
 
-export const EMPTY_CART_MESSAGE = "Your cart is empty";
 export const PRODUCT_GONE_MESSAGE =
   "Something in your cart is no longer sold, so we removed it. Check your order and try again.";
 export const ORDER_NOT_FOUND_MESSAGE = "Order not found";
@@ -20,4 +21,9 @@ export const ORDER_NOT_FOUND_MESSAGE = "Order not found";
 // Shown to the admin, e.g. when the order was already moved in another tab.
 export function wrongStepMessage(status: OrderStatus) {
   return `This order is ${status}, so it can't take this step. Reload the page to see it as it is now.`;
+}
+
+// A coupon ran out or a price changed after the shopper opened the page.
+export function priceChangedMessage(totalPaise: number) {
+  return `The total is now ${formatPaise(totalPaise)}. Check your order and try again.`;
 }

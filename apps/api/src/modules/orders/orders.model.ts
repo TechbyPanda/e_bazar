@@ -13,11 +13,24 @@ const orderItemSchema = new Schema(
   { _id: false },
 );
 
+// Copied too: the coupon may change or go later.
+const orderDiscountSchema = new Schema(
+  {
+    code: { type: String, required: true },
+    amountPaise: { type: Number, required: true },
+  },
+  { _id: false },
+);
+
 const orderSchema = new Schema(
   {
     // Who placed it: the shopper, or the store's login.
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     items: { type: [orderItemSchema], required: true },
+    // Missing on orders from before coupons existed, which had no discount.
+    subtotalPaise: { type: Number },
+    discounts: { type: [orderDiscountSchema], default: [] },
+    // After discounts. This is what the sales reports add up.
     totalPaise: { type: Number, required: true },
     name: { type: String, required: true },
     phone: { type: String, required: true },

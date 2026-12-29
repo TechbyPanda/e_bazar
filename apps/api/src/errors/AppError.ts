@@ -89,3 +89,24 @@ export class WalkInRequiredError extends AppError {
     this.name = "WalkInRequiredError";
   }
 }
+
+export class CouponInvalidError extends AppError {
+  constructor(message: string) {
+    super(409, ERROR_CODES.COUPON_INVALID, message);
+    this.name = "CouponInvalidError";
+  }
+}
+
+export class CouponNotCombinableError extends AppError {
+  constructor(message: string) {
+    super(409, ERROR_CODES.COUPON_NOT_COMBINABLE, message);
+    this.name = "CouponNotCombinableError";
+  }
+}
+
+export class PriceChangedError extends AppError {
+  constructor(message: string) {
+    super(409, ERROR_CODES.PRICE_CHANGED, message);
+    this.name = "PriceChangedError";
+  }
+}

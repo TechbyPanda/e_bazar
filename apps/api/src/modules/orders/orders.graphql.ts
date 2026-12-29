@@ -7,7 +7,11 @@ import { USE_STORE_ORDER_MESSAGE } from "#modules/walkIns/walkIns.constants";
 import { requireStoreStaff, requireWalkIn } from "#modules/walkIns/walkIns.service";
 import type { Order } from "./orders.repository.ts";
 import * as ordersService from "./orders.service.ts";
-import { orderIdArgsSchema, placeOrderArgsSchema } from "./orders.validator.ts";
+import {
+  orderIdArgsSchema,
+  placeOrderArgsSchema,
+  placeStoreOrderArgsSchema,
+} from "./orders.validator.ts";
 
 export const typeDefs = /* GraphQL */ `
   enum OrderStatus {
@@ -30,9 +34,18 @@ export const typeDefs = /* GraphQL */ `
     lineTotalPaise: Int!
   }
 
+  type OrderDiscount {
+    code: String!
+    amountPaise: Int!
+  }
+
   type Order {
     id: ID!
     items: [OrderItem!]!
+    "Before discounts."
+    subtotalPaise: Int!
+    discounts: [OrderDiscount!]!
+    "After discounts."
     totalPaise: Int!
     name: String!
     phone: String!
@@ -71,10 +84,10 @@ export const typeDefs = /* GraphQL */ `
   }
 
   extend type Mutation {
-    "Orders everything in the cart: checks and reduces stock, saves the order, empties the cart."
-    placeOrder(input: PlaceOrderInput!): Order!
+    "Orders everything in the cart: checks and reduces stock, uses the coupons, saves the order, empties the cart. expectedPaise: the total the shopper was shown; if it changed since, nothing is ordered (PRICE_CHANGED)."
+    placeOrder(input: PlaceOrderInput!, expectedPaise: Int): Order!
     "Store staff only. Orders the cart of the walk-in in the Walk-In-Id header, paid at the counter, and ends the walk-in."
-    placeStoreOrder: Order!
+    placeStoreOrder(expectedPaise: Int): Order!
   }
 `;
 
@@ -108,13 +121,14 @@ export const resolvers = {
     placeOrder: async (_parent: unknown, args: unknown, context: GraphqlContext) => {
       const user = requireUser(context.user);
       if (user.role === "STORE_STAFF") throw new ForbiddenError(USE_STORE_ORDER_MESSAGE);
-      const { input } = parseArgs(placeOrderArgsSchema, args);
-      return toGraphqlOrder(await ordersService.placeOrder(user.id, input));
+      const { input, expectedPaise } = parseArgs(placeOrderArgsSchema, args);
+      return toGraphqlOrder(await ordersService.placeOrder(user.id, input, expectedPaise));
     },
-    placeStoreOrder: async (_parent: unknown, _args: unknown, context: GraphqlContext) => {
+    placeStoreOrder: async (_parent: unknown, args: unknown, context: GraphqlContext) => {
       const staff = requireStoreStaff(context.user);
       const walkIn = await requireWalkIn(staff, context.walkInId);
-      return toGraphqlOrder(await ordersService.placeStoreOrder(staff, walkIn));
+      const { expectedPaise } = parseArgs(placeStoreOrderArgsSchema, args);
+      return toGraphqlOrder(await ordersService.placeStoreOrder(staff, walkIn, expectedPaise));
     },
   },
 };
