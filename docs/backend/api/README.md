@@ -32,42 +32,43 @@ Every error, from any endpoint, has the same shape:
 - `message`: for people; may change wording.
 - `details`: per-field problems (`[{ "field": "...", "message": "..." }]`) for validation errors, else `[]`.
 
-| Status | Code                    | When                                                                                         | Message                                                       |
-| ------ | ----------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| 400    | `VALIDATION_ERROR`      | Query or path has a bad value, or the query an unknown parameter; `details` lists each field | `Invalid query` / `Invalid path parameters`                   |
-| 400    | `INVALID_JSON`          | Body is not valid JSON                                                                       | `Request body is not valid JSON`                              |
-| 401    | `UNAUTHENTICATED`       | (GraphQL) The operation needs a signed-in user                                               | `Sign in required`                                            |
-| 403    | `FORBIDDEN`             | (GraphQL) The operation is only for another role                                             | `Only an admin can do this`                                   |
-| 401    | `INVALID_CREDENTIALS`   | (GraphQL) `signIn`: no account with this email, or a wrong password                          | `Wrong email or password`                                     |
-| 403    | `ACCOUNT_DISABLED`      | (GraphQL) `signIn`: the right password, but the admin turned this account off                | `This account is turned off. Ask the shop's admin.`           |
-| 409    | `EMAIL_TAKEN`           | (GraphQL) `signUp`: the email has an account                                                 | `An account with this email already exists`                   |
-| 404    | `NOT_FOUND`             | No route matches the method and path; or the resource doesn't exist                          | `Route <METHOD> <path> not found` / e.g. `Product not found`  |
-| 413    | `PAYLOAD_TOO_LARGE`     | Body is over 100 KB                                                                          | `Request body is too large`                                   |
-| 409    | `OUT_OF_STOCK`          | (GraphQL) Cart or order quantity above the stock                                             | e.g. `Only 2 left of Tote`                                    |
-| 409    | `WALK_IN_REQUIRED`      | (GraphQL) Store staff use the cart without an open walk-in of their store                    | `Add or choose a walk-in customer first`                      |
-| 409    | `COUPON_INVALID`        | (GraphQL) The coupon can't be used; the message says why                                     | `This coupon has expired`                                     |
-| 409    | `COUPON_NOT_COMBINABLE` | (GraphQL) The cart already has a main coupon                                                 | `Only one main coupon fits on an order. Use B instead of A?`  |
-| 409    | `PRICE_CHANGED`         | (GraphQL) The total changed since the buyer saw it                                           | `The total is now ₹1,000.00. Check your order and try again.` |
-| 400    | `EMPTY_CART`            | (GraphQL) Place order with an empty cart                                                     | `Your cart is empty`                                          |
-| 500    | `INTERNAL_ERROR`        | Anything unexpected; the real error is only logged                                           | `Something went wrong`                                        |
-| 503    | `NOT_READY`             | The database is not reachable (from `/ready`)                                                | `Database is not reachable`                                   |
+| Status | Code                    | When                                                                                         | Message                                                               |
+| ------ | ----------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| 400    | `VALIDATION_ERROR`      | Query or path has a bad value, or the query an unknown parameter; `details` lists each field | `Invalid query` / `Invalid path parameters`                           |
+| 400    | `INVALID_JSON`          | Body is not valid JSON                                                                       | `Request body is not valid JSON`                                      |
+| 401    | `UNAUTHENTICATED`       | (GraphQL) The operation needs a signed-in user                                               | `Sign in required`                                                    |
+| 403    | `FORBIDDEN`             | (GraphQL) The operation is only for another role                                             | `Only an admin can do this`                                           |
+| 401    | `INVALID_CREDENTIALS`   | (GraphQL) `signIn`: no account with this email, or a wrong password                          | `Wrong email or password`                                             |
+| 403    | `ACCOUNT_DISABLED`      | (GraphQL) `signIn`: the right password, but the admin turned this account off                | `This account is turned off. Ask the shop's admin.`                   |
+| 409    | `EMAIL_TAKEN`           | (GraphQL) `signUp`: the email has an account                                                 | `An account with this email already exists`                           |
+| 404    | `NOT_FOUND`             | No route matches the method and path; or the resource doesn't exist                          | `Route <METHOD> <path> not found` / e.g. `Product not found`          |
+| 413    | `PAYLOAD_TOO_LARGE`     | Body is over 100 KB                                                                          | `Request body is too large`                                           |
+| 409    | `OUT_OF_STOCK`          | (GraphQL) Cart or order quantity above the stock                                             | e.g. `Only 2 left of Tote`                                            |
+| 409    | `WALK_IN_REQUIRED`      | (GraphQL) Store staff use the cart without an open walk-in of their store                    | `Add or choose a walk-in customer first`                              |
+| 409    | `COUPON_INVALID`        | (GraphQL) The coupon can't be used; the message says why                                     | `This coupon has expired`                                             |
+| 409    | `COUPON_NOT_COMBINABLE` | (GraphQL) The cart already has a main coupon                                                 | `Only one main coupon fits on an order. Use B instead of A?`          |
+| 409    | `GIFT_CARD_INVALID`     | (GraphQL) The gift card can't be used; the message says why                                  | `This gift card has no money left`                                    |
+| 409    | `PRICE_CHANGED`         | (GraphQL) The amount to pay changed since the buyer saw it                                   | `The amount to pay is now ₹1,000.00. Check your order and try again.` |
+| 400    | `EMPTY_CART`            | (GraphQL) Place order with an empty cart                                                     | `Your cart is empty`                                                  |
+| 500    | `INTERNAL_ERROR`        | Anything unexpected; the real error is only logged                                           | `Something went wrong`                                                |
+| 503    | `NOT_READY`             | The database is not reachable (from `/ready`)                                                | `Database is not reachable`                                           |
 
 The body is parsed before routing, so a broken or oversized body gets 400 / 413 on any path, even one that
 doesn't exist.
 
 ## Endpoints
 
-| Method | Path                   | Purpose                                                                                                                                               | Auth        | Docs                                                  |
-| ------ | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------- |
-| GET    | `/health`              | Liveness: the process is up                                                                                                                           | public      | [health.md](health.md#get-health)                     |
-| GET    | `/ready`               | Readiness: MongoDB is connected                                                                                                                       | public      | [health.md](health.md#get-ready)                      |
-| GET    | `/api/v1/products`     | Newest products, paged (`page`; `limit` default 20, max 50)                                                                                           | public      | [products.md](products.md#get-apiv1products)          |
-| GET    | `/api/v1/products/:id` | One product; 404 when unknown                                                                                                                         | public      | [products.md](products.md#get-apiv1productsid)        |
-| POST   | `/graphql`             | GraphQL: `productPage` (with `search`), `product(id)`, `products` (deprecated); `GET ?query=` too                                                     | public      | [graphql.md](graphql.md#post-graphql)                 |
-| POST   | `/graphql`             | Accounts: `signUp`, `signIn`, `signOut`, `me`                                                                                                         | public      | [auth.md](auth.md)                                    |
-| POST   | `/graphql`             | Cart, checkout, orders: `cart`, `order(id)`, `myOrders`, `addToCart`, `updateCartItem`, `removeFromCart`, `applyCoupon`, `removeCoupon`, `placeOrder` | signed in   | [cart-orders.md](cart-orders.md)                      |
-| POST   | `/graphql`             | Walk-ins: `walkIns`, `openWalkIn`, `closeWalkIn`, `placeStoreOrder`                                                                                   | store staff | [cart-orders.md](cart-orders.md#walk-ins-store-staff) |
-| POST   | `/graphql`             | Admin: products and stock, orders, coupons, customers, stores, summary                                                                                | admin       | [admin.md](admin.md)                                  |
+| Method | Path                   | Purpose                                                                                                                                                                                  | Auth        | Docs                                                  |
+| ------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------- |
+| GET    | `/health`              | Liveness: the process is up                                                                                                                                                              | public      | [health.md](health.md#get-health)                     |
+| GET    | `/ready`               | Readiness: MongoDB is connected                                                                                                                                                          | public      | [health.md](health.md#get-ready)                      |
+| GET    | `/api/v1/products`     | Newest products, paged (`page`; `limit` default 20, max 50)                                                                                                                              | public      | [products.md](products.md#get-apiv1products)          |
+| GET    | `/api/v1/products/:id` | One product; 404 when unknown                                                                                                                                                            | public      | [products.md](products.md#get-apiv1productsid)        |
+| POST   | `/graphql`             | GraphQL: `productPage` (with `search`), `product(id)`, `products` (deprecated); `GET ?query=` too                                                                                        | public      | [graphql.md](graphql.md#post-graphql)                 |
+| POST   | `/graphql`             | Accounts: `signUp`, `signIn`, `signOut`, `me`                                                                                                                                            | public      | [auth.md](auth.md)                                    |
+| POST   | `/graphql`             | Cart, checkout, orders: `cart`, `order(id)`, `myOrders`, `addToCart`, `updateCartItem`, `removeFromCart`, `applyCoupon`, `removeCoupon`, `applyGiftCard`, `removeGiftCard`, `placeOrder` | signed in   | [cart-orders.md](cart-orders.md)                      |
+| POST   | `/graphql`             | Walk-ins: `walkIns`, `openWalkIn`, `closeWalkIn`, `placeStoreOrder`                                                                                                                      | store staff | [cart-orders.md](cart-orders.md#walk-ins-store-staff) |
+| POST   | `/graphql`             | Admin: products and stock, orders, coupons, gift cards, customers, stores, summary                                                                                                       | admin       | [admin.md](admin.md)                                  |
 
 Adding a resource: create `<resource>.md` (format in
 [`.claude/skills/DOCUMENTING.md`](../../../.claude/skills/DOCUMENTING.md)) and add its rows here.

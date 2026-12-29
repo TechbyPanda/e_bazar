@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { ROUTES } from "@/constants/routes";
 import { ADMIN_LABELS } from "@/features/admin/admin.constants";
 import { COUPON_LABELS } from "@/features/discounts/discounts.constants";
+import { GIFT_CARD_LABELS } from "@/features/giftCards/giftCards.constants";
 import styles from "./AdminNav.module.css";
 
 const LINKS: { href: string; label: string }[] = [
@@ -12,6 +13,7 @@ const LINKS: { href: string; label: string }[] = [
   { href: ROUTES.adminProducts, label: ADMIN_LABELS.products },
   { href: ROUTES.adminOrders, label: ADMIN_LABELS.orders },
   { href: ROUTES.adminCoupons, label: COUPON_LABELS.title },
+  { href: ROUTES.adminGiftCards, label: GIFT_CARD_LABELS.title },
   { href: ROUTES.adminCustomers, label: ADMIN_LABELS.customers },
   { href: ROUTES.adminStores, label: ADMIN_LABELS.stores },
 ];

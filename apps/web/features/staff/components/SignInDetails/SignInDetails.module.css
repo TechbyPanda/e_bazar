@@ -23,10 +23,3 @@
   overflow-wrap: anywhere;
   font-weight: var(--font-weight-medium);
 }
-
-.copy {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}

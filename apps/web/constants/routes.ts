@@ -16,6 +16,8 @@ export const ROUTES = {
   adminNewCoupon: "/admin/coupons/new",
   adminCustomers: "/admin/customers",
   adminNewCustomer: "/admin/customers/new",
+  adminGiftCards: "/admin/gift-cards",
+  adminNewGiftCard: "/admin/gift-cards/new",
   adminOrders: "/admin/orders",
   adminProducts: "/admin/products",
   adminStores: "/admin/stores",

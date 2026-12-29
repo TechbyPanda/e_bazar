@@ -15,6 +15,7 @@ const INITIAL_STATE: PlaceOrderState = { error: null, details: null };
 
 type CheckoutFormProps = {
   customer: SavedCustomer;
+  /** What is left to pay, after coupons and gift cards. */
   expectedPaise: number;
 };
 
@@ -65,7 +66,10 @@ export function CheckoutForm({ customer, expectedPaise }: CheckoutFormProps) {
         />
       </label>
       <p className={styles.payment}>
-        {CHECKOUT_LABELS.payment}: <strong>{CHECKOUT_LABELS.cashOnDelivery}</strong>
+        {CHECKOUT_LABELS.payment}:{" "}
+        <strong>
+          {expectedPaise === 0 ? CHECKOUT_LABELS.giftCard : CHECKOUT_LABELS.cashOnDelivery}
+        </strong>
       </p>
       {state.error && (
         <p role="alert" className={styles.error}>

@@ -8,7 +8,7 @@ shortcuts: [later.md](../later.md). API details: [backend/api/](../backend/api/R
 the `plan-feature` skill. When it ships, its outcomes and decisions are summarised here, its shortcuts go to
 `later.md`, and the spec is deleted. Specs for M8–M13 can still be read with
 `git show 6100cbc:docs/features/<file>` (e.g. `m12-products-detail-pagination.md`); M14's spec was never
-committed, so this page is its only record. M15's: `git show 3bc0873:docs/features/m15-auth.md`; M16's: the same with `m16-admin-dashboard.md`. M22's: `git show 21f18d4:docs/features/m22-stores-and-staff.md`. M27's: `git show 025e4cb:docs/features/m27-admin-accounts.md`.
+committed, so this page is its only record. M15's: `git show 3bc0873:docs/features/m15-auth.md`; M16's: the same with `m16-admin-dashboard.md`. M22's: `git show 21f18d4:docs/features/m22-stores-and-staff.md`. M27's: `git show 025e4cb:docs/features/m27-admin-accounts.md`. M23's: `git show 3dd5b6f:docs/features/m23-discounts-and-gift-cards.md`.
 
 ## At a glance
 
@@ -27,6 +27,7 @@ committed, so this page is its only record. M15's: `git show 3bc0873:docs/featur
 | M16   | Admin dashboard                        | `/admin`: numbers, products and stock, orders, customers; only for the admin                                      |
 | M20   | Access and refresh tokens              | Signing in lasts while you keep visiting; a stolen, reused refresh token ends the sign-in                         |
 | M22   | Stores, walk-ins, analytics            | Staff sell to walk-in customers; orders split into online and each store; `/analytics`; a demo shop from the seed |
+| M23   | Coupons and gift cards                 | One main and three extra coupons per order, gift cards spent in parts, admin pages for both                       |
 | M27   | Admin adds customers, resets passwords | For people who can't sign up or forgot their password; sign-in details shown once, with copy                      |
 | M28   | Change your own password               | `/profile/password`; signs out the other devices                                                                  |
 
@@ -232,6 +233,22 @@ Reference: [API](../backend/api/auth.md), [web](../frontend/README.md#accounts-f
 
 Reference: [walk-ins](../backend/api/cart-orders.md#walk-ins-store-staff), [admin and reports](../backend/api/admin.md),
 [web](../frontend/README.md#store-staff-featureswalkins-appwalk-ins).
+
+## M23 — Coupons and gift cards
+
+- **What works:** the admin makes coupons and gift cards. Shoppers, and store staff for a walk-in, type either in one box in the
+  cart and see every amount taken off.
+- **Coupons:** one main plus up to three extra, in a fixed order, at most 50% together. A second main coupon offers to replace the
+  first. One that stopped working stays in the cart with the reason.
+- **A gift card is money:** it pays after the coupons, has no 50% limit, counts as sales, and keeps what isn't spent. A card made
+  for one customer works only in their account.
+- **Limited uses and balances can't be overspent:** both change in the order's transaction, with one conditional update.
+- **No surprise price:** the order carries the amount the buyer saw. If it changed, nothing is ordered and they decide again.
+- **Gift card codes** are random, shown once and stored as a hash. A lost code can't be looked up: turn the card off and make a new
+  one.
+
+Reference: [cart and orders API](../backend/api/cart-orders.md#coupons), [admin API](../backend/api/admin.md),
+[web](../frontend/README.md#coupons-and-gift-cards-featuresdiscounts-featuresgiftcards).
 
 ## M27 — The admin adds customers and resets passwords
 

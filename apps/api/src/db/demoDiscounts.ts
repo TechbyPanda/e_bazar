@@ -35,3 +35,14 @@ export function buildDemoCoupons(now: Date): DemoCoupon[] {
     { code: "FIRST100", kind: "EXTRA", amountPaise: 100_00, maxUses: 100, usedCount: 100 },
   ];
 }
+
+/** Their codes are public, because this is only a demo: real codes are random and shown once. */
+export const DEMO_GIFT_CARDS = [
+  { _id: "00000000000000000000f001", code: "DEMO-GIFT-CARD-0500", amountPaise: 500_00 },
+  {
+    _id: "00000000000000000000f002",
+    code: "ASHA-GIFT-CARD-0100",
+    amountPaise: 100_00,
+    customerEmail: "asha@example.com",
+  },
+];

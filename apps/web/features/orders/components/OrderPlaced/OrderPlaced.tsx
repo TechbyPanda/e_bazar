@@ -33,7 +33,11 @@ export function OrderPlaced({ order }: OrderPlacedProps) {
           {order.name} · {order.phone}
         </p>
         {order.address && <p className={styles.address}>{order.address}</p>}
-        <p className={styles.muted}>{ORDER_LABELS.payment[order.paymentMethod]}</p>
+        <p className={styles.muted}>
+          {order.payablePaise === 0
+            ? ORDER_LABELS.paidWithGiftCard
+            : ORDER_LABELS.payment[order.paymentMethod]}
+        </p>
       </div>
       <Link href={isStoreSale ? ROUTES.walkIns : ROUTES.home} className={styles.action}>
         {isStoreSale ? ORDER_LABELS.nextCustomer : ORDER_LABELS.continueShopping}

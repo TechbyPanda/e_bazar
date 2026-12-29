@@ -11,6 +11,7 @@ export const CHECKOUT_LABELS = {
   address: "Delivery address",
   payment: "Payment",
   cashOnDelivery: "Cash on delivery",
+  giftCard: "Gift card, nothing left to pay",
   placeOrder: "Place order",
   placing: "Placing order…",
 } as const;

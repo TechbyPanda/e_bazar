@@ -17,7 +17,9 @@ import type {
   DiscountBoxState,
   RemoveDiscountState,
 } from "@/features/discounts/discounts.types";
+import { COUPON_CODE_MAX_LENGTH } from "@/features/discounts/discounts.constants";
 import { parseCouponForm } from "@/features/discounts/utils/parseCouponForm";
+import { applyGiftCard, removeGiftCard } from "@/features/giftCards/giftCards.service";
 import { redirectIfNoWalkIn } from "@/features/walkIns/utils/redirectIfNoWalkIn";
 import { GraphqlRequestError } from "@/lib/graphql";
 import { toErrorMessage } from "@/lib/toErrorMessage";
@@ -27,8 +29,11 @@ export async function applyCodeAction(
   formData: FormData,
 ): Promise<DiscountBoxState> {
   const code = String(formData.get("code")).trim().toUpperCase();
+  // One box for both: a gift card's code is longer than any coupon's, even when a character is missing.
+  const isGiftCard = code.replace(/[\s-]/g, "").length > COUPON_CODE_MAX_LENGTH;
   try {
-    await applyCoupon(code, formData.get("replaceMain") === "true");
+    if (isGiftCard) await applyGiftCard(code);
+    else await applyCoupon(code, formData.get("replaceMain") === "true");
   } catch (error) {
     redirectIfSignedOut(error, ROUTES.cart);
     redirectIfNoWalkIn(error, ROUTES.cart);
@@ -39,12 +44,14 @@ export async function applyCodeAction(
   return { error: null, code: "", replaces: false };
 }
 
-export async function removeCouponAction(
-  code: string,
+// What to remove is bound by the page: a coupon by its code, a gift card by its id.
+export async function removeDiscountAction(
+  target: { couponCode: string } | { giftCardId: string },
   _previous: RemoveDiscountState,
 ): Promise<RemoveDiscountState> {
   try {
-    await removeCoupon(code);
+    if ("couponCode" in target) await removeCoupon(target.couponCode);
+    else await removeGiftCard(target.giftCardId);
   } catch (error) {
     redirectIfSignedOut(error, ROUTES.cart);
     redirectIfNoWalkIn(error, ROUTES.cart);

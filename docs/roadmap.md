@@ -43,9 +43,9 @@ Status: `done` · `next` · `planned` · `later`
 | M18 | Search and categories                      | Buyers search products (M18a, done) and filter them by category (later)                                           | later  |
 | M19 | Orders per seller, reviews, admin, payouts | Seller order management, ratings, moderation, payouts                                                             | later  |
 | M20 | Access and refresh tokens                  | 15-minute access token, refresh token stored hashed and replaced on every use                                     | done   |
-| M21 | Invoices, worker and CSV export            | Invoice as PDF and by email through a Redis worker; admin exports orders as CSV                                   | later  |
+| M21 | Invoices, worker and CSV export            | Invoice as PDF and by email through a Redis worker; admin exports orders as CSV                                   | next   |
 | M22 | Stores, walk-ins, analytics role           | Staff sell to walk-in customers; orders split into online and store; sales dashboard                              | done   |
-| M23 | Coupons and gift cards                     | One main and several extra coupons per order; gift cards for one user or anyone                                   | next   |
+| M23 | Coupons and gift cards                     | One main and several extra coupons per order; gift cards for one user or anyone                                   | done   |
 | M24 | Online payments                            | Demo gateway, Razorpay and Stripe in test mode, next to cash on delivery                                          | later  |
 | M25 | Simpler code, more hooks                   | Toasts, sliding tab line, instant cart quantity; a readability review against official guides                     | later  |
 | M26 | Security lab                               | Attack a local, separate practice app, fix each hole, then close the shop's real gaps                             | later  |
@@ -106,3 +106,4 @@ hooks) is added once the API and web both run.
 - 2026-12-29 — M27 done: the admin adds customers and resets passwords. M23 (coupons and gift cards) is next.
 - 2026-12-29 — Planned M28 (change your own password), built before M23.
 - 2026-12-29 — M28 done: change your own password. M23 (coupons and gift cards) is next.
+- 2026-12-29 — M23 done: coupons and gift cards. M21 (invoices, worker, CSV export) is next.

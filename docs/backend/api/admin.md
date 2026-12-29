@@ -2,7 +2,7 @@
 
 GraphQL only (`POST /graphql`). Every operation here needs an admin (`Authorization: Bearer <token>`, see
 [auth.md](auth.md)): a guest gets `UNAUTHENTICATED`, every other role `FORBIDDEN` (except `salesReport`). Code: `modules/products/products.admin.graphql.ts`,
-`modules/orders/orders.admin.graphql.ts`, `modules/coupons/`, `modules/stores/`, `modules/accounts/`, `modules/admin/`.
+`modules/orders/orders.admin.graphql.ts`, `modules/coupons/`, `modules/giftCards/`, `modules/stores/`, `modules/accounts/`, `modules/admin/`.
 
 ## Queries
 
@@ -15,6 +15,7 @@ GraphQL only (`POST /graphql`). Every operation here needs an admin (`Authorizat
 | `adminCustomers` | `page`, `limit`                                 | A page of customers with `orderCount`; never a password hash                                                                                                   |
 | `stores`         | none                                            | Every store by name: `isActive`, the `email` its staff sign in with and that account's `loginId`                                                               |
 | `coupons`        | none                                            | Every coupon, newest first, with `usedCount`                                                                                                                   |
+| `giftCards`      | none                                            | Every gift card, newest first: `last4`, what is left, whose it is. Never the code                                                                              |
 | `analyticsUsers` | none                                            | The accounts with the analytics role                                                                                                                           |
 | `salesReport`    | `days`: 7, 30 (default) or 90                   | Also for the `ANALYTICS` role. Total, orders, average; sales per day, per place (online and each store) and the 5 products with the most units sold            |
 
@@ -33,6 +34,8 @@ Paging is the same as `productPage`: `page` from 1, `limit` 1–50 (default 20).
 | `setStoreActive`      | `id`, `isActive`                                            | `false` signs the store out at once and refuses its login (`ACCOUNT_DISABLED`); its orders stay                                                                                                        |
 | `createCoupon`        | `input: { code, kind, percent or amountPaise, … }`          | code 3–12 letters or digits, saved in capitals, new; `kind`: `MAIN` or `EXTRA`; percent 1–50; optional `maxDiscountPaise` (only with percent), `minOrderPaise`, `startsAt`, `endsAt`, `maxUses`        |
 | `setCouponActive`     | `id`, `isActive`                                            | A coupon that is off stops working in open carts too; past orders keep their discount                                                                                                                  |
+| `createGiftCard`      | `input: { amountPaise, customerEmail, expiresAt }`          | ₹1 to ₹10,000; the email must be a customer's. Answers the `code` this once                                                                                                                            |
+| `setGiftCardActive`   | `id`, `isActive`                                            | A card that is off can't pay; its money stays on it                                                                                                                                                    |
 | `createAnalyticsUser` | the same `input`                                            | An account with the role `ANALYTICS`                                                                                                                                                                   |
 | `createCustomer`      | `input: { name, email, password }`                          | A customer account, with the same rules as `signUp`; signs nobody in. `EMAIL_TAKEN`                                                                                                                    |
 | `setUserPassword`     | `id`, `password`                                            | A new password (8–128 characters) for a customer, store login or analytics account. Ends its sign-ins: a page that is open works for up to 15 minutes more. `NOT_FOUND` for an unknown id or an admin  |

@@ -28,7 +28,7 @@ export function StoreCheckout({
       <p className={styles.person}>
         {walkIn.name} · {walkIn.phone}
       </p>
-      <p>{LABELS.payment}</p>
+      <p>{expectedPaise === 0 ? LABELS.paidWithGiftCard : LABELS.payment}</p>
       <FormError message={state.error} />
       <SubmitButton
         label={LABELS.complete}

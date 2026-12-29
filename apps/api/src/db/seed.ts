@@ -7,6 +7,8 @@ import { DB_SERVER_SELECTION_TIMEOUT_MS } from "#constants/server";
 import { CouponModel } from "#modules/coupons/coupons.model";
 import { hashPassword } from "#modules/auth/password";
 import { CartModel } from "#modules/cart/cart.model";
+import { hashGiftCardCode, normalizeGiftCardCode } from "#modules/giftCards/giftCardCode";
+import { GiftCardEntryModel, GiftCardModel } from "#modules/giftCards/giftCards.model";
 import { OrderModel } from "#modules/orders/orders.model";
 import { ProductModel } from "#modules/products/products.model";
 import { StoreModel } from "#modules/stores/stores.model";
@@ -20,7 +22,7 @@ import {
   DEMO_STORES,
   DEMO_WALK_INS,
 } from "./demoAccounts.ts";
-import { buildDemoCoupons, DEMO_ORDER_COUPON } from "./demoDiscounts.ts";
+import { buildDemoCoupons, DEMO_GIFT_CARDS, DEMO_ORDER_COUPON } from "./demoDiscounts.ts";
 import { buildDemoOrders } from "./demoOrders.ts";
 import { SAMPLE_PRODUCTS } from "./sampleProducts.ts";
 
@@ -77,6 +79,23 @@ async function seedCoupons(orders: Awaited<ReturnType<typeof seedOrders>>) {
   await CouponModel.insertMany(coupons);
 }
 
+// The demo cards are full again. Cards you made yourself stay.
+async function seedGiftCards() {
+  const ids = DEMO_GIFT_CARDS.map(({ _id }) => _id);
+  await GiftCardEntryModel.deleteMany({ giftCardId: { $in: ids } });
+  await GiftCardModel.deleteMany({ _id: { $in: ids } });
+  await GiftCardModel.insertMany(
+    DEMO_GIFT_CARDS.map(({ _id, code, amountPaise, customerEmail }) => ({
+      _id,
+      codeHash: hashGiftCardCode(normalizeGiftCardCode(code)),
+      last4: code.slice(-4),
+      amountPaise,
+      balancePaise: amountPaise,
+      userId: DEMO_CUSTOMERS.find(({ email }) => email === customerEmail)?._id,
+    })),
+  );
+}
+
 async function seed() {
   if (env.NODE_ENV === "production") {
     console.error("Refusing to seed: NODE_ENV is production");
@@ -100,8 +119,12 @@ async function seed() {
     const products = await seedProducts();
     const orders = await seedOrders(products);
     await seedCoupons(orders);
+    await seedGiftCards();
     console.info(`Seeded ${products.length} products and ${orders.length} orders.`);
     console.info("Coupons to try: WELCOME10 or FESTIVE20, together with EXTRA5 and SAVE50.");
+    console.info(
+      `Gift cards: ${DEMO_GIFT_CARDS.map(({ code }) => code).join(" (anyone), ")} (asha only)`,
+    );
     console.info(`Sign in with password ${DEMO_PASSWORD}:`);
     const emails = (accounts: { email: string }[]) => accounts.map(({ email }) => email).join(", ");
     console.info(`  Admin and analytics: ${emails(DEMO_OFFICE)}`);

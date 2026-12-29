@@ -10,6 +10,7 @@ export const ORDER_LABELS = {
   orderId: "Order id",
   deliverTo: "Delivering to",
   payment: { COD: "Payment: Cash on delivery", COUNTER: "Payment: Paid in the store" },
+  paidWithGiftCard: "Payment: Paid with gift card",
   saleTitle: "Sale completed",
   customer: "Customer",
   nextCustomer: "Next customer",

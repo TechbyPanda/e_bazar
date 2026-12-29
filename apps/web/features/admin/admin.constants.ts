@@ -75,6 +75,7 @@ export const ADMIN_ORDER_LABELS = {
   customer: "Customer",
   items: "Items",
   total: "Total",
+  afterGiftCard: (price: string) => `${price} after gift card`,
   status: "Status",
   nextStep: "Next step",
   advance: { shipped: "Mark as shipped", delivered: "Mark as delivered" },

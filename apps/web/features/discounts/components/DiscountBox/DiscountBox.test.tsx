@@ -14,7 +14,7 @@ it("offers to replace the main coupon, and sends the refused code again", async 
   const user = userEvent.setup();
   render(<DiscountBox />);
 
-  await user.type(screen.getByLabelText("Coupon code"), "LESS300");
+  await user.type(screen.getByLabelText("Coupon or gift card"), "LESS300");
   await user.click(screen.getByRole("button", { name: "Apply" }));
   expect((await screen.findByRole("alert")).textContent).toBe("Only one main coupon fits.");
   await user.click(screen.getByRole("button", { name: "Use LESS300 instead" }));

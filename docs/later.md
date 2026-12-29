@@ -63,8 +63,9 @@ When an item is done, delete its line.
 
 - **Before the site is public:** limit wrong codes per account, so nobody can guess them (`cart.service.ts`).
 - Coupons once per customer, for one product or category, or applied automatically.
-- Pages for the admin's coupon list, once there are hundreds.
-- Give a coupon back when an order is cancelled (orders can't be cancelled yet).
+- Pages for the admin's coupon and gift card lists, once there are hundreds.
+- Selling gift cards, sending them by email, topping them up; a page with a card's payments (`giftcardentries` has them).
+- Give a coupon's use and a gift card's money back when an order is cancelled (orders can't be cancelled yet).
 - A very popular limited coupon makes orders wait for each other, because each one updates the same document.
 
 ## Cart, checkout and orders (from M14)

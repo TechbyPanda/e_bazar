@@ -2,7 +2,7 @@ import type { Cart } from "@/features/cart/cart.types";
 import { postGraphql } from "@/lib/graphql";
 
 const CART_FIELDS =
-  "itemCount subtotalPaise totalPaise discounts { code amountPaise problem } items { quantity lineTotalPaise product { id name pricePaise imageUrl stock } }";
+  "itemCount subtotalPaise totalPaise payablePaise giftCards { id last4 amountPaise problem } discounts { code amountPaise problem } items { quantity lineTotalPaise product { id name pricePaise imageUrl stock } }";
 
 const CART_QUERY = `query Cart { cart { ${CART_FIELDS} } }`;
 const ADD_TO_CART_MUTATION = `mutation AddToCart($productId: ID!) { addToCart(productId: $productId) { itemCount } }`;

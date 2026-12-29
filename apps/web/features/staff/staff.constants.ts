@@ -40,8 +40,6 @@ export const STAFF_LABELS = {
   passwordChanged: "Password changed.",
   showOnce: "Copy these now and send them to the person: the password can't be shown again.",
   copyDetails: "Copy sign-in details",
-  copied: "Copied.",
-  copyFailed: "Couldn't copy. Select the text above instead.",
   done: "Done",
 } as const;
 

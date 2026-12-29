@@ -67,7 +67,14 @@ export async function OrderTable({ page, status, source }: OrderTableProps) {
                   ))}
                 </ul>
               </td>
-              <td data-label={LABELS.total}>{formatPrice(order.totalPaise)}</td>
+              <td data-label={LABELS.total}>
+                {formatPrice(order.totalPaise)}
+                {order.payablePaise < order.totalPaise && (
+                  <p className={adminStyles.muted}>
+                    {LABELS.afterGiftCard(formatPrice(order.payablePaise))}
+                  </p>
+                )}
+              </td>
               <td data-label={LABELS.status}>{ORDER_LABELS.status[order.status]}</td>
               <td>
                 <AdvanceOrderButton order={order} />

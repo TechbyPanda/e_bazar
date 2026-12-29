@@ -12,6 +12,10 @@ export type Totals = {
   discounts: (Omit<CartDiscount, "problem"> & { problem?: string | null })[];
   /** After discounts. */
   totalPaise: number;
+  /** What each gift card pays of the total. */
+  giftCards: { id: string; last4: string; amountPaise: number; problem?: string | null }[];
+  /** What is left to pay after the gift cards. */
+  payablePaise: number;
 };
 
 // What the box in the cart hands back. `replaces`: the code to send again when the shopper agrees to swap it for the

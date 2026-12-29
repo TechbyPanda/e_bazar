@@ -56,6 +56,7 @@ Each component is a folder: `Name/Name.tsx` + `Name/Name.module.css`.
 | `/admin/products`, `/new`, `/<id>`      | List, add and edit products; add stock; hide                                                   | done (M16)              |
 | `/admin/orders`                         | Everyone's orders (`?status=`, `?source=online` or a store's id), one button for the next step | done (M16)              |
 | `/admin/coupons`, `/new`                | Coupons: list, add, turn off                                                                   | done (M23)              |
+| `/admin/gift-cards`, `/new`             | Gift cards: list, add (code shown once), turn off                                              | done (M23)              |
 | `/admin/customers`, `/new`              | Customers and their number of orders; add one, reset a password                                | done (M16)              |
 | `/admin/stores`, `/new`, `/new-analyst` | Stores and their logins (add, turn off); analytics accounts; reset a password                  | done (M22)              |
 
@@ -141,12 +142,14 @@ Two columns from 48rem, one below.
 - **Checkout** (`StoreCheckout`) asks for no address: staff take the payment and press `Complete sale`.
 - **Shared login:** `/orders` is called `Store orders` and shows the customer's name on each sale.
 
-### Coupons (`features/discounts`)
+### Coupons and gift cards (`features/discounts`, `features/giftCards`)
 
-- **One box in the cart** (`DiscountBox`). A second main coupon shows `Use … instead` rather than an error only.
+- **One box in the cart** (`DiscountBox`). More than 12 characters is a gift card, so a mistyped code still gets the right message. A second main coupon shows `Use … instead` rather than an error only.
 - **One list of amounts** (`TotalLines`) for the cart, checkout, order and sale pages, so they always look the same.
-- **No surprise at checkout:** the form sends the total on the screen. If it changed, the API refuses, and the page shows the new
+- **No surprise at checkout:** the form sends the amount to pay on the screen. If it changed, the API refuses, and the page shows the new
   total with the reason.
+- **New gift card:** its code is shown once with `Copy code` (`CopyButton`, also used for sign-in details).
+- **Orders to deliver:** the admin's list shows what is left to collect when a gift card paid a part.
 - **Admin form:** dates are whole Indian days (`utils/indianDay.ts`), and `Last day` is included.
 
 ### Sales reports (`features/analytics`, `app/analytics`)

@@ -1,13 +1,16 @@
 export const DISCOUNT_LABELS = {
-  code: "Coupon code",
+  code: "Coupon or gift card",
   apply: "Apply",
   applying: "Applying…",
   replace: (code: string) => `Use ${code} instead`,
   subtotal: "Subtotal",
   coupon: (code: string) => `Coupon ${code}`,
   notApplied: "Not applied",
+  giftCard: (last4: string) => `Gift card ending in ${last4}`,
   total: "Total",
+  toPay: "To pay",
   remove: "Remove",
+  removeGiftCard: (last4: string) => `Remove gift card ending in ${last4}`,
   removeNamed: (code: string) => `Remove coupon ${code}`,
 } as const;
 
