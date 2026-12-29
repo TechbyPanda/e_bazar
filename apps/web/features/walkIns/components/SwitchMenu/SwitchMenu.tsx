@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { ROUTES } from "@/constants/routes";
-import { Avatar } from "@/features/auth/components/Avatar/Avatar";
+import { Avatar } from "@/components/ui/Avatar/Avatar";
 import { serveWalkInAction } from "@/features/walkIns/walkIns.actions";
 import { WALK_IN_LABELS as LABELS } from "@/features/walkIns/walkIns.constants";
 import type { WalkIn } from "@/features/walkIns/walkIns.types";

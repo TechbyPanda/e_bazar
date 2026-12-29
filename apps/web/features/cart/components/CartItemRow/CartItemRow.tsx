@@ -7,7 +7,7 @@ import { changeCartItemAction } from "@/features/cart/cart.actions";
 import { CART_LABELS, MAX_QUANTITY_PER_ITEM } from "@/features/cart/cart.constants";
 import type { CartActionState, CartItem } from "@/features/cart/cart.types";
 import { ProductImage } from "@/features/products/components/ProductImage/ProductImage";
-import { formatPrice } from "@/features/products/utils/formatPrice";
+import { formatPrice } from "@/lib/money";
 import styles from "./CartItemRow.module.css";
 
 const INITIAL_STATE: CartActionState = { error: null, added: false };

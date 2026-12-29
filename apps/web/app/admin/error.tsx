@@ -1,7 +1,7 @@
 "use client";
 
 import { ADMIN_LABELS } from "@/features/admin/admin.constants";
-import styles from "@/features/admin/styles/admin.module.css";
+import styles from "@/styles/shared.module.css";
 
 export default function AdminError({
   retry,

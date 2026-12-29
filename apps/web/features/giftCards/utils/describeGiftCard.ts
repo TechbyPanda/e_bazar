@@ -1,4 +1,4 @@
-import { getLastMoment } from "@/features/discounts/utils/indianDay";
+import { getLastMoment } from "@/lib/indianDay";
 import { GIFT_CARD_LABELS as LABELS } from "@/features/giftCards/giftCards.constants";
 import type { GiftCard } from "@/features/giftCards/giftCards.types";
 import { formatDate } from "@/lib/formatDate";

@@ -5,12 +5,13 @@ import { getAdminProducts } from "@/features/admin/admin.service";
 import { HideButton } from "@/features/admin/components/HideButton/HideButton";
 import { PageMissing } from "@/features/admin/components/PageMissing/PageMissing";
 import { StockForm } from "@/features/admin/components/StockForm/StockForm";
-import adminStyles from "@/features/admin/styles/admin.module.css";
-import { Pager } from "@/features/products/components/Pager/Pager";
+import sharedStyles from "@/styles/shared.module.css";
+import { Pager } from "@/components/ui/Pager/Pager";
 import { ProductImage } from "@/features/products/components/ProductImage/ProductImage";
-import { FIRST_PAGE, SEARCH_PARAM } from "@/features/products/products.constants";
-import { formatPrice } from "@/features/products/utils/formatPrice";
-import { getPageHref } from "@/features/products/utils/getPageHref";
+import { SEARCH_PARAM } from "@/features/products/products.constants";
+import { FIRST_PAGE } from "@/constants/paging";
+import { formatPrice } from "@/lib/money";
+import { getPageHref } from "@/lib/getPageHref";
 import styles from "./ProductTable.module.css";
 
 const IMAGE_SIZE = 56;
@@ -31,13 +32,13 @@ export async function ProductTable({ page, search }: ProductTableProps) {
     );
   }
   if (items.length === 0) {
-    return <p className={adminStyles.muted}>{search ? LABELS.noMatch(search) : LABELS.empty}</p>;
+    return <p className={sharedStyles.muted}>{search ? LABELS.noMatch(search) : LABELS.empty}</p>;
   }
 
   return (
     <>
-      <p className={adminStyles.muted}>{LABELS.addStockHint}</p>
-      <table className={adminStyles.table}>
+      <p className={sharedStyles.muted}>{LABELS.addStockHint}</p>
+      <table className={sharedStyles.table}>
         <thead>
           <tr>
             <th scope="col">{LABELS.picture}</th>
@@ -61,17 +62,17 @@ export async function ProductTable({ page, search }: ProductTableProps) {
               </td>
               <td className={styles.name}>
                 {product.name}{" "}
-                {product.isHidden && <span className={adminStyles.badge}>{LABELS.hidden}</span>}
+                {product.isHidden && <span className={sharedStyles.badge}>{LABELS.hidden}</span>}
               </td>
               <td data-label={LABELS.price}>{formatPrice(product.pricePaise)}</td>
               <td data-label={LABELS.stock}>{product.stock}</td>
               <td>
-                <div className={adminStyles.actions}>
+                <div className={sharedStyles.actions}>
                   <StockForm productId={product.id} productName={product.name} />
                   <Link
                     href={ROUTES.adminProduct(product.id)}
                     aria-label={LABELS.editNamed(product.name)}
-                    className={adminStyles.secondary}
+                    className={sharedStyles.secondary}
                   >
                     {LABELS.edit}
                   </Link>

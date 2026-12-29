@@ -5,7 +5,7 @@ import { useActionState, useState } from "react";
 import { FormError } from "@/components/ui/FormError/FormError";
 import { SubmitButton } from "@/components/ui/SubmitButton/SubmitButton";
 import { TextField } from "@/components/ui/TextField/TextField";
-import adminStyles from "@/features/admin/styles/admin.module.css";
+import sharedStyles from "@/styles/shared.module.css";
 import { AUTH_LABELS, EMAIL_MAX_LENGTH } from "@/features/auth/auth.constants";
 import { PasswordField } from "@/features/staff/components/PasswordField/PasswordField";
 import { SignInDetails } from "@/features/staff/components/SignInDetails/SignInDetails";
@@ -29,8 +29,8 @@ export function AccountForm({ kind }: { kind: AccountKind }) {
     return (
       <div className={styles.form}>
         <SignInDetails title={STAFF_LABELS.created} email={state.email} password={password} />
-        <div className={adminStyles.actions}>
-          <Link href={labels.listHref} className={adminStyles.secondary}>
+        <div className={sharedStyles.actions}>
+          <Link href={labels.listHref} className={sharedStyles.secondary}>
             {STAFF_LABELS.done}
           </Link>
         </div>
@@ -61,13 +61,13 @@ export function AccountForm({ kind }: { kind: AccountKind }) {
       />
       <PasswordField label={AUTH_LABELS.password} value={password} onChange={setPassword} />
       <FormError message={state.error} />
-      <div className={adminStyles.actions}>
+      <div className={sharedStyles.actions}>
         <SubmitButton
           label={labels.title}
           pendingLabel={STAFF_LABELS.saving}
           isPending={isPending}
         />
-        <Link href={labels.listHref} className={adminStyles.secondary}>
+        <Link href={labels.listHref} className={sharedStyles.secondary}>
           {STAFF_LABELS.cancel}
         </Link>
       </div>

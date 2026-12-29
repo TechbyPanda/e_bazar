@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { describePeriod, describeStatus } from "./describeCoupon";
-import { getDayEnd, getDayStart } from "./indianDay";
+import { getDayEnd, getDayStart } from "@/lib/indianDay";
 
 it("shows the last day itself, not the day after it", () => {
   const startsAt = getDayStart("2026-12-30");

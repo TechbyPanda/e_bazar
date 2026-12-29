@@ -11,7 +11,8 @@ import {
   setProductHidden,
   updateProduct,
 } from "@/features/admin/admin.service";
-import type { ProductFormState, RowActionState } from "@/features/admin/admin.types";
+import type { ProductFormState } from "@/features/admin/admin.types";
+import type { RowActionState } from "@/types/shared.types";
 import { parseProductForm } from "@/features/admin/utils/parseProductForm";
 import { redirectIfSignedOut } from "@/features/auth/utils/redirectIfSignedOut";
 import { toErrorMessage } from "@/lib/toErrorMessage";

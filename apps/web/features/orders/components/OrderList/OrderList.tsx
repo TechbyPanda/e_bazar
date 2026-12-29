@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { ROUTES } from "@/constants/routes";
 import { ORDER_LABELS as LABELS } from "@/features/orders/orders.constants";
-import type { OrderListItem, OrderPage } from "@/features/orders/orders.types";
+import type { OrderListItem } from "@/features/orders/orders.types";
 import { getStatusLabel } from "@/features/orders/utils/getStatusLabel";
-import { Pager } from "@/features/products/components/Pager/Pager";
-import { formatPrice } from "@/features/products/utils/formatPrice";
+import { Pager } from "@/components/ui/Pager/Pager";
+import { formatPrice } from "@/lib/money";
+import type { Page } from "@/types/shared.types";
 import { formatDateTime } from "@/lib/formatDate";
 import styles from "./OrderList.module.css";
 
 type OrderListProps = {
-  orderPage: OrderPage;
+  orderPage: Page<OrderListItem>;
   /** The order that is shown beside the list. */
   selectedId: string | undefined;
 };

@@ -2,8 +2,8 @@ import { ROUTES } from "@/constants/routes";
 import { ADMIN_LABELS, CUSTOMER_LABELS as LABELS } from "@/features/admin/admin.constants";
 import { getAdminCustomers } from "@/features/admin/admin.service";
 import { PageMissing } from "@/features/admin/components/PageMissing/PageMissing";
-import adminStyles from "@/features/admin/styles/admin.module.css";
-import { Pager } from "@/features/products/components/Pager/Pager";
+import sharedStyles from "@/styles/shared.module.css";
+import { Pager } from "@/components/ui/Pager/Pager";
 import { ResetPasswordButton } from "@/features/staff/components/ResetPasswordButton/ResetPasswordButton";
 import { formatDate } from "@/lib/formatDate";
 
@@ -11,11 +11,11 @@ export async function CustomerTable({ page }: { page: number }) {
   const { items, total, totalPages } = await getAdminCustomers(page);
 
   if (items.length === 0 && total > 0) return <PageMissing firstPageHref={ROUTES.adminCustomers} />;
-  if (items.length === 0) return <p className={adminStyles.muted}>{LABELS.empty}</p>;
+  if (items.length === 0) return <p className={sharedStyles.muted}>{LABELS.empty}</p>;
 
   return (
     <>
-      <table className={adminStyles.table}>
+      <table className={sharedStyles.table}>
         <thead>
           <tr>
             <th scope="col">{LABELS.name}</th>

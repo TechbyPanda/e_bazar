@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ROUTES } from "@/constants/routes";
-import adminStyles from "@/features/admin/styles/admin.module.css";
-import { Avatar } from "@/features/auth/components/Avatar/Avatar";
+import sharedStyles from "@/styles/shared.module.css";
+import { Avatar } from "@/components/ui/Avatar/Avatar";
 import { CloseWalkInButton } from "@/features/walkIns/components/CloseWalkInButton/CloseWalkInButton";
 import { describeArrival } from "@/features/walkIns/utils/describeArrival";
 import { serveWalkInAction } from "@/features/walkIns/walkIns.actions";
@@ -44,11 +44,11 @@ export function WalkInList({ walkIns, servedId, next }: WalkInListProps) {
             <div className={styles.actions}>
               {isServed ? (
                 <>
-                  <Link href={next} className={adminStyles.primary}>
+                  <Link href={next} className={sharedStyles.primary}>
                     {next === ROUTES.products ? LABELS.addProducts : LABELS.continue}
                   </Link>
                   {walkIn.itemCount > 0 && (
-                    <Link href={ROUTES.cart} className={adminStyles.secondary}>
+                    <Link href={ROUTES.cart} className={sharedStyles.secondary}>
                       {LABELS.openCart}
                     </Link>
                   )}
@@ -60,7 +60,7 @@ export function WalkInList({ walkIns, servedId, next }: WalkInListProps) {
                   <button
                     type="submit"
                     aria-label={LABELS.serveNamed(walkIn.name)}
-                    className={adminStyles.primary}
+                    className={sharedStyles.primary}
                   >
                     {LABELS.serve}
                   </button>

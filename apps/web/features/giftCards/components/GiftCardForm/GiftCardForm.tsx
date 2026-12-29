@@ -7,11 +7,11 @@ import { FormError } from "@/components/ui/FormError/FormError";
 import { SubmitButton } from "@/components/ui/SubmitButton/SubmitButton";
 import { TextField } from "@/components/ui/TextField/TextField";
 import { ROUTES } from "@/constants/routes";
-import adminStyles from "@/features/admin/styles/admin.module.css";
+import sharedStyles from "@/styles/shared.module.css";
 import { createGiftCardAction } from "@/features/giftCards/giftCards.actions";
 import { GIFT_CARD_LABELS as LABELS } from "@/features/giftCards/giftCards.constants";
 import type { CreatedGiftCard, GiftCardFormState } from "@/features/giftCards/giftCards.types";
-import { formatPrice } from "@/features/products/utils/formatPrice";
+import { formatPrice } from "@/lib/money";
 import styles from "./GiftCardForm.module.css";
 
 const INITIAL_STATE: GiftCardFormState = {
@@ -25,17 +25,17 @@ const INITIAL_STATE: GiftCardFormState = {
 function NewCode({ code, amountPaise, customerEmail }: CreatedGiftCard) {
   return (
     <div className={styles.form}>
-      <p role="status" className={adminStyles.done}>
+      <p role="status" className={sharedStyles.done}>
         {LABELS.created(formatPrice(amountPaise))}
       </p>
       <p className={styles.code}>{code}</p>
       <p>
         {LABELS.worksFor}: {customerEmail ?? LABELS.anyone}
       </p>
-      <p className={adminStyles.muted}>{LABELS.showOnce}</p>
+      <p className={sharedStyles.muted}>{LABELS.showOnce}</p>
       <CopyButton label={LABELS.copyCode} text={code} />
-      <div className={adminStyles.actions}>
-        <Link href={ROUTES.adminGiftCards} className={adminStyles.secondary}>
+      <div className={sharedStyles.actions}>
+        <Link href={ROUTES.adminGiftCards} className={sharedStyles.secondary}>
           {LABELS.done}
         </Link>
       </div>
@@ -70,9 +70,9 @@ export function GiftCardForm() {
       />
       <TextField label={LABELS.endsOn} name="endsOn" type="date" defaultValue={values.endsOn} />
       <FormError message={state.error} />
-      <div className={adminStyles.actions}>
+      <div className={sharedStyles.actions}>
         <SubmitButton label={LABELS.save} pendingLabel={LABELS.saving} isPending={isPending} />
-        <Link href={ROUTES.adminGiftCards} className={adminStyles.secondary}>
+        <Link href={ROUTES.adminGiftCards} className={sharedStyles.secondary}>
           {LABELS.cancel}
         </Link>
       </div>

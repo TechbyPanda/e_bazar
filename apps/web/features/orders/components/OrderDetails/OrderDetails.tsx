@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { FormError } from "@/components/ui/FormError/FormError";
 import { ROUTES } from "@/constants/routes";
-import adminStyles from "@/features/admin/styles/admin.module.css";
-import { Avatar } from "@/features/auth/components/Avatar/Avatar";
+import sharedStyles from "@/styles/shared.module.css";
+import { Avatar } from "@/components/ui/Avatar/Avatar";
 import { TotalLines } from "@/features/discounts/components/TotalLines/TotalLines";
 import { ORDER_LABELS as LABELS } from "@/features/orders/orders.constants";
 import type { Order, OrderItem } from "@/features/orders/orders.types";
@@ -10,7 +10,7 @@ import { PayPanel } from "@/features/payments/components/PayPanel/PayPanel";
 import { PAYMENT_LABELS } from "@/features/payments/payments.constants";
 import { describePayment } from "@/features/payments/utils/describePayment";
 import { ProductImage } from "@/features/products/components/ProductImage/ProductImage";
-import { formatPrice } from "@/features/products/utils/formatPrice";
+import { formatPrice } from "@/lib/money";
 import { formatDateTime } from "@/lib/formatDate";
 import styles from "./OrderDetails.module.css";
 
@@ -51,7 +51,7 @@ export function OrderDetails({
         {!isWaiting && !isExpired && (
           <div>
             {/* A plain link: <Link> would fetch the file ahead of time, and a file is no page. */}
-            <a href={ROUTES.invoice(order.id)} className={adminStyles.secondary}>
+            <a href={ROUTES.invoice(order.id)} className={sharedStyles.secondary}>
               {LABELS.invoice}
             </a>
             <FormError message={invoiceFailed ? LABELS.invoiceError : null} />

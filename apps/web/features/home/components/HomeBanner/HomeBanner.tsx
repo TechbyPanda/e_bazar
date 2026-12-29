@@ -1,7 +1,5 @@
+import { PRODUCTS_SECTION_ID } from "@/constants/routes";
 import styles from "./HomeBanner.module.css";
-
-// The product list section that M9 adds to the home page.
-const PRODUCTS_SECTION_HREF = "#products";
 
 export function HomeBanner() {
   return (
@@ -10,7 +8,7 @@ export function HomeBanner() {
         Shop from sellers across India
       </h1>
       <p className={styles.text}>Thousands of products from trusted local sellers.</p>
-      <a href={PRODUCTS_SECTION_HREF} className={styles.cta}>
+      <a href={`#${PRODUCTS_SECTION_ID}`} className={styles.cta}>
         Start shopping
       </a>
     </section>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ROUTES } from "@/constants/routes";
-import adminStyles from "@/features/admin/styles/admin.module.css";
+import sharedStyles from "@/styles/shared.module.css";
 import {
   ANALYTICS_LABELS,
   REPORT_DAYS,
@@ -17,7 +17,7 @@ export function PeriodFilter({ days: current }: { days: ReportDays }) {
             <Link
               href={`${ROUTES.analytics}?days=${days}`}
               aria-current={days === current ? "page" : undefined}
-              className={days === current ? adminStyles.primary : adminStyles.secondary}
+              className={days === current ? sharedStyles.primary : sharedStyles.secondary}
             >
               {ANALYTICS_LABELS.lastDays(days)}
             </Link>

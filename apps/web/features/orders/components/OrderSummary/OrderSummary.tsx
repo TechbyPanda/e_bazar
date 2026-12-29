@@ -2,7 +2,7 @@ import { TotalLines } from "@/features/discounts/components/TotalLines/TotalLine
 import type { Totals } from "@/features/discounts/discounts.types";
 import { ORDER_LABELS } from "@/features/orders/orders.constants";
 import type { SummaryLine } from "@/features/orders/orders.types";
-import { formatPrice } from "@/features/products/utils/formatPrice";
+import { formatPrice } from "@/lib/money";
 import styles from "./OrderSummary.module.css";
 
 type OrderSummaryProps = {
@@ -10,7 +10,7 @@ type OrderSummaryProps = {
   totals: Totals;
 };
 
-// Used by checkout (before ordering) and the order placed page (after).
+// What is about to be ordered, on the checkout page and at the store counter.
 export function OrderSummary({ lines, totals }: OrderSummaryProps) {
   return (
     <section className={styles.summary} aria-labelledby="order-summary-title">

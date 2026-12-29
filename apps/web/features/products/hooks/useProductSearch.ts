@@ -1,8 +1,9 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { ROUTES } from "@/constants/routes";
-import { FIRST_PAGE, SEARCH_DELAY_MS, SEARCH_PARAM } from "@/features/products/products.constants";
-import { getPageHref } from "@/features/products/utils/getPageHref";
+import { SEARCH_DELAY_MS, SEARCH_PARAM } from "@/features/products/products.constants";
+import { FIRST_PAGE } from "@/constants/paging";
+import { getPageHref } from "@/lib/getPageHref";
 import { parseSearchParam } from "@/features/products/utils/parseSearchParam";
 import { useDebouncedValue } from "@/lib/hooks/useDebouncedValue";
 
@@ -17,6 +18,7 @@ function toSearch(text: string) {
 export function useProductSearch(urlSearch: string) {
   const router = useRouter();
   const [isSearching, startSearching] = useTransition();
+  // What is in the box; the last search this box asked for; and the search the page showed at the last render.
   const [text, setText] = useState(urlSearch);
   const [requestedSearch, setRequestedSearch] = useState(urlSearch);
   const [lastUrlSearch, setLastUrlSearch] = useState(urlSearch);
@@ -24,6 +26,7 @@ export function useProductSearch(urlSearch: string) {
 
   // The page moved to a search this box didn't ask for (Back, the navbar link): show that one. Our own
   // results arriving must not touch the box, or they would undo letters typed in the meantime.
+  // Setting state while rendering is React's way to follow a changed prop without a flash of the old value.
   if (urlSearch !== lastUrlSearch) {
     setLastUrlSearch(urlSearch);
     if (urlSearch !== requestedSearch && !isSearching) {

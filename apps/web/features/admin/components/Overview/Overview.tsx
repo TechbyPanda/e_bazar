@@ -3,8 +3,8 @@ import { ROUTES } from "@/constants/routes";
 import { ADMIN_LABELS, OVERVIEW_LABELS } from "@/features/admin/admin.constants";
 import { getAdminSummary } from "@/features/admin/admin.service";
 import { StockForm } from "@/features/admin/components/StockForm/StockForm";
-import adminStyles from "@/features/admin/styles/admin.module.css";
-import { formatPrice } from "@/features/products/utils/formatPrice";
+import sharedStyles from "@/styles/shared.module.css";
+import { formatPrice } from "@/lib/money";
 import styles from "./Overview.module.css";
 
 const count = new Intl.NumberFormat("en-IN");
@@ -23,16 +23,16 @@ export async function Overview() {
       <dl className={styles.tiles}>
         {tiles.map(({ label, value }) => (
           <div key={label} className={styles.tile}>
-            <dt className={adminStyles.muted}>{label}</dt>
+            <dt className={sharedStyles.muted}>{label}</dt>
             <dd className={styles.value}>{value}</dd>
           </div>
         ))}
       </dl>
       <h2 className={styles.subtitle}>{OVERVIEW_LABELS.lowStock}</h2>
       {summary.lowStock.length === 0 ? (
-        <p className={adminStyles.muted}>{OVERVIEW_LABELS.noneLow}</p>
+        <p className={sharedStyles.muted}>{OVERVIEW_LABELS.noneLow}</p>
       ) : (
-        <table className={adminStyles.table}>
+        <table className={sharedStyles.table}>
           <thead>
             <tr>
               <th scope="col">{OVERVIEW_LABELS.product}</th>
@@ -44,7 +44,7 @@ export async function Overview() {
             {summary.lowStock.map((product) => (
               <tr key={product.id}>
                 <td>
-                  <Link href={ROUTES.adminProduct(product.id)} className={adminStyles.link}>
+                  <Link href={ROUTES.adminProduct(product.id)} className={sharedStyles.link}>
                     {product.name}
                   </Link>
                 </td>

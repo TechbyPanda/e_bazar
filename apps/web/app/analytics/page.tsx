@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ROUTES } from "@/constants/routes";
-import styles from "@/features/admin/styles/admin.module.css";
+import styles from "@/styles/shared.module.css";
 import { ANALYTICS_LABELS } from "@/features/analytics/analytics.constants";
 import { requireReportsPage } from "@/features/analytics/analytics.service";
 import { PeriodFilter } from "@/features/analytics/components/PeriodFilter/PeriodFilter";

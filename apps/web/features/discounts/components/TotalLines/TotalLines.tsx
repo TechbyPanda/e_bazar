@@ -2,7 +2,7 @@ import { removeDiscountAction } from "@/features/discounts/discounts.actions";
 import { DISCOUNT_LABELS as LABELS } from "@/features/discounts/discounts.constants";
 import type { Totals } from "@/features/discounts/discounts.types";
 import { RemoveDiscountButton } from "@/features/discounts/components/RemoveDiscountButton/RemoveDiscountButton";
-import { formatPrice } from "@/features/products/utils/formatPrice";
+import { formatPrice } from "@/lib/money";
 import styles from "./TotalLines.module.css";
 
 type TotalLinesProps = {

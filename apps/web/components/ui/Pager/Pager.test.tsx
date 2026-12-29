@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { ROUTES } from "@/constants/routes";
-import { PAGER_LABELS } from "@/features/products/products.constants";
+import { PAGER_LABELS } from "@/components/ui/Pager/Pager.constants";
 import { Pager } from "./Pager";
 
 function linkHref(name: string) {

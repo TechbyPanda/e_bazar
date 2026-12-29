@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { ROUTES } from "@/constants/routes";
 import { ADMIN_ORDER_LABELS as LABELS } from "@/features/admin/admin.constants";
-import adminStyles from "@/features/admin/styles/admin.module.css";
+import sharedStyles from "@/styles/shared.module.css";
 import { ONLINE_SOURCE } from "@/features/admin/utils/parseSourceParam";
 import { ORDER_STATUSES } from "@/features/admin/utils/parseStatusParam";
 import { ORDER_LABELS } from "@/features/orders/orders.constants";
 import type { OrderStatus } from "@/features/orders/orders.types";
-import { FIRST_PAGE } from "@/features/products/products.constants";
-import { getPageHref } from "@/features/products/utils/getPageHref";
+import { FIRST_PAGE } from "@/constants/paging";
+import { getPageHref } from "@/lib/getPageHref";
 import { getStores } from "@/features/staff/staff.service";
 import styles from "./OrderFilter.module.css";
 
@@ -30,7 +30,7 @@ function FilterRow({ label, options }: FilterRowProps) {
               <Link
                 href={href}
                 aria-current={isCurrent ? "page" : undefined}
-                className={isCurrent ? adminStyles.primary : adminStyles.secondary}
+                className={isCurrent ? sharedStyles.primary : sharedStyles.secondary}
               >
                 {name}
               </Link>

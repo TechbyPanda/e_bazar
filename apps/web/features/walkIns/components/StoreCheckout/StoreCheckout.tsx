@@ -3,12 +3,12 @@
 import { useActionState, useState } from "react";
 import { FormError } from "@/components/ui/FormError/FormError";
 import { SubmitButton } from "@/components/ui/SubmitButton/SubmitButton";
-import { Avatar } from "@/features/auth/components/Avatar/Avatar";
+import { Avatar } from "@/components/ui/Avatar/Avatar";
 import { PaymentPicker } from "@/features/payments/components/PaymentPicker/PaymentPicker";
 import { PAYMENT_LABELS } from "@/features/payments/payments.constants";
 import type { PaymentMethod } from "@/features/payments/payments.types";
 import { isCash } from "@/features/payments/utils/isCash";
-import { formatPrice } from "@/features/products/utils/formatPrice";
+import { formatPrice } from "@/lib/money";
 import { placeStoreOrderAction } from "@/features/walkIns/walkIns.actions";
 import { WALK_IN_LABELS as LABELS } from "@/features/walkIns/walkIns.constants";
 import type { WalkIn, WalkInActionState } from "@/features/walkIns/walkIns.types";

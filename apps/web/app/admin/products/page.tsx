@@ -4,10 +4,10 @@ import { ROUTES } from "@/constants/routes";
 import { ADMIN_LABELS, ADMIN_PRODUCT_LABELS } from "@/features/admin/admin.constants";
 import { AdminSearch } from "@/features/admin/components/AdminSearch/AdminSearch";
 import { ProductTable } from "@/features/admin/components/ProductTable/ProductTable";
-import styles from "@/features/admin/styles/admin.module.css";
+import styles from "@/styles/shared.module.css";
 import { getAdminMetadata } from "@/features/admin/utils/getAdminMetadata";
 import { requireAdminPage } from "@/features/auth/auth.service";
-import { parsePageParam } from "@/features/products/utils/parsePageParam";
+import { parsePageParam } from "@/lib/parsePageParam";
 import { parseSearchParam } from "@/features/products/utils/parseSearchParam";
 
 export const generateMetadata = () => getAdminMetadata(ADMIN_LABELS.products);

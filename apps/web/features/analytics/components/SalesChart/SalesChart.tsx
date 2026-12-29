@@ -4,7 +4,7 @@ import { useState, type KeyboardEvent, type PointerEvent } from "react";
 import { ANALYTICS_LABELS as LABELS } from "@/features/analytics/analytics.constants";
 import type { DaySales } from "@/features/analytics/analytics.types";
 import { getAxisMax } from "@/features/analytics/utils/getAxisMax";
-import { formatPrice, formatRupees } from "@/features/products/utils/formatPrice";
+import { formatPrice, formatRupees } from "@/lib/money";
 import { formatDay } from "@/lib/formatDate";
 import styles from "./SalesChart.module.css";
 
@@ -19,20 +19,23 @@ export function SalesChart({ days }: { days: DaySales[] }) {
   const axisMax = getAxisMax(Math.max(...days.map((day) => day.totalPaise)));
   const activeDay = activeIndex === null ? undefined : days[activeIndex];
 
+  // Past either end counts as the first or the last day.
+  function toValidIndex(index: number) {
+    return Math.min(Math.max(index, 0), lastIndex);
+  }
+
   // The whole height above a day counts, so a small column is as easy to point at as a tall one.
   function chooseByPointer(event: PointerEvent<HTMLDivElement>) {
     const { left, width } = event.currentTarget.getBoundingClientRect();
     const index = Math.floor(((event.clientX - left) / width) * days.length);
-    setActiveIndex(Math.min(Math.max(index, 0), lastIndex));
+    setActiveIndex(toValidIndex(index));
   }
 
   function chooseByKey(event: KeyboardEvent) {
     const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (!step) return;
     event.preventDefault();
-    setActiveIndex((current) =>
-      current === null ? lastIndex : Math.min(Math.max(current + step, 0), lastIndex),
-    );
+    setActiveIndex((current) => (current === null ? lastIndex : toValidIndex(current + step)));
   }
 
   return (

@@ -1,7 +1,7 @@
 // Same limits as the API (products.constants.ts there).
 export const NAME_MAX_LENGTH = 120;
 export const DESCRIPTION_MAX_LENGTH = 2000;
-export const MAX_PRICE_RUPEES = 1_00_000;
+// The most pieces one save can add or take away, so also the most a new product starts with.
 export const MAX_STOCK_CHANGE = 10_000;
 
 export const ADMIN_LABELS = {

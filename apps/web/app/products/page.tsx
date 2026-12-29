@@ -6,7 +6,7 @@ import { ProductSearchForm } from "@/features/products/components/ProductSearchF
 import { ProductsError } from "@/features/products/components/ProductsError/ProductsError";
 import { ProductsSection } from "@/features/products/components/ProductsSection/ProductsSection";
 import { PRODUCTS_SECTION_TITLES, SEARCH_LABELS } from "@/features/products/products.constants";
-import { parsePageParam } from "@/features/products/utils/parsePageParam";
+import { parsePageParam } from "@/lib/parsePageParam";
 import { parseSearchParam } from "@/features/products/utils/parseSearchParam";
 
 export default async function ProductsPage({ searchParams }: PageProps<"/products">) {

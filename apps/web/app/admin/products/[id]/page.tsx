@@ -3,7 +3,7 @@ import { ROUTES } from "@/constants/routes";
 import { ADMIN_PRODUCT_LABELS } from "@/features/admin/admin.constants";
 import { getAdminProduct } from "@/features/admin/admin.service";
 import { ProductForm } from "@/features/admin/components/ProductForm/ProductForm";
-import styles from "@/features/admin/styles/admin.module.css";
+import styles from "@/styles/shared.module.css";
 import { getAdminMetadata } from "@/features/admin/utils/getAdminMetadata";
 import { requireAdminPage } from "@/features/auth/auth.service";
 

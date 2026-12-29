@@ -1,15 +1,9 @@
-export type CartDiscount = {
-  code: string;
-  amountPaise: number;
-  /** Why the coupon takes nothing off right now; null when it works. */
-  problem: string | null;
-};
-
-// The sum under a cart or an order.
+// The sum under a cart or an order. `problem`: why a coupon or gift card takes nothing off right now. Only a cart
+// has it: an order keeps the ones that worked.
 export type Totals = {
   /** Before discounts. */
   subtotalPaise: number;
-  discounts: (Omit<CartDiscount, "problem"> & { problem?: string | null })[];
+  discounts: { code: string; amountPaise: number; problem?: string | null }[];
   /** After discounts. */
   totalPaise: number;
   /** What each gift card pays of the total. */
@@ -24,7 +18,7 @@ export type DiscountBoxState = { error: string | null; code: string; replaces: b
 
 export type RemoveDiscountState = { error: string | null };
 
-export type CouponKind = "MAIN" | "EXTRA";
+type CouponKind = "MAIN" | "EXTRA";
 
 export type Coupon = {
   id: string;
@@ -45,7 +39,7 @@ export type Coupon = {
 
 export type CouponInput = Omit<Coupon, "id" | "usedCount" | "isActive">;
 
-export type CouponField =
+type CouponField =
   | "code"
   | "kind"
   | "type"

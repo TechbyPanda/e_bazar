@@ -3,9 +3,9 @@ import { ROUTES } from "@/constants/routes";
 import { OrderDetails } from "@/features/orders/components/OrderDetails/OrderDetails";
 import { ORDER_LABELS } from "@/features/orders/orders.constants";
 import type { Order } from "@/features/orders/orders.types";
-import styles from "./OrderPlaced.module.css";
+import styles from "./SingleOrder.module.css";
 
-type OrderPlacedProps = {
+type SingleOrderProps = {
   order: Order;
   /** The download just went wrong. */
   invoiceFailed?: boolean;
@@ -14,7 +14,7 @@ type OrderPlacedProps = {
 };
 
 // The page of one order, also right after ordering: it ends with what to do next.
-export function OrderPlaced({ order, ...failed }: OrderPlacedProps) {
+export function SingleOrder({ order, ...failed }: SingleOrderProps) {
   const isStoreSale = order.channel === "STORE";
 
   return (

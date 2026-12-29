@@ -40,14 +40,7 @@ export type OrderListItem = Pick<
   items: Pick<OrderItem, "productId" | "name" | "quantity">[];
 };
 
-export type OrderPage = {
-  items: OrderListItem[];
-  page: number;
-  total: number;
-  totalPages: number;
-};
-
-// One line of an order summary, from a cart item or a placed order's item.
+// One line of an order summary, made from a cart item.
 export type SummaryLine = {
   key: string;
   name: string;

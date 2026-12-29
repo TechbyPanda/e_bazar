@@ -26,8 +26,10 @@ export const WALK_IN_LABELS = {
   closeNamed: (name: string) => `Close ${name}'s walk-in`,
   confirmClose: (name: string) =>
     `Close ${name}'s walk-in? Use this when they leave without buying. Their cart is emptied.`,
-  items: (count: number) =>
-    count === 0 ? "Cart is empty" : count === 1 ? "1 item in cart" : `${count} items in cart`,
+  items: (count: number) => {
+    if (count === 0) return "Cart is empty";
+    return count === 1 ? "1 item in cart" : `${count} items in cart`;
+  },
   cartTitle: (name: string) => `${name}'s cart`,
   addToCart: (name: string) => `Add to ${name}'s cart`,
   toCollect: "To collect",

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ROUTES } from "@/constants/routes";
 import { ADMIN_LABELS } from "@/features/admin/admin.constants";
-import styles from "@/features/admin/styles/admin.module.css";
+import styles from "@/styles/shared.module.css";
 import { getAdminMetadata } from "@/features/admin/utils/getAdminMetadata";
 import { requireAdminPage } from "@/features/auth/auth.service";
 import { CouponTable } from "@/features/discounts/components/CouponTable/CouponTable";

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { SEARCH_LABELS } from "@/features/products/products.constants";
-import hiddenStyles from "@/features/products/styles/visuallyHidden.module.css";
+import hiddenStyles from "@/styles/visuallyHidden.module.css";
 
 type SearchStatusProps = {
   count: number;

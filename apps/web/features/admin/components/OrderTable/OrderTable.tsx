@@ -3,16 +3,16 @@ import { ADMIN_ORDER_LABELS as LABELS } from "@/features/admin/admin.constants";
 import { getAdminOrders } from "@/features/admin/admin.service";
 import { AdvanceOrderButton } from "@/features/admin/components/AdvanceOrderButton/AdvanceOrderButton";
 import { PageMissing } from "@/features/admin/components/PageMissing/PageMissing";
-import adminStyles from "@/features/admin/styles/admin.module.css";
+import sharedStyles from "@/styles/shared.module.css";
 import { toOrderSource } from "@/features/admin/utils/parseSourceParam";
 import type { OrderStatus } from "@/features/orders/orders.types";
 import { getStatusLabel } from "@/features/orders/utils/getStatusLabel";
 import type { PaymentStatus } from "@/features/payments/payments.types";
 import { describePayment } from "@/features/payments/utils/describePayment";
-import { Pager } from "@/features/products/components/Pager/Pager";
-import { FIRST_PAGE } from "@/features/products/products.constants";
-import { formatPrice } from "@/features/products/utils/formatPrice";
-import { getPageHref } from "@/features/products/utils/getPageHref";
+import { Pager } from "@/components/ui/Pager/Pager";
+import { FIRST_PAGE } from "@/constants/paging";
+import { formatPrice } from "@/lib/money";
+import { getPageHref } from "@/lib/getPageHref";
 import { formatDateTime } from "@/lib/formatDate";
 import styles from "./OrderTable.module.css";
 
@@ -39,12 +39,12 @@ export async function OrderTable({ page, status, source }: OrderTableProps) {
     return <PageMissing firstPageHref={getPageHref(FIRST_PAGE, ROUTES.adminOrders, query)} />;
   }
   if (items.length === 0) {
-    return <p className={adminStyles.muted}>{status || source ? LABELS.noMatch : LABELS.empty}</p>;
+    return <p className={sharedStyles.muted}>{status || source ? LABELS.noMatch : LABELS.empty}</p>;
   }
 
   return (
     <>
-      <table className={adminStyles.table}>
+      <table className={sharedStyles.table}>
         <thead>
           <tr>
             <th scope="col">{LABELS.date}</th>
@@ -77,7 +77,7 @@ export async function OrderTable({ page, status, source }: OrderTableProps) {
               <td data-label={LABELS.total}>
                 {formatPrice(order.totalPaise)}
                 {order.payablePaise < order.totalPaise && (
-                  <p className={adminStyles.muted}>
+                  <p className={sharedStyles.muted}>
                     {LABELS.afterGiftCard(formatPrice(order.payablePaise))}
                   </p>
                 )}
@@ -91,7 +91,7 @@ export async function OrderTable({ page, status, source }: OrderTableProps) {
               </td>
               <td data-label={LABELS.status}>
                 {getStatusLabel(order)}
-                <p className={adminStyles.muted}>{describePayment(order)}</p>
+                <p className={sharedStyles.muted}>{describePayment(order)}</p>
               </td>
               <td>{isSold(order) && <AdvanceOrderButton order={order} />}</td>
             </tr>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ELLIPSIS, getPageItems } from "@/features/products/utils/getPageItems";
+import { ELLIPSIS, getPageItems } from "@/lib/getPageItems";
 
 describe("getPageItems", () => {
   it.each([

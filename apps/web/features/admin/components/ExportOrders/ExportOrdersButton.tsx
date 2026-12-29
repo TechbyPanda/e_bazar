@@ -2,8 +2,8 @@ import { ROUTES } from "@/constants/routes";
 import { countAdminOrders } from "@/features/admin/admin.service";
 import { toOrderSource } from "@/features/admin/utils/parseSourceParam";
 import type { OrderStatus } from "@/features/orders/orders.types";
-import { FIRST_PAGE } from "@/features/products/products.constants";
-import { getPageHref } from "@/features/products/utils/getPageHref";
+import { FIRST_PAGE } from "@/constants/paging";
+import { getPageHref } from "@/lib/getPageHref";
 import { ExportOrders } from "./ExportOrders";
 
 type ExportOrdersButtonProps = {

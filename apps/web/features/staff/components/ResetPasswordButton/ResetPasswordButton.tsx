@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import adminStyles from "@/features/admin/styles/admin.module.css";
+import sharedStyles from "@/styles/shared.module.css";
 import { STAFF_LABELS as LABELS } from "@/features/staff/staff.constants";
 import type { StaffAccount } from "@/features/staff/staff.types";
 import { ResetPasswordDialog } from "./ResetPasswordDialog";
@@ -18,7 +18,7 @@ export function ResetPasswordButton({
     <>
       <button
         type="button"
-        className={adminStyles.secondary}
+        className={sharedStyles.secondary}
         aria-label={LABELS.resetPasswordNamed(account.name)}
         onClick={() => setIsOpen(true)}
       >

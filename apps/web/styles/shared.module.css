@@ -1,4 +1,4 @@
-/* Shared by the admin pages: page frame, buttons and tables. */
+/* Shared by pages of every feature: page frame, buttons and tables. */
 
 .page {
   display: flex;

@@ -4,7 +4,7 @@ import { ROUTES } from "@/constants/routes";
 import { requireSignIn } from "@/features/auth/auth.service";
 import { getCart } from "@/features/cart/cart.service";
 import { CHECKOUT_LABELS } from "@/features/checkout/checkout.constants";
-import { getCustomer } from "@/features/checkout/checkout.service";
+import { getSavedDeliveryDetails } from "@/features/checkout/checkout.service";
 import { CheckoutForm } from "@/features/checkout/components/CheckoutForm/CheckoutForm";
 import { OrderSummary } from "@/features/orders/components/OrderSummary/OrderSummary";
 import { getPaymentMethods } from "@/features/payments/payments.service";
@@ -19,7 +19,7 @@ export default async function CheckoutPage() {
   const walkIn = await requireWalkInIfStaff(user, ROUTES.checkout);
   const [cart, customer, paymentMethods] = await Promise.all([
     getCart(),
-    getCustomer(),
+    getSavedDeliveryDetails(),
     getPaymentMethods(),
   ]);
   if (cart.items.length === 0) redirect(ROUTES.cart);

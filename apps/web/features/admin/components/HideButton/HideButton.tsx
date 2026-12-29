@@ -4,8 +4,9 @@ import { useActionState } from "react";
 import { FormError } from "@/components/ui/FormError/FormError";
 import { setProductHiddenAction } from "@/features/admin/admin.actions";
 import { ADMIN_PRODUCT_LABELS } from "@/features/admin/admin.constants";
-import type { AdminProduct, RowActionState } from "@/features/admin/admin.types";
-import adminStyles from "@/features/admin/styles/admin.module.css";
+import type { AdminProduct } from "@/features/admin/admin.types";
+import type { RowActionState } from "@/types/shared.types";
+import sharedStyles from "@/styles/shared.module.css";
 
 const INITIAL_STATE: RowActionState = { error: null, done: null };
 
@@ -26,7 +27,7 @@ export function HideButton({
         type="submit"
         disabled={isPending}
         aria-label={product.isHidden ? showNamed(product.name) : hideNamed(product.name)}
-        className={adminStyles.secondary}
+        className={sharedStyles.secondary}
       >
         {product.isHidden ? show : hide}
       </button>

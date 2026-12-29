@@ -1,5 +1,5 @@
 import { TextField } from "@/components/ui/TextField/TextField";
-import adminStyles from "@/features/admin/styles/admin.module.css";
+import sharedStyles from "@/styles/shared.module.css";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/features/auth/auth.constants";
 import { STAFF_LABELS as LABELS } from "@/features/staff/staff.constants";
 import { suggestPassword } from "@/features/staff/utils/suggestPassword";
@@ -31,7 +31,7 @@ export function PasswordField({ label, value, onChange }: PasswordFieldProps) {
       />
       <button
         type="button"
-        className={adminStyles.secondary}
+        className={sharedStyles.secondary}
         onClick={() => onChange(suggestPassword())}
       >
         {LABELS.suggestPassword}

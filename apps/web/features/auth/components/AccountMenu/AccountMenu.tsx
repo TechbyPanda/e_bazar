@@ -6,7 +6,7 @@ import { ROUTES } from "@/constants/routes";
 import { signOutAction } from "@/features/auth/auth.actions";
 import { AUTH_LABELS } from "@/features/auth/auth.constants";
 import type { CurrentUser } from "@/features/auth/auth.types";
-import { Avatar } from "@/features/auth/components/Avatar/Avatar";
+import { Avatar } from "@/components/ui/Avatar/Avatar";
 import { getOrdersTitle } from "@/features/orders/orders.constants";
 import styles from "./AccountMenu.module.css";
 

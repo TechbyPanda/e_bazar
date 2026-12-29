@@ -3,7 +3,7 @@ import type { Order } from "@/features/orders/orders.types";
 import { PAYMENT_LABELS as LABELS } from "@/features/payments/payments.constants";
 import { getPaymentMethods } from "@/features/payments/payments.service";
 import { isCash } from "@/features/payments/utils/isCash";
-import { formatPrice } from "@/features/products/utils/formatPrice";
+import { formatPrice } from "@/lib/money";
 import { formatTime } from "@/lib/formatDate";
 import { PayButton } from "./PayButton";
 import styles from "./PayPanel.module.css";

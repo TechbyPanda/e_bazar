@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { FormError } from "@/components/ui/FormError/FormError";
-import adminStyles from "@/features/admin/styles/admin.module.css";
+import sharedStyles from "@/styles/shared.module.css";
 import { payOrderAction } from "@/features/payments/payments.actions";
 import {
   PAYMENT_LABELS as LABELS,
@@ -10,7 +10,7 @@ import {
 } from "@/features/payments/payments.constants";
 import type { PaymentMethod, PayState } from "@/features/payments/payments.types";
 import { isCash } from "@/features/payments/utils/isCash";
-import { formatPrice } from "@/features/products/utils/formatPrice";
+import { formatPrice } from "@/lib/money";
 
 const INITIAL_STATE: PayState = { error: null };
 
@@ -34,7 +34,7 @@ export function PayButton({ orderId, method, amountPaise, isMain }: PayButtonPro
       <button
         type="submit"
         disabled={isPending}
-        className={isMain ? adminStyles.primary : adminStyles.secondary}
+        className={isMain ? sharedStyles.primary : sharedStyles.secondary}
       >
         {isPending ? LABELS.finishing : label}
       </button>

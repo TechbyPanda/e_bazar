@@ -1,23 +1,9 @@
 // 12 fills the grid's 2, 3 and 4 columns evenly. The API's own default (20) isn't used by the web.
 export const PRODUCTS_PAGE_SIZE = 12;
 
-export const FIRST_PAGE = 1;
-
-// Largest GraphQL Int (32-bit); a bigger page number in the URL can't be sent to the API.
-export const MAX_PAGE = 2_147_483_647;
-
-// The products section's id (ProductsSection), the target of links that jump to the grid.
-export const PRODUCTS_SECTION_ID = "products";
-
 export const PRODUCTS_SECTION_TITLES = {
   latest: "Latest products",
   all: "All products",
-} as const;
-
-export const PAGER_LABELS = {
-  navigation: "Pagination",
-  previous: "‹ Previous",
-  next: "Next ›",
 } as const;
 
 // The search text's name in the URL: /products?q=shoe.

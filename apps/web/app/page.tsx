@@ -5,7 +5,7 @@ import { ProductGridSkeleton } from "@/features/products/components/ProductGridS
 import { ProductsError } from "@/features/products/components/ProductsError/ProductsError";
 import { ProductsSection } from "@/features/products/components/ProductsSection/ProductsSection";
 import { PRODUCTS_SECTION_TITLES } from "@/features/products/products.constants";
-import { parsePageParam } from "@/features/products/utils/parsePageParam";
+import { parsePageParam } from "@/lib/parsePageParam";
 import { ROUTES } from "@/constants/routes";
 
 export default async function Home({ searchParams }: PageProps<"/">) {

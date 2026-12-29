@@ -3,10 +3,10 @@ import { Suspense } from "react";
 import { ROUTES } from "@/constants/routes";
 import { ADMIN_LABELS } from "@/features/admin/admin.constants";
 import { CustomerTable } from "@/features/admin/components/CustomerTable/CustomerTable";
-import styles from "@/features/admin/styles/admin.module.css";
+import styles from "@/styles/shared.module.css";
 import { getAdminMetadata } from "@/features/admin/utils/getAdminMetadata";
 import { requireAdminPage } from "@/features/auth/auth.service";
-import { parsePageParam } from "@/features/products/utils/parsePageParam";
+import { parsePageParam } from "@/lib/parsePageParam";
 import { STAFF_LABELS } from "@/features/staff/staff.constants";
 
 export const generateMetadata = () => getAdminMetadata(ADMIN_LABELS.customers);

@@ -1,4 +1,4 @@
-import { FIRST_PAGE } from "@/features/products/products.constants";
+import { FIRST_PAGE } from "@/constants/paging";
 
 export const ELLIPSIS = "ellipsis";
 

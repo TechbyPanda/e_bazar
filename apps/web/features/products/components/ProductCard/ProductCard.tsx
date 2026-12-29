@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Product } from "@repo/shared";
 import { ROUTES } from "@/constants/routes";
 import { ProductImage } from "@/features/products/components/ProductImage/ProductImage";
-import { formatPrice } from "@/features/products/utils/formatPrice";
+import { formatPrice } from "@/lib/money";
 import styles from "./ProductCard.module.css";
 
 // Matches the grid in ProductGrid.module.css: 2 columns, 3 from 40rem, 4 from 64rem.

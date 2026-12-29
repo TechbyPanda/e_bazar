@@ -11,8 +11,8 @@ type GraphqlResponse<TData> = {
   errors?: GraphqlErrorBody[];
 };
 
-// A GraphQL error the API sent on purpose (OUT_OF_STOCK, VALIDATION_ERROR, …). `code` and `apiMessage`
-// come from the first error; apiMessage is safe to show for the codes a caller expects.
+// Any error the API answered: one it sent on purpose (OUT_OF_STOCK, VALIDATION_ERROR, …) or an unexpected one.
+// `code` and `apiMessage` come from the first error; show apiMessage only for the codes a caller expects.
 export class GraphqlRequestError extends Error {
   readonly code: string | undefined;
   readonly apiMessage: string;

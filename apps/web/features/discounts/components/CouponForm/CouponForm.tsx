@@ -6,7 +6,7 @@ import { FormError } from "@/components/ui/FormError/FormError";
 import { SubmitButton } from "@/components/ui/SubmitButton/SubmitButton";
 import { TextField } from "@/components/ui/TextField/TextField";
 import { ROUTES } from "@/constants/routes";
-import adminStyles from "@/features/admin/styles/admin.module.css";
+import sharedStyles from "@/styles/shared.module.css";
 import { createCouponAction } from "@/features/discounts/discounts.actions";
 import {
   COUPON_CODE_MAX_LENGTH,
@@ -134,9 +134,9 @@ export function CouponForm() {
         error={fieldErrors.maxUses}
       />
       <FormError message={state.error} />
-      <div className={adminStyles.actions}>
+      <div className={sharedStyles.actions}>
         <SubmitButton label={LABELS.save} pendingLabel={LABELS.saving} isPending={isPending} />
-        <Link href={ROUTES.adminCoupons} className={adminStyles.secondary}>
+        <Link href={ROUTES.adminCoupons} className={sharedStyles.secondary}>
           {LABELS.cancel}
         </Link>
       </div>

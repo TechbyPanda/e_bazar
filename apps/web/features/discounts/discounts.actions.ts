@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ROUTES } from "@/constants/routes";
-import type { RowActionState } from "@/features/admin/admin.types";
+import type { RowActionState } from "@/types/shared.types";
 import { redirectIfSignedOut } from "@/features/auth/utils/redirectIfSignedOut";
 import {
   applyCoupon,

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ROUTES } from "@/constants/routes";
-import { FIRST_PAGE, PRODUCT_NOT_FOUND_LABELS } from "@/features/products/products.constants";
-import { getPageHref } from "@/features/products/utils/getPageHref";
+import { PRODUCT_NOT_FOUND_LABELS } from "@/features/products/products.constants";
+import { FIRST_PAGE } from "@/constants/paging";
+import { getPageHref } from "@/lib/getPageHref";
 import styles from "./ProductNotFound.module.css";
 
 export function ProductNotFound() {

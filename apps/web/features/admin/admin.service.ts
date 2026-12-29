@@ -3,9 +3,9 @@ import type {
   AdminOrder,
   AdminProduct,
   AdminSummary,
-  Page,
   ProductDetailsInput,
 } from "@/features/admin/admin.types";
+import type { Page } from "@/types/shared.types";
 import type { OrderStatus } from "@/features/orders/orders.types";
 import { postGraphql } from "@/lib/graphql";
 

@@ -1,7 +1,7 @@
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { FormError } from "@/components/ui/FormError/FormError";
 import { SubmitButton } from "@/components/ui/SubmitButton/SubmitButton";
-import adminStyles from "@/features/admin/styles/admin.module.css";
+import sharedStyles from "@/styles/shared.module.css";
 import { PasswordField } from "@/features/staff/components/PasswordField/PasswordField";
 import { SignInDetails } from "@/features/staff/components/SignInDetails/SignInDetails";
 import { setPasswordAction } from "@/features/staff/staff.actions";
@@ -33,7 +33,7 @@ export function ResetPasswordDialog({ account, onClose }: ResetPasswordDialogPro
   const closeButton = (label: string) => (
     <button
       type="button"
-      className={adminStyles.secondary}
+      className={sharedStyles.secondary}
       onClick={() => dialogRef.current?.close()}
     >
       {label}
@@ -42,7 +42,7 @@ export function ResetPasswordDialog({ account, onClose }: ResetPasswordDialogPro
 
   return (
     <dialog ref={dialogRef} className={styles.dialog} aria-labelledby={titleId} onClose={onClose}>
-      <h2 id={titleId} className={adminStyles.subtitle}>
+      <h2 id={titleId} className={sharedStyles.subtitle}>
         {LABELS.resetPasswordNamed(account.name)}
       </h2>
       {state.isDone ? (
@@ -52,10 +52,10 @@ export function ResetPasswordDialog({ account, onClose }: ResetPasswordDialogPro
         </>
       ) : (
         <form action={formAction} className={styles.form}>
-          <p className={adminStyles.muted}>{LABELS.resetHint}</p>
+          <p className={sharedStyles.muted}>{LABELS.resetHint}</p>
           <PasswordField label={LABELS.newPassword} value={password} onChange={setPassword} />
           <FormError message={state.error} />
-          <div className={adminStyles.actions}>
+          <div className={sharedStyles.actions}>
             <SubmitButton
               label={LABELS.savePassword}
               pendingLabel={LABELS.savingPassword}

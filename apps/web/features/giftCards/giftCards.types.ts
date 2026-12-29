@@ -14,7 +14,7 @@ export type GiftCard = {
 
 export type GiftCardInput = Pick<GiftCard, "amountPaise" | "customerEmail" | "expiresAt">;
 
-export type GiftCardFormValues = { amount: string; customerEmail: string; endsOn: string };
+type GiftCardFormValues = { amount: string; customerEmail: string; endsOn: string };
 
 export type CreatedGiftCard = { code: string; amountPaise: number; customerEmail: string | null };
 

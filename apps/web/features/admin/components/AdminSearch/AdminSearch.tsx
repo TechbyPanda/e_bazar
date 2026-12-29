@@ -2,7 +2,7 @@ import Form from "next/form";
 import { TextField } from "@/components/ui/TextField/TextField";
 import { ROUTES } from "@/constants/routes";
 import { ADMIN_PRODUCT_LABELS } from "@/features/admin/admin.constants";
-import adminStyles from "@/features/admin/styles/admin.module.css";
+import sharedStyles from "@/styles/shared.module.css";
 import { SEARCH_MAX_LENGTH, SEARCH_PARAM } from "@/features/products/products.constants";
 import styles from "./AdminSearch.module.css";
 
@@ -18,7 +18,7 @@ export function AdminSearch({ search = "" }: { search?: string }) {
         defaultValue={search}
         maxLength={SEARCH_MAX_LENGTH}
       />
-      <button type="submit" className={adminStyles.secondary}>
+      <button type="submit" className={sharedStyles.secondary}>
         {ADMIN_PRODUCT_LABELS.submitSearch}
       </button>
     </Form>

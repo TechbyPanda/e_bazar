@@ -1,5 +1,5 @@
 import { ADMIN_LABELS } from "@/features/admin/admin.constants";
-import adminStyles from "@/features/admin/styles/admin.module.css";
+import sharedStyles from "@/styles/shared.module.css";
 import { ActiveButton } from "@/features/discounts/components/ActiveButton/ActiveButton";
 import { setCouponActiveAction } from "@/features/discounts/discounts.actions";
 import { COUPON_LABELS as LABELS } from "@/features/discounts/discounts.constants";
@@ -9,15 +9,15 @@ import {
   describePeriod,
   describeStatus,
 } from "@/features/discounts/utils/describeCoupon";
-import { formatPrice } from "@/features/products/utils/formatPrice";
+import { formatPrice } from "@/lib/money";
 
 export async function CouponTable() {
   const coupons = await getCoupons();
-  if (coupons.length === 0) return <p className={adminStyles.muted}>{LABELS.empty}</p>;
+  if (coupons.length === 0) return <p className={sharedStyles.muted}>{LABELS.empty}</p>;
   const now = new Date();
 
   return (
-    <table className={adminStyles.table}>
+    <table className={sharedStyles.table}>
       <thead>
         <tr>
           <th scope="col">{LABELS.code}</th>
@@ -37,7 +37,7 @@ export async function CouponTable() {
             <td data-label={LABELS.discount}>
               {describeDiscount(coupon)}
               {coupon.minOrderPaise > 0 && (
-                <p className={adminStyles.muted}>
+                <p className={sharedStyles.muted}>
                   {LABELS.ordersFrom(formatPrice(coupon.minOrderPaise))}
                 </p>
               )}

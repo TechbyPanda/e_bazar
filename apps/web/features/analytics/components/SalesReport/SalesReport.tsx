@@ -1,4 +1,4 @@
-import adminStyles from "@/features/admin/styles/admin.module.css";
+import sharedStyles from "@/styles/shared.module.css";
 import {
   ANALYTICS_LABELS as LABELS,
   type ReportDays,
@@ -6,13 +6,13 @@ import {
 import { getSalesReport } from "@/features/analytics/analytics.service";
 import { SalesChart } from "@/features/analytics/components/SalesChart/SalesChart";
 import { PAYMENT_METHOD_TEXTS } from "@/features/payments/payments.constants";
-import { formatPrice } from "@/features/products/utils/formatPrice";
+import { formatPrice } from "@/lib/money";
 import { formatDay } from "@/lib/formatDate";
 import styles from "./SalesReport.module.css";
 
 export async function SalesReport({ days }: { days: ReportDays }) {
   const report = await getSalesReport(days);
-  if (report.orderCount === 0) return <p className={adminStyles.muted}>{LABELS.empty}</p>;
+  if (report.orderCount === 0) return <p className={sharedStyles.muted}>{LABELS.empty}</p>;
 
   const tiles = [
     { label: LABELS.sales, value: formatPrice(report.totalPaise) },
@@ -25,7 +25,7 @@ export async function SalesReport({ days }: { days: ReportDays }) {
       <dl className={styles.tiles}>
         {tiles.map(({ label, value }) => (
           <div key={label} className={styles.card}>
-            <dt className={adminStyles.muted}>{label}</dt>
+            <dt className={sharedStyles.muted}>{label}</dt>
             <dd className={styles.value}>{value}</dd>
           </div>
         ))}
@@ -89,7 +89,7 @@ export async function SalesReport({ days }: { days: ReportDays }) {
           <h2 id="best-sellers" className={styles.subtitle}>
             {LABELS.bestSellers}
           </h2>
-          <p className={adminStyles.muted}>{LABELS.bestSellersHint}</p>
+          <p className={sharedStyles.muted}>{LABELS.bestSellersHint}</p>
           <table className={styles.table}>
             <thead>
               <tr>
@@ -122,12 +122,12 @@ type SalesBarsProps = {
 function SalesBars({ rows }: SalesBarsProps) {
   const highest = Math.max(...rows.map((row) => row.totalPaise));
   return (
-    <ul className={styles.sources}>
+    <ul className={styles.bars}>
       {rows.map(({ key, name, totalPaise, orderCount }) => (
         <li key={key}>
-          <p className={styles.source}>
+          <p className={styles.barRow}>
             <span>
-              {name} <span className={adminStyles.muted}>{LABELS.orderCount(orderCount)}</span>
+              {name} <span className={sharedStyles.muted}>{LABELS.orderCount(orderCount)}</span>
             </span>
             <strong>{formatPrice(totalPaise)}</strong>
           </p>

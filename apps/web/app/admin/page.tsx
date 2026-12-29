@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { ROUTES } from "@/constants/routes";
 import { ADMIN_LABELS } from "@/features/admin/admin.constants";
 import { Overview } from "@/features/admin/components/Overview/Overview";
-import styles from "@/features/admin/styles/admin.module.css";
+import styles from "@/styles/shared.module.css";
 import { getAdminMetadata } from "@/features/admin/utils/getAdminMetadata";
 import { AUTH_LABELS } from "@/features/auth/auth.constants";
 import { requireAdminPage } from "@/features/auth/auth.service";

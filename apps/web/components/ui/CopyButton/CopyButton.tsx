@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { FormError } from "@/components/ui/FormError/FormError";
-import adminStyles from "@/features/admin/styles/admin.module.css";
+import sharedStyles from "@/styles/shared.module.css";
 import styles from "./CopyButton.module.css";
 
 const LABELS = {
@@ -25,7 +25,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
   return (
     <>
       <div className={styles.copy}>
-        <button type="button" className={adminStyles.primary} onClick={copy}>
+        <button type="button" className={sharedStyles.primary} onClick={copy}>
           {label}
         </button>
         <span role="status">{copyState === "copied" && LABELS.copied}</span>

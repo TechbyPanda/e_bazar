@@ -1,5 +1,5 @@
 import { ROUTES } from "@/constants/routes";
-import styles from "@/features/admin/styles/admin.module.css";
+import styles from "@/styles/shared.module.css";
 import { getAdminMetadata } from "@/features/admin/utils/getAdminMetadata";
 import { requireAdminPage } from "@/features/auth/auth.service";
 import { AccountForm } from "@/features/staff/components/AccountForm/AccountForm";

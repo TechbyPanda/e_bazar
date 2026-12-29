@@ -2,7 +2,7 @@
 
 import { useActionState, type FormEvent } from "react";
 import { FormError } from "@/components/ui/FormError/FormError";
-import adminStyles from "@/features/admin/styles/admin.module.css";
+import sharedStyles from "@/styles/shared.module.css";
 import { closeWalkInAction } from "@/features/walkIns/walkIns.actions";
 import { WALK_IN_LABELS as LABELS } from "@/features/walkIns/walkIns.constants";
 import type { WalkIn, WalkInActionState } from "@/features/walkIns/walkIns.types";
@@ -23,7 +23,7 @@ export function CloseWalkInButton({ walkIn }: { walkIn: Pick<WalkIn, "id" | "nam
         type="submit"
         disabled={isPending}
         aria-label={LABELS.closeNamed(walkIn.name)}
-        className={adminStyles.secondary}
+        className={sharedStyles.secondary}
       >
         {LABELS.close}
       </button>

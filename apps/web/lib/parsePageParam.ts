@@ -1,4 +1,4 @@
-import { FIRST_PAGE, MAX_PAGE } from "@/features/products/products.constants";
+import { FIRST_PAGE, MAX_PAGE } from "@/constants/paging";
 
 const WHOLE_NUMBER = /^\d+$/;
 

@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { FIRST_PAGE, PAGER_LABELS } from "@/features/products/products.constants";
-import { getPageHref, type ListQuery } from "@/features/products/utils/getPageHref";
-import { ELLIPSIS, getPageItems, type PageItem } from "@/features/products/utils/getPageItems";
+import { PAGER_LABELS } from "@/components/ui/Pager/Pager.constants";
+import { FIRST_PAGE } from "@/constants/paging";
+import { getPageHref, type ListQuery } from "@/lib/getPageHref";
+import { ELLIPSIS, getPageItems, type PageItem } from "@/lib/getPageItems";
 import styles from "./Pager.module.css";
 
 type PagerProps = {

@@ -1,5 +1,6 @@
 import { ORDERS_PAGE_SIZE } from "@/features/orders/orders.constants";
-import type { Order, OrderPage } from "@/features/orders/orders.types";
+import type { Order, OrderListItem } from "@/features/orders/orders.types";
+import type { Page } from "@/types/shared.types";
 import { postGraphql } from "@/lib/graphql";
 
 const ORDER_QUERY =
@@ -8,8 +9,8 @@ const ORDER_QUERY =
 const MY_ORDERS_QUERY =
   "query MyOrders($page: Int!, $limit: Int!) { myOrders(page: $page, limit: $limit) { page total totalPages items { id createdAt status totalPaise name channel paymentStatus items { productId name quantity } } } }";
 
-export async function getMyOrders(page: number): Promise<OrderPage> {
-  const data = await postGraphql<{ myOrders: OrderPage }>("my orders", MY_ORDERS_QUERY, {
+export async function getMyOrders(page: number): Promise<Page<OrderListItem>> {
+  const data = await postGraphql<{ myOrders: Page<OrderListItem> }>("my orders", MY_ORDERS_QUERY, {
     page,
     limit: ORDERS_PAGE_SIZE,
   });

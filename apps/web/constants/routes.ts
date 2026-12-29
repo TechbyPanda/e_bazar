@@ -1,3 +1,6 @@
+// The id of the products section, on the home page and /products: links jump to the grid with it.
+export const PRODUCTS_SECTION_ID = "products";
+
 export const ROUTES = {
   home: "/",
   signIn: "/sign-in",

@@ -1,7 +1,7 @@
 import { COUPON_LABELS as LABELS } from "@/features/discounts/discounts.constants";
 import type { Coupon } from "@/features/discounts/discounts.types";
-import { getLastMoment } from "@/features/discounts/utils/indianDay";
-import { formatPrice } from "@/features/products/utils/formatPrice";
+import { getLastMoment } from "@/lib/indianDay";
+import { formatPrice } from "@/lib/money";
 import { formatDate } from "@/lib/formatDate";
 
 /** "20%, at most ₹500.00" or "₹100.00". */

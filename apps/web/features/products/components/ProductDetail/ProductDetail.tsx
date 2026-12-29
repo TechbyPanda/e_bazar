@@ -2,10 +2,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Product } from "@repo/shared";
 import { ROUTES } from "@/constants/routes";
-import { FIRST_PAGE, PRODUCT_DETAIL_LABELS } from "@/features/products/products.constants";
+import { PRODUCT_DETAIL_LABELS } from "@/features/products/products.constants";
+import { FIRST_PAGE } from "@/constants/paging";
 import { ProductImage } from "@/features/products/components/ProductImage/ProductImage";
-import { formatPrice } from "@/features/products/utils/formatPrice";
-import { getPageHref } from "@/features/products/utils/getPageHref";
+import { formatPrice } from "@/lib/money";
+import { getPageHref } from "@/lib/getPageHref";
 import styles from "./ProductDetail.module.css";
 
 // Matches the layout below: full width on small screens, half from 48rem.

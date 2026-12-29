@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ROUTES } from "@/constants/routes";
 import { requireSignIn } from "@/features/auth/auth.service";
-import { OrderPlaced } from "@/features/orders/components/OrderPlaced/OrderPlaced";
+import { SingleOrder } from "@/features/orders/components/SingleOrder/SingleOrder";
 import { getOrder } from "@/features/orders/orders.service";
 
 export const metadata: Metadata = { title: "Your order" };
@@ -16,7 +16,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
 
   return (
     <main>
-      <OrderPlaced
+      <SingleOrder
         order={order}
         invoiceFailed={invoice === "failed"}
         paymentFailed={payment === "failed"}

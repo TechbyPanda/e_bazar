@@ -1,5 +1,5 @@
 import gridStyles from "@/features/products/components/ProductGrid/ProductGrid.module.css";
-import hiddenStyles from "@/features/products/styles/visuallyHidden.module.css";
+import hiddenStyles from "@/styles/visuallyHidden.module.css";
 import styles from "./ProductGridSkeleton.module.css";
 
 const PLACEHOLDER_COUNT = 8;

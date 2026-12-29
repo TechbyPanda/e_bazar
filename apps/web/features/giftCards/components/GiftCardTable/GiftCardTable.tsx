@@ -1,19 +1,19 @@
 import { ADMIN_LABELS } from "@/features/admin/admin.constants";
-import adminStyles from "@/features/admin/styles/admin.module.css";
+import sharedStyles from "@/styles/shared.module.css";
 import { ActiveButton } from "@/features/discounts/components/ActiveButton/ActiveButton";
 import { setGiftCardActiveAction } from "@/features/giftCards/giftCards.actions";
 import { GIFT_CARD_LABELS as LABELS } from "@/features/giftCards/giftCards.constants";
 import { getGiftCards } from "@/features/giftCards/giftCards.service";
 import { describeEnd, describeStatus } from "@/features/giftCards/utils/describeGiftCard";
-import { formatPrice } from "@/features/products/utils/formatPrice";
+import { formatPrice } from "@/lib/money";
 
 export async function GiftCardTable() {
   const giftCards = await getGiftCards();
-  if (giftCards.length === 0) return <p className={adminStyles.muted}>{LABELS.empty}</p>;
+  if (giftCards.length === 0) return <p className={sharedStyles.muted}>{LABELS.empty}</p>;
   const now = new Date();
 
   return (
-    <table className={adminStyles.table}>
+    <table className={sharedStyles.table}>
       <thead>
         <tr>
           <th scope="col">{LABELS.card}</th>

@@ -1,5 +1,6 @@
 import { ROUTES } from "@/constants/routes";
-import { FIRST_PAGE, PRODUCTS_SECTION_ID } from "@/features/products/products.constants";
+import { PRODUCTS_SECTION_ID } from "@/constants/routes";
+import { FIRST_PAGE } from "@/constants/paging";
 
 /** What the list is narrowed to, by name in the URL: { q: "shoe" }. Empty values are left out. */
 export type ListQuery = Record<string, string | undefined>;

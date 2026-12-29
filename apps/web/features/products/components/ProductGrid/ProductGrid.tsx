@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { Pager } from "@/features/products/components/Pager/Pager";
+import { Pager } from "@/components/ui/Pager/Pager";
 import { ProductCard } from "@/features/products/components/ProductCard/ProductCard";
 import { ResultsSummary } from "@/features/products/components/ResultsSummary/ResultsSummary";
 import { SearchStatus } from "@/features/products/components/SearchStatus/SearchStatus";
-import { FIRST_PAGE, SEARCH_LABELS, SEARCH_PARAM } from "@/features/products/products.constants";
+import { SEARCH_LABELS, SEARCH_PARAM } from "@/features/products/products.constants";
+import { FIRST_PAGE } from "@/constants/paging";
 import { getProductPage } from "@/features/products/products.service";
-import { getPageHref } from "@/features/products/utils/getPageHref";
+import { getPageHref } from "@/lib/getPageHref";
 import styles from "./ProductGrid.module.css";
 
 type ProductGridProps = {

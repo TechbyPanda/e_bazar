@@ -2,8 +2,8 @@
 
 import { useActionState } from "react";
 import { FormError } from "@/components/ui/FormError/FormError";
-import type { RowActionState } from "@/features/admin/admin.types";
-import adminStyles from "@/features/admin/styles/admin.module.css";
+import type { RowActionState } from "@/types/shared.types";
+import sharedStyles from "@/styles/shared.module.css";
 import { COUPON_LABELS as LABELS } from "@/features/discounts/discounts.constants";
 
 const INITIAL_STATE: RowActionState = { error: null, done: null };
@@ -28,7 +28,7 @@ export function ActiveButton({ id, name, isActive, action }: ActiveButtonProps) 
         type="submit"
         disabled={isPending}
         aria-label={isActive ? LABELS.turnOffNamed(name) : LABELS.turnOnNamed(name)}
-        className={adminStyles.secondary}
+        className={sharedStyles.secondary}
       >
         {isActive ? LABELS.turnOff : LABELS.turnOn}
       </button>

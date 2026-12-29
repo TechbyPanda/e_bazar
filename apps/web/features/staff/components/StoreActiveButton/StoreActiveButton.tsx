@@ -2,8 +2,8 @@
 
 import { useActionState, type FormEvent } from "react";
 import { FormError } from "@/components/ui/FormError/FormError";
-import type { RowActionState } from "@/features/admin/admin.types";
-import adminStyles from "@/features/admin/styles/admin.module.css";
+import type { RowActionState } from "@/types/shared.types";
+import sharedStyles from "@/styles/shared.module.css";
 import { setStoreActiveAction } from "@/features/staff/staff.actions";
 import { STAFF_LABELS as LABELS } from "@/features/staff/staff.constants";
 import type { AdminStore } from "@/features/staff/staff.types";
@@ -32,7 +32,7 @@ export function StoreActiveButton({
         aria-label={
           store.isActive ? LABELS.turnOffNamed(store.name) : LABELS.turnOnNamed(store.name)
         }
-        className={adminStyles.secondary}
+        className={sharedStyles.secondary}
       >
         {store.isActive ? LABELS.turnOff : LABELS.turnOn}
       </button>

@@ -7,8 +7,8 @@ import { OrderList } from "@/features/orders/components/OrderList/OrderList";
 import { OrderPanel } from "@/features/orders/components/OrderPanel/OrderPanel";
 import { getOrdersTitle, ORDER_LABELS } from "@/features/orders/orders.constants";
 import { getMyOrders, getOrder } from "@/features/orders/orders.service";
-import { getPageHref } from "@/features/products/utils/getPageHref";
-import { parsePageParam } from "@/features/products/utils/parsePageParam";
+import { getPageHref } from "@/lib/getPageHref";
+import { parsePageParam } from "@/lib/parsePageParam";
 import styles from "./orders.module.css";
 
 export const metadata: Metadata = { title: ORDER_LABELS.myOrders };

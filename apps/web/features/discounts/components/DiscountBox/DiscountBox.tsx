@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { FormError } from "@/components/ui/FormError/FormError";
 import { TextField } from "@/components/ui/TextField/TextField";
-import adminStyles from "@/features/admin/styles/admin.module.css";
+import sharedStyles from "@/styles/shared.module.css";
 import { applyCodeAction } from "@/features/discounts/discounts.actions";
 import { DISCOUNT_LABELS as LABELS } from "@/features/discounts/discounts.constants";
 import type { DiscountBoxState } from "@/features/discounts/discounts.types";
@@ -26,7 +26,7 @@ export function DiscountBox() {
           autoCapitalize="characters"
           spellCheck={false}
         />
-        <button type="submit" disabled={isPending} className={adminStyles.secondary}>
+        <button type="submit" disabled={isPending} className={sharedStyles.secondary}>
           {isPending ? LABELS.applying : LABELS.apply}
         </button>
       </form>
@@ -36,7 +36,7 @@ export function DiscountBox() {
         <form action={formAction}>
           <input type="hidden" name="code" value={state.code} />
           <input type="hidden" name="replaceMain" value="true" />
-          <button type="submit" disabled={isPending} className={adminStyles.secondary}>
+          <button type="submit" disabled={isPending} className={sharedStyles.secondary}>
             {LABELS.replace(state.code)}
           </button>
         </form>

@@ -1,6 +1,9 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { FormError } from "@/components/ui/FormError/FormError";
+import { TextAreaField } from "@/components/ui/TextAreaField/TextAreaField";
+import { TextField } from "@/components/ui/TextField/TextField";
 import { placeOrderAction } from "@/features/checkout/checkout.actions";
 import {
   ADDRESS_MAX_LENGTH,
@@ -8,19 +11,19 @@ import {
   NAME_MAX_LENGTH,
   PHONE_PATTERN,
 } from "@/features/checkout/checkout.constants";
-import type { PlaceOrderState, SavedCustomer } from "@/features/checkout/checkout.types";
+import type { PlaceOrderState, SavedDeliveryDetails } from "@/features/checkout/checkout.types";
 import { PaymentPicker } from "@/features/payments/components/PaymentPicker/PaymentPicker";
 import { PAYMENT_LABELS } from "@/features/payments/payments.constants";
 import type { PaymentMethod } from "@/features/payments/payments.types";
 import { isCash } from "@/features/payments/utils/isCash";
-import { formatPrice } from "@/features/products/utils/formatPrice";
+import { formatPrice } from "@/lib/money";
 import { submitWithoutReset } from "@/lib/submitWithoutReset";
 import styles from "./CheckoutForm.module.css";
 
 const INITIAL_STATE: PlaceOrderState = { error: null, details: null };
 
 type CheckoutFormProps = {
-  customer: SavedCustomer;
+  customer: SavedDeliveryDetails;
   /** What is left to pay, after coupons and gift cards. */
   expectedPaise: number;
   /** The first one is chosen at the start. */
@@ -43,52 +46,39 @@ export function CheckoutForm({ customer, expectedPaise, paymentMethods }: Checko
       {/* The total they see: if it changed in the meantime, the API asks them to look again. */}
       <input type="hidden" name="expectedPaise" value={expectedPaise} />
       <h2 className={styles.title}>{CHECKOUT_LABELS.delivery}</h2>
-      <label className={styles.field}>
-        {CHECKOUT_LABELS.name}
-        <input
-          name="name"
-          defaultValue={details.name}
-          required
-          maxLength={NAME_MAX_LENGTH}
-          autoComplete="name"
-          className={styles.input}
-        />
-      </label>
-      <label className={styles.field}>
-        {CHECKOUT_LABELS.phone}
-        <input
-          name="phone"
-          type="tel"
-          defaultValue={details.phone ?? ""}
-          required
-          pattern={PHONE_PATTERN}
-          inputMode="numeric"
-          autoComplete="tel-national"
-          className={styles.input}
-        />
-      </label>
-      <label className={styles.field}>
-        {CHECKOUT_LABELS.address}
-        <textarea
-          name="address"
-          defaultValue={details.address ?? ""}
-          required
-          maxLength={ADDRESS_MAX_LENGTH}
-          rows={3}
-          autoComplete="street-address"
-          className={styles.input}
-        />
-      </label>
+      <TextField
+        label={CHECKOUT_LABELS.name}
+        name="name"
+        defaultValue={details.name}
+        required
+        maxLength={NAME_MAX_LENGTH}
+        autoComplete="name"
+      />
+      <TextField
+        label={CHECKOUT_LABELS.phone}
+        name="phone"
+        type="tel"
+        defaultValue={details.phone ?? ""}
+        required
+        pattern={PHONE_PATTERN}
+        inputMode="numeric"
+        autoComplete="tel-national"
+      />
+      <TextAreaField
+        label={CHECKOUT_LABELS.address}
+        name="address"
+        defaultValue={details.address ?? ""}
+        required
+        maxLength={ADDRESS_MAX_LENGTH}
+        rows={3}
+        autoComplete="street-address"
+      />
       {expectedPaise === 0 ? (
         <p className={styles.payment}>{CHECKOUT_LABELS.giftCard}</p>
       ) : (
         <PaymentPicker methods={paymentMethods} value={method} onChange={setMethod} />
       )}
-      {state.error && (
-        <p role="alert" className={styles.error}>
-          {state.error}
-        </p>
-      )}
+      <FormError message={state.error} />
       <button type="submit" className={styles.submit} disabled={isPending}>
         {getSubmitText({ isPending, isPaidOnline, expectedPaise })}
       </button>

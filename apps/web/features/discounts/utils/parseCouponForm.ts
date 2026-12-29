@@ -1,11 +1,11 @@
-import { parsePrice } from "@/features/admin/utils/parseProductForm";
+import { parsePrice } from "@/lib/money";
 import { COUPON_FORM_ERRORS, MAX_DISCOUNT_PERCENT } from "@/features/discounts/discounts.constants";
 import type {
   CouponFieldErrors,
   CouponFormValues,
   CouponInput,
 } from "@/features/discounts/discounts.types";
-import { getDayEnd, getDayStart } from "@/features/discounts/utils/indianDay";
+import { getDayEnd, getDayStart } from "@/lib/indianDay";
 
 const CODE = /^[A-Z0-9]{3,12}$/;
 const WHOLE_NUMBER = /^\d{1,7}$/;

@@ -15,8 +15,8 @@ import type {
   ProductFormValues,
 } from "@/features/admin/admin.types";
 import { ImagePreview } from "@/features/admin/components/ImagePreview/ImagePreview";
-import adminStyles from "@/features/admin/styles/admin.module.css";
-import { toPriceText } from "@/features/admin/utils/parseProductForm";
+import sharedStyles from "@/styles/shared.module.css";
+import { toPriceText } from "@/lib/money";
 import styles from "./ProductForm.module.css";
 
 const INITIAL_STATE: ProductFormState = { error: null, fieldErrors: {}, values: null };
@@ -94,9 +94,9 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
         />
       )}
       <FormError message={state.error} />
-      <div className={adminStyles.actions}>
+      <div className={sharedStyles.actions}>
         <SubmitButton label={LABELS.save} pendingLabel={LABELS.saving} isPending={isPending} />
-        <Link href={ROUTES.adminProducts} className={adminStyles.secondary}>
+        <Link href={ROUTES.adminProducts} className={sharedStyles.secondary}>
           {LABELS.cancel}
         </Link>
       </div>

@@ -1,6 +1,7 @@
 import type { Product } from "@repo/shared";
 import { PRODUCTS_PAGE_SIZE } from "@/features/products/products.constants";
 import { postGraphql } from "@/lib/graphql";
+import type { Page } from "@/types/shared.types";
 
 // Only what the product lists show: ProductCard's fields plus id for the list key, and the page numbers.
 export const PRODUCT_PAGE_QUERY =
@@ -10,16 +11,10 @@ export const PRODUCT_PAGE_QUERY =
 export const PRODUCT_DETAIL_QUERY =
   "query ProductDetail($id: ID!) { product(id: $id) { id name description pricePaise imageUrl stock } }";
 
-export type ProductSummary = Pick<Product, "id" | "name" | "pricePaise" | "imageUrl" | "stock">;
+type ProductSummary = Pick<Product, "id" | "name" | "pricePaise" | "imageUrl" | "stock">;
 
-export type ProductSummaryPage = {
-  items: ProductSummary[];
-  page: number;
-  /** The page size the API used. */
-  limit: number;
-  total: number;
-  totalPages: number;
-};
+// `limit`: the page size the API used.
+export type ProductSummaryPage = Page<ProductSummary> & { limit: number };
 
 export type ProductDetails = Pick<
   Product,

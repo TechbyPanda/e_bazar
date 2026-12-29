@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { FIRST_PAGE, MAX_PAGE } from "@/features/products/products.constants";
-import { parsePageParam } from "@/features/products/utils/parsePageParam";
+import { FIRST_PAGE, MAX_PAGE } from "@/constants/paging";
+import { parsePageParam } from "@/lib/parsePageParam";
 
 describe("parsePageParam", () => {
   it("reads a whole page number", () => {

@@ -4,12 +4,12 @@ import { ADMIN_LABELS } from "@/features/admin/admin.constants";
 import { ExportOrdersButton } from "@/features/admin/components/ExportOrders/ExportOrdersButton";
 import { OrderFilter } from "@/features/admin/components/OrderFilter/OrderFilter";
 import { OrderTable } from "@/features/admin/components/OrderTable/OrderTable";
-import styles from "@/features/admin/styles/admin.module.css";
+import styles from "@/styles/shared.module.css";
 import { getAdminMetadata } from "@/features/admin/utils/getAdminMetadata";
 import { parseSourceParam } from "@/features/admin/utils/parseSourceParam";
 import { parseStatusParam } from "@/features/admin/utils/parseStatusParam";
 import { requireAdminPage } from "@/features/auth/auth.service";
-import { parsePageParam } from "@/features/products/utils/parsePageParam";
+import { parsePageParam } from "@/lib/parsePageParam";
 
 export const generateMetadata = () => getAdminMetadata(ADMIN_LABELS.orders);
 

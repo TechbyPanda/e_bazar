@@ -77,14 +77,14 @@
   gap: var(--space-4);
 }
 
-.sources {
+.bars {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   list-style: none;
 }
 
-.source {
+.barRow {
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;

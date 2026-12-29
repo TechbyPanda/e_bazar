@@ -1,12 +1,12 @@
 import { cookies } from "next/headers";
 import { env } from "@/config/env";
+import { isId } from "@/lib/isId";
 
 export const ACCESS_COOKIE = "access";
 export const REFRESH_COOKIE = "refresh";
 // Which customer this till is serving (store staff only). Not a secret: the API checks that it is one of this store's.
 const WALK_IN_COOKIE = "walk-in";
 const WALK_IN_MAX_AGE_SECONDS = 12 * 60 * 60;
-const ID_PATTERN = /^[a-f\d]{24}$/;
 // The API's tokens use only these characters. Anything else was tampered with and could break the request header.
 const TOKEN_PATTERN = /^[\w.-]+$/;
 // The cookie goes a little before the token does, so a token never expires on its way to the API.
@@ -70,7 +70,7 @@ export async function clearSession(): Promise<void> {
 
 export async function getWalkInId(): Promise<string | undefined> {
   const id = (await cookies()).get(WALK_IN_COOKIE)?.value;
-  return id && ID_PATTERN.test(id) ? id : undefined;
+  return id && isId(id) ? id : undefined;
 }
 
 // Only in Server Actions, like saveSession.
