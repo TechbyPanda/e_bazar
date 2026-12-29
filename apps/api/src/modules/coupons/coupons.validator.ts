@@ -11,12 +11,12 @@ import {
 
 const codeSchema = z.string().trim().toUpperCase();
 
-function wholeNumber(min: number, max: number) {
+export function wholeNumber(min: number, max: number) {
   const error = `must be a whole number from ${min} to ${max}`;
   return z.number({ error }).int({ error }).min(min, { error }).max(max, { error });
 }
 
-const dateSchema = z.iso
+export const dateSchema = z.iso
   .datetime({ offset: true, error: "must be a date and time, e.g. 2026-12-31T00:00:00+05:30" })
   .transform((text) => new Date(text))
   .nullish()

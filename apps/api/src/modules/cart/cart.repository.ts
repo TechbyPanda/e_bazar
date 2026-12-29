@@ -12,7 +12,7 @@ export type CartLine = {
 // A shopper's own cart, or that of a customer in a store. walkIns.service.ts `findCartOwner` decides which.
 export type CartOwner = { type: "user" | "walkIn"; id: string };
 
-export type StoredCart = { lines: CartLine[]; couponCodes: string[] };
+export type StoredCart = { lines: CartLine[]; couponCodes: string[]; giftCardIds: string[] };
 
 // Someone with no cart yet has an empty one.
 export async function findCart(owner: CartOwner): Promise<StoredCart> {
@@ -20,7 +20,7 @@ export async function findCart(owner: CartOwner): Promise<StoredCart> {
     owner.type === "user"
       ? await CartModel.findOne({ userId: owner.id }).lean()
       : await WalkInModel.findOne({ _id: owner.id, status: "open" }).lean();
-  if (!doc) return { lines: [], couponCodes: [] };
+  if (!doc) return { lines: [], couponCodes: [], giftCardIds: [] };
   return {
     lines: doc.items.map((item) => ({
       productId: item.productId.toString(),
@@ -28,6 +28,7 @@ export async function findCart(owner: CartOwner): Promise<StoredCart> {
     })),
     // lean() skips the model's defaults: a cart from before coupons existed has none.
     couponCodes: doc.couponCodes ?? [],
+    giftCardIds: (doc.giftCardIds ?? []).map((id) => id.toString()),
   };
 }
 
@@ -36,7 +37,7 @@ export async function findCartLines(owner: CartOwner): Promise<CartLine[]> {
 }
 
 type CartUpdate =
-  | { $set: { items?: CartLine[]; couponCodes?: string[] } }
+  | { $set: { items?: CartLine[]; couponCodes?: string[]; giftCardIds?: string[] } }
   | { $pull: { items: { productId: { $in: string[] } } } };
 
 async function updateCart(owner: CartOwner, update: CartUpdate): Promise<void> {
@@ -59,8 +60,12 @@ export async function saveCouponCodes(owner: CartOwner, couponCodes: string[]): 
   await updateCart(owner, { $set: { couponCodes } });
 }
 
+export async function saveGiftCardIds(owner: CartOwner, giftCardIds: string[]): Promise<void> {
+  await updateCart(owner, { $set: { giftCardIds } });
+}
+
 export async function clearCart(owner: CartOwner): Promise<void> {
-  await updateCart(owner, { $set: { items: [], couponCodes: [] } });
+  await updateCart(owner, { $set: { items: [], couponCodes: [], giftCardIds: [] } });
 }
 
 // Takes out only these products, so a product added at the same moment isn't lost.

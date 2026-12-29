@@ -23,7 +23,7 @@ export function wrongStepMessage(status: OrderStatus) {
   return `This order is ${status}, so it can't take this step. Reload the page to see it as it is now.`;
 }
 
-// A coupon ran out or a price changed after the shopper opened the page.
-export function priceChangedMessage(totalPaise: number) {
-  return `The total is now ${formatPaise(totalPaise)}. Check your order and try again.`;
+// A coupon ran out, a gift card was used elsewhere or a price changed after the shopper opened the page.
+export function priceChangedMessage(payablePaise: number) {
+  return `The amount to pay is now ${formatPaise(payablePaise)}. Check your order and try again.`;
 }

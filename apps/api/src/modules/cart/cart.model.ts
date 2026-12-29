@@ -16,6 +16,7 @@ const cartSchema = new Schema(
     items: { type: [cartItemSchema], default: [] },
     // Checked again every time the cart is read and when it is ordered.
     couponCodes: { type: [String], default: [] },
+    giftCardIds: { type: [{ type: Schema.Types.ObjectId, ref: "GiftCard" }], default: [] },
   },
   { timestamps: true },
 );

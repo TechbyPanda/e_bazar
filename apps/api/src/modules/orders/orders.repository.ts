@@ -12,6 +12,8 @@ export type OrderItem = {
 
 export type OrderDiscount = { code: string; amountPaise: number };
 
+export type OrderGiftCard = { id: string; last4: string; amountPaise: number };
+
 export type NewOrder = {
   userId: string;
   items: OrderItem[];
@@ -20,6 +22,7 @@ export type NewOrder = {
   discounts: OrderDiscount[];
   /** After discounts. */
   totalPaise: number;
+  giftCards: OrderGiftCard[];
   name: string;
   phone: string;
   /** null for a store order: nothing is delivered. */
@@ -32,7 +35,12 @@ export type NewOrder = {
 };
 
 // What the API returns for an order (userId stays on the server).
-export type Order = Omit<NewOrder, "userId" | "walkInId"> & { id: string; createdAt: Date };
+export type Order = Omit<NewOrder, "userId" | "walkInId"> & {
+  id: string;
+  /** What was left to pay after the gift cards. */
+  payablePaise: number;
+  createdAt: Date;
+};
 
 type OrderDocument = Omit<
   OrderFields,
@@ -40,6 +48,7 @@ type OrderDocument = Omit<
   | "userId"
   | "subtotalPaise"
   | "discounts"
+  | "giftCards"
   | "address"
   | "channel"
   | "storeId"
@@ -48,6 +57,7 @@ type OrderDocument = Omit<
   _id: Types.ObjectId;
   subtotalPaise?: number | null | undefined;
   discounts?: OrderDiscount[];
+  giftCards?: (Omit<OrderGiftCard, "id"> & { giftCardId: Types.ObjectId })[];
   address?: string | null | undefined;
   channel?: OrderChannel;
   storeId?: Types.ObjectId | null | undefined;
@@ -55,6 +65,11 @@ type OrderDocument = Omit<
 };
 
 function toOrder(doc: OrderDocument): Order {
+  const giftCards = (doc.giftCards ?? []).map(({ giftCardId, last4, amountPaise }) => ({
+    id: giftCardId.toString(),
+    last4,
+    amountPaise,
+  }));
   return {
     id: doc._id.toString(),
     items: doc.items.map((item) => ({
@@ -68,6 +83,8 @@ function toOrder(doc: OrderDocument): Order {
     subtotalPaise: doc.subtotalPaise ?? doc.totalPaise,
     discounts: (doc.discounts ?? []).map(({ code, amountPaise }) => ({ code, amountPaise })),
     totalPaise: doc.totalPaise,
+    giftCards,
+    payablePaise: doc.totalPaise - giftCards.reduce((sum, card) => sum + card.amountPaise, 0),
     name: doc.name,
     phone: doc.phone,
     address: doc.address ?? null,
@@ -81,7 +98,10 @@ function toOrder(doc: OrderDocument): Order {
 }
 
 export async function createOrder(order: NewOrder): Promise<Order> {
-  const doc = await OrderModel.create(order);
+  const doc = await OrderModel.create({
+    ...order,
+    giftCards: order.giftCards.map(({ id, ...card }) => ({ giftCardId: id, ...card })),
+  });
   return toOrder(doc.toObject());
 }
 

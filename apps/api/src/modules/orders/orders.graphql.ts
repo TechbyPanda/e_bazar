@@ -39,6 +39,12 @@ export const typeDefs = /* GraphQL */ `
     amountPaise: Int!
   }
 
+  type OrderGiftCard {
+    id: ID!
+    last4: String!
+    amountPaise: Int!
+  }
+
   type Order {
     id: ID!
     items: [OrderItem!]!
@@ -47,6 +53,10 @@ export const typeDefs = /* GraphQL */ `
     discounts: [OrderDiscount!]!
     "After discounts."
     totalPaise: Int!
+    "What gift cards paid of totalPaise."
+    giftCards: [OrderGiftCard!]!
+    "What was left to pay after the gift cards."
+    payablePaise: Int!
     name: String!
     phone: String!
     "null for a store order: the customer took the goods with them."
@@ -84,7 +94,7 @@ export const typeDefs = /* GraphQL */ `
   }
 
   extend type Mutation {
-    "Orders everything in the cart: checks and reduces stock, uses the coupons, saves the order, empties the cart. expectedPaise: the total the shopper was shown; if it changed since, nothing is ordered (PRICE_CHANGED)."
+    "Orders everything in the cart: checks and reduces stock, uses the coupons and gift cards, saves the order, empties the cart. expectedPaise: the payablePaise the shopper was shown; if it changed since, nothing is ordered (PRICE_CHANGED)."
     placeOrder(input: PlaceOrderInput!, expectedPaise: Int): Order!
     "Store staff only. Orders the cart of the walk-in in the Walk-In-Id header, paid at the counter, and ends the walk-in."
     placeStoreOrder(expectedPaise: Int): Order!

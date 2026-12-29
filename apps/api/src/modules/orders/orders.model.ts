@@ -22,6 +22,16 @@ const orderDiscountSchema = new Schema(
   { _id: false },
 );
 
+// What gift cards paid. The end of the code is copied, so an order can be shown without looking the card up.
+const orderGiftCardSchema = new Schema(
+  {
+    giftCardId: { type: Schema.Types.ObjectId, ref: "GiftCard", required: true },
+    last4: { type: String, required: true },
+    amountPaise: { type: Number, required: true },
+  },
+  { _id: false },
+);
+
 const orderSchema = new Schema(
   {
     // Who placed it: the shopper, or the store's login.
@@ -32,6 +42,8 @@ const orderSchema = new Schema(
     discounts: { type: [orderDiscountSchema], default: [] },
     // After discounts. This is what the sales reports add up.
     totalPaise: { type: Number, required: true },
+    // Part of totalPaise that was paid with gift cards.
+    giftCards: { type: [orderGiftCardSchema], default: [] },
     name: { type: String, required: true },
     phone: { type: String, required: true },
     // Missing on a store order: the customer took the goods with them.

@@ -1,6 +1,8 @@
 import { EmptyCartError, OutOfStockError, ValidationError } from "#errors/AppError";
 import type { CartDiscount } from "#modules/coupons/coupons.service";
 import * as couponsService from "#modules/coupons/coupons.service";
+import type { CartGiftCard } from "#modules/giftCards/giftCards.service";
+import * as giftCardsService from "#modules/giftCards/giftCards.service";
 import { outOfStockMessage } from "#modules/products/products.constants";
 import type { Product } from "#modules/products/products.repository";
 import * as productsRepository from "#modules/products/products.repository";
@@ -28,7 +30,16 @@ export type Cart = {
   discountPaise: number;
   /** After discounts. */
   totalPaise: number;
+  giftCards: CartGiftCard[];
+  giftCardPaise: number;
+  /** What is left to pay: the total without what gift cards pay. */
+  payablePaise: number;
 };
+
+// A walk-in has no account, so cards made for one customer don't work there.
+function getBuyerId(owner: CartOwner): string | null {
+  return owner.type === "user" ? owner.id : null;
+}
 
 // Pure: joins the stored lines with today's products and adds them up.
 // LATER: tell the shopper when a product in their cart was removed; for now its line is skipped.
@@ -57,19 +68,29 @@ function assertQuantityAllowed(product: Product, quantity: number) {
     throw new OutOfStockError(outOfStockMessage(product.name, product.stock));
 }
 
+// Coupons first, then gift cards: a gift card is money, so it pays what is left after the discounts. The order uses
+// this too, so the cart and the order can't add up differently.
+export async function priceCart(
+  owner: CartOwner,
+  { couponCodes, giftCardIds }: StoredCart,
+  subtotalPaise: number,
+) {
+  const coupons = await couponsService.priceCoupons(couponCodes, subtotalPaise);
+  const totalPaise = subtotalPaise - coupons.discountPaise;
+  const cards = await giftCardsService.priceGiftCards(giftCardIds, getBuyerId(owner), totalPaise);
+  return { ...coupons, totalPaise, ...cards, payablePaise: totalPaise - cards.giftCardPaise };
+}
+
 // Lines whose product has left the shop (hidden) are taken out for good. Otherwise they would stay in the
 // cart unseen and make checkout fail.
-async function loadCart(owner: CartOwner, { lines, couponCodes }: StoredCart): Promise<Cart> {
+async function loadCart(owner: CartOwner, stored: StoredCart): Promise<Cart> {
+  const { lines } = stored;
   const products = await productsRepository.findProductsByIds(lines.map((line) => line.productId));
   const inShop = new Set(products.map((product) => product.id));
   const goneIds = lines.map((line) => line.productId).filter((id) => !inShop.has(id));
   if (goneIds.length > 0) await cartRepository.removeCartLines(owner, goneIds);
   const cart = buildCartItems(lines, products);
-  const { discounts, discountPaise } = await couponsService.priceCoupons(
-    couponCodes,
-    cart.subtotalPaise,
-  );
-  return { ...cart, discounts, discountPaise, totalPaise: cart.subtotalPaise - discountPaise };
+  return { ...cart, ...(await priceCart(owner, stored, cart.subtotalPaise)) };
 }
 
 // Sets one product's quantity, adding the line if it isn't in the cart yet.
@@ -132,6 +153,25 @@ export async function removeCoupon(owner: CartOwner, code: string): Promise<Cart
   await cartRepository.saveCouponCodes(
     owner,
     couponCodes.filter((applied) => applied !== code),
+  );
+  return getCart(owner);
+}
+
+export async function applyGiftCard(owner: CartOwner, code: string): Promise<Cart> {
+  const { items } = await getCart(owner);
+  if (items.length === 0) throw new EmptyCartError(EMPTY_CART_MESSAGE);
+  const { giftCardIds } = await cartRepository.findCart(owner);
+  const updated = await giftCardsService.addGiftCardId(giftCardIds, code, getBuyerId(owner));
+  await cartRepository.saveGiftCardIds(owner, updated);
+  return getCart(owner);
+}
+
+// Removing a card that isn't on the cart leaves the cart as it is.
+export async function removeGiftCard(owner: CartOwner, id: string): Promise<Cart> {
+  const { giftCardIds } = await cartRepository.findCart(owner);
+  await cartRepository.saveGiftCardIds(
+    owner,
+    giftCardIds.filter((applied) => applied !== id),
   );
   return getCart(owner);
 }

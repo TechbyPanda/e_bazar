@@ -62,6 +62,18 @@ export async function findUserWithPassword(
   return { user: toUser(doc), passwordHash: doc.passwordHash, isDisabled: doc.isDisabled ?? false };
 }
 
+export async function findCustomerIdByEmail(email: string): Promise<string | null> {
+  const doc = await UserModel.findOne({ email, role: "CUSTOMER" }).select("_id").lean();
+  return doc?._id.toString() ?? null;
+}
+
+export async function findEmailsByIds(ids: string[]): Promise<Map<string, string>> {
+  const docs = await UserModel.find({ _id: { $in: ids } })
+    .select("email")
+    .lean();
+  return new Map(docs.map(({ _id, email }) => [_id.toString(), email]));
+}
+
 // null: the email is taken. The unique index decides, so two sign-ups at once can't both succeed.
 export async function createUser(user: NewUser): Promise<User | null> {
   try {

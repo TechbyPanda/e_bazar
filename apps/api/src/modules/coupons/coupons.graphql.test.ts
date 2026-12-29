@@ -235,7 +235,7 @@ describe("placeOrder with coupons", () => {
 
     expect(refused).toMatchObject({
       code: "PRICE_CHANGED",
-      message: "The total is now ₹1,000.00. Check your order and try again.",
+      message: "The amount to pay is now ₹1,000.00. Check your order and try again.",
     });
     expect(await OrderModel.countDocuments()).toBe(0);
     expect((await ProductModel.findById(productId).lean())?.stock).toBe(10);

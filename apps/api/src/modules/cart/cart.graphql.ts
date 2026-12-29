@@ -2,6 +2,10 @@ import type { GraphqlContext } from "#graphql/context";
 import { parseArgs } from "#graphql/errors";
 import { toGraphqlProduct } from "#modules/products/products.graphql";
 import { applyCouponArgsSchema, removeCouponArgsSchema } from "#modules/coupons/coupons.validator";
+import {
+  applyGiftCardArgsSchema,
+  removeGiftCardArgsSchema,
+} from "#modules/giftCards/giftCards.validator";
 import { findCartOwner } from "#modules/walkIns/walkIns.service";
 import type { Cart } from "./cart.service.ts";
 import * as cartService from "./cart.service.ts";
@@ -26,6 +30,21 @@ export const typeDefs = /* GraphQL */ `
     discountPaise: Int!
     "After discounts."
     totalPaise: Int!
+    "In the order they were added."
+    giftCards: [CartGiftCard!]!
+    giftCardPaise: Int!
+    "What is left to pay: totalPaise without giftCardPaise."
+    payablePaise: Int!
+  }
+
+  type CartGiftCard {
+    id: ID!
+    "The end of its code."
+    last4: String!
+    "What it pays of this order."
+    amountPaise: Int!
+    "Why it pays nothing right now; null when it works."
+    problem: String
   }
 
   type CartDiscount {
@@ -49,6 +68,9 @@ export const typeDefs = /* GraphQL */ `
     "Any letter case. COUPON_NOT_COMBINABLE: there is a main coupon already; ask, then send replaceMain: true."
     applyCoupon(code: String!, replaceMain: Boolean = false): Cart!
     removeCoupon(code: String!): Cart!
+    "16 letters and digits; dashes, spaces and letter case don't matter. The money is taken when ordering."
+    applyGiftCard(code: String!): Cart!
+    removeGiftCard(id: ID!): Cart!
   }
 `;
 
@@ -89,6 +111,16 @@ export const resolvers = {
       const owner = await findCartOwner(context.user, context.walkInId);
       const { code } = parseArgs(removeCouponArgsSchema, args);
       return toGraphqlCart(await cartService.removeCoupon(owner, code));
+    },
+    applyGiftCard: async (_parent: unknown, args: unknown, context: GraphqlContext) => {
+      const owner = await findCartOwner(context.user, context.walkInId);
+      const { code } = parseArgs(applyGiftCardArgsSchema, args);
+      return toGraphqlCart(await cartService.applyGiftCard(owner, code));
+    },
+    removeGiftCard: async (_parent: unknown, args: unknown, context: GraphqlContext) => {
+      const owner = await findCartOwner(context.user, context.walkInId);
+      const { id } = parseArgs(removeGiftCardArgsSchema, args);
+      return toGraphqlCart(await cartService.removeGiftCard(owner, id));
     },
   },
 };

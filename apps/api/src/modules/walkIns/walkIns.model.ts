@@ -12,6 +12,7 @@ const walkInSchema = new Schema(
     // Their cart. Kept here instead of in `carts`, so it ends when the walk-in ends.
     items: { type: [cartItemSchema], default: [] },
     couponCodes: { type: [String], default: [] },
+    giftCardIds: { type: [{ type: Schema.Types.ObjectId, ref: "GiftCard" }], default: [] },
     orderId: { type: Schema.Types.ObjectId, ref: "Order" },
   },
   { timestamps: true },

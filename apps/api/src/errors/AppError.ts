@@ -104,6 +104,13 @@ export class CouponNotCombinableError extends AppError {
   }
 }
 
+export class GiftCardInvalidError extends AppError {
+  constructor(message: string) {
+    super(409, ERROR_CODES.GIFT_CARD_INVALID, message);
+    this.name = "GiftCardInvalidError";
+  }
+}
+
 export class PriceChangedError extends AppError {
   constructor(message: string) {
     super(409, ERROR_CODES.PRICE_CHANGED, message);

@@ -11,7 +11,9 @@ import {
 import { EMPTY_CART_MESSAGE } from "#modules/cart/cart.constants";
 import type { CartLine, CartOwner } from "#modules/cart/cart.repository";
 import * as cartRepository from "#modules/cart/cart.repository";
+import { priceCart } from "#modules/cart/cart.service";
 import * as couponsService from "#modules/coupons/coupons.service";
+import * as giftCardsService from "#modules/giftCards/giftCards.service";
 import { outOfStockMessage } from "#modules/products/products.constants";
 import type { Product } from "#modules/products/products.repository";
 import * as productsRepository from "#modules/products/products.repository";
@@ -72,33 +74,39 @@ async function refuseGoneProducts(owner: CartOwner) {
 
 // Turns a cart into an order. Only call it inside runInTransaction: stock, order and cart change together or not at
 // all. The cart is read here too, so pressing the button twice can't order the same cart twice.
-// expectedPaise: the total the buyer was shown. If it is different by now, they decide again.
+// expectedPaise: what the buyer was told they still have to pay. If it is different by now, they decide again.
 async function orderCart(
   owner: CartOwner,
-  details: Omit<NewOrder, "items" | "subtotalPaise" | "discounts" | "totalPaise">,
+  details: Omit<NewOrder, "items" | "subtotalPaise" | "discounts" | "totalPaise" | "giftCards">,
   expectedPaise: number | undefined,
 ): Promise<Order> {
-  const { lines, couponCodes } = await cartRepository.findCart(owner);
+  const cart = await cartRepository.findCart(owner);
+  const { lines } = cart;
   if (lines.length === 0) throw new EmptyCartError(EMPTY_CART_MESSAGE);
 
   const products = await productsRepository.findProductsByIds(lines.map((line) => line.productId));
   const items = buildOrderItems(lines, products);
   const subtotalPaise = items.reduce((sum, item) => sum + item.lineTotalPaise, 0);
-  const priced = await couponsService.priceCoupons(couponCodes, subtotalPaise);
-  const totalPaise = subtotalPaise - priced.discountPaise;
-  if (expectedPaise !== undefined && expectedPaise !== totalPaise) {
-    throw new PriceChangedError(priceChangedMessage(totalPaise));
+  const { discounts, totalPaise, giftCards, payablePaise } = await priceCart(
+    owner,
+    cart,
+    subtotalPaise,
+  );
+  if (expectedPaise !== undefined && expectedPaise !== payablePaise) {
+    throw new PriceChangedError(priceChangedMessage(payablePaise));
   }
 
   await reduceStock(items);
-  await couponsService.claimCoupons(priced.discounts);
+  await couponsService.claimCoupons(discounts);
   const order = await ordersRepository.createOrder({
     ...details,
     items,
     subtotalPaise,
-    discounts: priced.discounts.filter(({ amountPaise }) => amountPaise > 0),
+    discounts: discounts.filter(({ amountPaise }) => amountPaise > 0),
     totalPaise,
+    giftCards: giftCards.filter(({ amountPaise }) => amountPaise > 0),
   });
+  await giftCardsService.spendGiftCards(giftCards, order.id);
   await cartRepository.clearCart(owner);
   return order;
 }
