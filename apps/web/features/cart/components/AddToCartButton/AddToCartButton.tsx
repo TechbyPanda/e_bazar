@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { useToast } from "@/components/ui/Toast/ToastProvider";
 import { ROUTES } from "@/constants/routes";
 import { addToCartAction } from "@/features/cart/cart.actions";
 import { CART_LABELS } from "@/features/cart/cart.constants";
@@ -27,6 +28,17 @@ type AddToCartButtonProps = {
 export function AddToCartButton(props: AddToCartButtonProps) {
   const { productId, isOutOfStock } = props;
   const [state, formAction, isPending] = useActionState(addToCartAction, INITIAL_STATE);
+  const showToast = useToast();
+
+  // Every answer of the action is a new object, so adding the same product twice shows it twice. Not done by wrapping the
+  // action: then the form would stop working without JavaScript.
+  useEffect(() => {
+    if (!state.added) return;
+    showToast({
+      message: CART_LABELS.added,
+      link: { href: ROUTES.cart, label: CART_LABELS.viewCart },
+    });
+  }, [state, showToast]);
 
   return (
     <form action={formAction} className={styles.form}>
@@ -35,12 +47,14 @@ export function AddToCartButton(props: AddToCartButtonProps) {
         {getButtonLabel(props, isPending)}
       </button>
       {state.added && (
-        <p role="status" className={styles.added}>
-          {CART_LABELS.added}{" "}
-          <Link href={ROUTES.cart} className={styles.link}>
-            {CART_LABELS.viewCart}
-          </Link>
-        </p>
+        <noscript>
+          <p className={styles.added}>
+            {CART_LABELS.added}{" "}
+            <Link href={ROUTES.cart} className={styles.link}>
+              {CART_LABELS.viewCart}
+            </Link>
+          </p>
+        </noscript>
       )}
       {state.error && (
         <p role="alert" className={styles.error}>

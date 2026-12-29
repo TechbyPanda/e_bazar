@@ -10,7 +10,7 @@ explained in an interview.
 
 ## Outcomes (what the user checks)
 
-- [ ] Actions such as `Add to cart` show a small message (toast) that disappears by itself and is read out by screen readers.
+- [x] Actions such as `Add to cart` show a small message (toast) that disappears by itself and is read out by screen readers.
 - [ ] The line under the current admin tab slides to the tab that is clicked, without a flicker.
 - [ ] Changing a quantity in the cart shows at once and goes back if the API refuses it.
 - [ ] A written review lists what was hard to read, what changed and why, with links to the official guides behind it.
@@ -51,7 +51,7 @@ None.
 
 ### T1 — Toasts with `useContext` and `useReducer`
 
-- **Status:** todo
+- **Status:** done (2026-12-29)
 - **Skill:** react-ts
 - **Goal:** One place shows short messages from anywhere.
 - **Where:** `components/ui/Toast/*`, `app/layout.tsx`, `AddToCartButton`

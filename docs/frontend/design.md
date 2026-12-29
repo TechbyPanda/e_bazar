@@ -25,6 +25,7 @@ Shared form pieces are in `components/ui`; the navbar, banner and product cards 
 - **Admin tiles:** muted label over a bold number on `--color-surface`; two per row on a phone, four on a wide screen.
 - **Admin tables:** a table from 64rem; below that, one card per row with the column names in the cells.
 
+- **Toast:** white text on `--color-badge-bg`; full width at the bottom on a phone, 22rem at the top right from 40rem.
 - **Header:** one row, also at 360px: logo, `Products`, `Cart` (badge only when it isn't empty), then `Sign in` or the
   profile icon. Nothing for staff goes here.
 - **Avatar:** the first letter of the name on `--color-primary`; 32px in the header, 64px on the profile page.

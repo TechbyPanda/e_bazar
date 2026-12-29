@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Navbar } from "@/components/layout/Navbar/Navbar";
+import { ToastProvider } from "@/components/ui/Toast/ToastProvider";
 import { APP_NAME } from "@/constants/app";
 import "./globals.css";
 
@@ -26,8 +27,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={roboto.variable}>
       <body>
-        <Navbar />
-        {children}
+        <ToastProvider>
+          <Navbar />
+          {children}
+        </ToastProvider>
       </body>
     </html>
   );

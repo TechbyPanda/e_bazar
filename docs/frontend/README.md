@@ -117,6 +117,15 @@ Two columns from 48rem, one below.
 
 `app/error.tsx` shows a message and `Try again` for any page without its own error page.
 
+### Toasts (`components/ui/Toast`)
+
+`const showToast = useToast()`, then `showToast({ message: "Saved", link? })` from any client component.
+
+- **What it is for:** confirming something that worked. Errors stay next to the form, because people need time to act on them.
+- **Rules** (`toastReducer`): at most three, and the same message is never shown twice. Each goes away after 6 seconds, but not while
+  the pointer or the keyboard focus is on it.
+- **Without JavaScript** there are no toasts, so `AddToCartButton` puts its message in a `<noscript>`.
+
 ### Accounts (`features/auth`)
 
 - **Session:** after `signIn` or `signUp`, the Server Action stores the API's tokens in two cookies, `access` (15 minutes)
