@@ -34,17 +34,19 @@ async function getOwnOrder(userId: string, orderId: string): Promise<Order> {
 async function saveResult(payment: Payment, result: PaymentResult): Promise<void> {
   if (result.status === "open") return;
   if (result.status === "failed") return paymentsRepository.markFailed(payment.id);
-  if (result.amountPaise !== payment.amountPaise) {
+  const isRightAmount = result.amountPaise === payment.amountPaise;
+  if (!isRightAmount) {
     console.error(
       `Payment ${payment.id}: expected ${payment.amountPaise} paise, the gateway got ${result.amountPaise}`,
     );
-    return;
   }
 
   const isOrderPaid = await runInTransaction(async () => {
     if (!(await paymentsRepository.markPaid(payment.id))) return false;
-    if (await ordersRepository.markOrderPaid(payment.orderId, payment.gateway)) return true;
-    // Too late, or already paid another way. The worker sends the money back.
+    if (isRightAmount && (await ordersRepository.markOrderPaid(payment.orderId, payment.gateway))) {
+      return true;
+    }
+    // The wrong amount, too late, or already paid another way. The worker sends the money back.
     await paymentsRepository.markRefundDue(payment.id);
     return false;
   });

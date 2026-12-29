@@ -249,13 +249,14 @@ describe("messages from a gateway", () => {
     );
   });
 
-  it("doesn't accept a different amount", async () => {
+  it("sends a different amount back and keeps waiting", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const { id } = await order();
     const ref = await startDemo(id);
     await DemoPaymentModel.updateOne({ _id: ref }, { amountPaise: 1_00 });
 
     expect(await finish(id, true)).toMatchObject({ paymentStatus: "waiting" });
+    expect(await paymentStates()).toEqual(["refund_due"]);
   });
 });
 
@@ -309,6 +310,18 @@ describe("an order that nobody pays", () => {
     expect((await DemoPaymentModel.findById(ref).lean())?.status).toBe("refunded");
     expect(await statusOf(id)).toBe("expired");
     expect(await stock()).toBe(5);
+  });
+
+  it("also sends it back when that payment had failed at first", async () => {
+    const { id } = await order();
+    const ref = await startDemo(id);
+    await finish(id, false);
+    await paymentsService.expireUnpaidOrders(later());
+    await DemoPaymentModel.updateOne({ _id: ref }, { status: "paid" });
+
+    await paymentsService.checkStartedPayments(new Date(Date.now() + 6 * 60_000));
+
+    expect(await paymentStates()).toEqual(["refund_due"]);
   });
 
   it("leaves cash orders alone", async () => {

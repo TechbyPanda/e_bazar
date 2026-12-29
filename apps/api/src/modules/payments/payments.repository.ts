@@ -50,10 +50,10 @@ export async function listUnfinishedPayments(orderId: string): Promise<Payment[]
   return (await PaymentModel.find({ orderId, status: UNFINISHED }).lean()).map(toPayment);
 }
 
-/** Started after `since`, and not asked about since `checkedBefore`. */
+/** Unfinished, started after `since`, and not asked about since `checkedBefore`. */
 export async function listPaymentsToCheck(since: Date, checkedBefore: Date): Promise<Payment[]> {
   const docs = await PaymentModel.find({
-    status: "started",
+    status: UNFINISHED,
     checkedAt: { $lt: checkedBefore },
     createdAt: { $gte: since },
   }).lean();
