@@ -161,14 +161,14 @@ export const resolvers = {
       const user = requireUser(context.user);
       if (user.role === "STORE_STAFF") throw new ForbiddenError(USE_STORE_ORDER_MESSAGE);
       const { input, paymentMethod, expectedPaise } = parseArgs(placeOrderArgsSchema, args);
-      const payment = { chosen: paymentMethod, expectedPaise };
+      const payment = { paymentMethod, expectedPaise };
       return toGraphqlOrder(await ordersService.placeOrder(user.id, input, payment));
     },
     placeStoreOrder: async (_parent: unknown, args: unknown, context: GraphqlContext) => {
       const staff = requireStoreStaff(context.user);
       const walkIn = await requireWalkIn(staff, context.walkInId);
       const { paymentMethod, expectedPaise } = parseArgs(placeStoreOrderArgsSchema, args);
-      const payment = { chosen: paymentMethod, expectedPaise };
+      const payment = { paymentMethod, expectedPaise };
       return toGraphqlOrder(await ordersService.placeStoreOrder(staff, walkIn, payment));
     },
   },

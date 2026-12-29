@@ -11,7 +11,7 @@ import {
 import { EMPTY_CART_MESSAGE } from "#modules/cart/cart.constants";
 import type { CartLine, CartOwner } from "#modules/cart/cart.repository";
 import * as cartRepository from "#modules/cart/cart.repository";
-import { priceCart } from "#modules/cart/cart.service";
+import { priceCart, removeGoneProducts } from "#modules/cart/cart.service";
 import * as couponsService from "#modules/coupons/coupons.service";
 import * as giftCardsService from "#modules/giftCards/giftCards.service";
 import { outOfStockMessage } from "#modules/products/products.constants";
@@ -31,17 +31,19 @@ import {
   priceChangedMessage,
   PRODUCT_GONE_MESSAGE,
   wrongStepMessage,
+  type OrderChannel,
   type OrderStatus,
   type PaymentMethod,
 } from "./orders.constants.ts";
 import { CSV_HEADER, toOrderCsvRow } from "./orders.csv.ts";
 import type { NewOrder, Order, OrderFilter, OrderItem } from "./orders.repository.ts";
 import * as ordersRepository from "./orders.repository.ts";
+import { getInvoiceEmailFields } from "./orders.repository.ts";
 import type { DeliveryDetails } from "./orders.validator.ts";
 
 export type PaymentChoice = {
   /** Without it: cash. */
-  chosen?: PaymentMethod | undefined;
+  paymentMethod?: PaymentMethod | undefined;
   /** What the buyer was told they still have to pay. If it is different by now, they decide again. */
   expectedPaise?: number | undefined;
 };
@@ -78,30 +80,28 @@ async function reduceStock(items: OrderItem[]) {
 async function refuseGoneProducts(owner: CartOwner) {
   const lines = await cartRepository.findCartLines(owner);
   const products = await productsRepository.findProductsByIds(lines.map((line) => line.productId));
-  const inShop = new Set(products.map((product) => product.id));
-  const goneIds = lines.map((line) => line.productId).filter((id) => !inShop.has(id));
-  if (goneIds.length === 0) return;
-  await cartRepository.removeCartLines(owner, goneIds);
-  throw new NotFoundError(PRODUCT_GONE_MESSAGE);
+  const hasRemoved = await removeGoneProducts(owner, lines, products);
+  if (hasRemoved) throw new NotFoundError(PRODUCT_GONE_MESSAGE);
 }
 
 // How the order will be paid. At a gateway it first waits for the money; the goods are kept for the buyer meanwhile.
 function getPaymentFields(
-  cash: "COD" | "COUNTER",
-  chosen: PaymentMethod,
+  channel: OrderChannel,
+  wantedMethod: PaymentMethod | undefined,
   payablePaise: number,
 ): Pick<NewOrder, "paymentMethod" | "paymentStatus" | "payBy" | "invoiceEmail"> {
-  // Gift cards paid all of it: there is nothing to ask a gateway for.
-  if (chosen !== cash && payablePaise > 0) {
-    if (!findGateway(chosen)) throw new ValidationError(METHOD_UNAVAILABLE_MESSAGE);
-    return {
-      paymentMethod: chosen,
-      paymentStatus: "waiting",
-      payBy: new Date(Date.now() + PAY_WITHIN_MS),
-    };
+  const cashMethod = channel === "STORE" ? "COUNTER" : "COD";
+  const paymentMethod = wantedMethod ?? cashMethod;
+  // The second case: gift cards paid all of it, so there is nothing to ask a gateway for.
+  if (paymentMethod === cashMethod || payablePaise === 0) {
+    return { paymentMethod: cashMethod, ...getInvoiceEmailFields(channel) };
   }
-  // The email is for online orders: a walk-in gives no address.
-  return { paymentMethod: cash, ...(cash === "COD" && { invoiceEmail: "pending" }) };
+  if (!findGateway(paymentMethod)) throw new ValidationError(METHOD_UNAVAILABLE_MESSAGE);
+  return {
+    paymentMethod,
+    paymentStatus: "waiting",
+    payBy: new Date(Date.now() + PAY_WITHIN_MS),
+  };
 }
 
 // Turns a cart into an order. Only call it inside runInTransaction: stock, order and cart change together or not at
@@ -112,7 +112,7 @@ async function orderCart(
     NewOrder,
     "userId" | "name" | "phone" | "address" | "channel" | "storeId" | "walkInId" | "status"
   >,
-  { cash, chosen, expectedPaise }: { cash: "COD" | "COUNTER" } & PaymentChoice,
+  { paymentMethod, expectedPaise }: PaymentChoice,
 ): Promise<Order> {
   const cart = await cartRepository.findCart(owner);
   const { lines } = cart;
@@ -134,7 +134,7 @@ async function orderCart(
   await couponsService.claimCoupons(discounts);
   const order = await ordersRepository.createOrder({
     ...details,
-    ...getPaymentFields(cash, chosen ?? cash, payablePaise),
+    ...getPaymentFields(details.channel, paymentMethod, payablePaise),
     items,
     subtotalPaise,
     discounts: discounts.filter(({ amountPaise }) => amountPaise > 0),
@@ -163,7 +163,7 @@ export async function placeOrder(
         storeId: null,
         status: "placed",
       },
-      { cash: "COD", ...payment },
+      payment,
     ),
   );
   // Only now that the order is saved, and without waiting for it.
@@ -193,7 +193,7 @@ export async function placeStoreOrder(
         walkInId: walkIn.id,
         status: "delivered",
       },
-      { cash: "COUNTER", ...payment },
+      payment,
     );
     const ended = await walkInsRepository.markWalkInOrdered(walkIn.id, staff.storeId, order.id);
     if (!ended) throw new WalkInRequiredError(WALK_IN_REQUIRED_MESSAGE);

@@ -1,5 +1,5 @@
 import { toPage, type Page } from "#constants/pagination";
-import * as ordersRepository from "#modules/orders/orders.repository";
+import * as orderReportsRepository from "#modules/orders/orders.reports.repository";
 import type { AdminProduct } from "#modules/products/products.repository";
 import * as productsRepository from "#modules/products/products.repository";
 import type { Customer } from "#modules/users/users.repository";
@@ -22,8 +22,8 @@ export type CustomerWithOrders = Customer & { orderCount: number };
 
 export async function getSummary(): Promise<AdminSummary> {
   const [orderCount, salesPaise, productCount, customerCount, lowStock] = await Promise.all([
-    ordersRepository.countSoldOrders(),
-    ordersRepository.sumSalesPaise(),
+    orderReportsRepository.countSoldOrders(),
+    orderReportsRepository.sumSalesPaise(),
     productsRepository.countProducts(),
     usersRepository.countCustomers(),
     productsRepository.listLowStock(LOW_STOCK_MAX, LOW_STOCK_SHOWN),
@@ -42,7 +42,7 @@ export async function listCustomers({
     usersRepository.listCustomers({ skip: (page - 1) * limit, limit }),
     usersRepository.countCustomers(),
   ]);
-  const orderCounts = await ordersRepository.countOrdersByUser(customers.map(({ id }) => id));
+  const orderCounts = await orderReportsRepository.countOrdersByUser(customers.map(({ id }) => id));
   const items = customers.map((customer) => ({
     ...customer,
     orderCount: orderCounts.get(customer.id) ?? 0,

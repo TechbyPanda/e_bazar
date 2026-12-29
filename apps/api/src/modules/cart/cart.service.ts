@@ -21,11 +21,8 @@ export type CartItem = {
   lineTotalPaise: number;
 };
 
-export type Cart = {
-  items: CartItem[];
-  itemCount: number;
-  /** Before discounts. */
-  subtotalPaise: number;
+/** What a cart costs, after its coupons and gift cards. */
+export type CartPrice = {
   discounts: CartDiscount[];
   discountPaise: number;
   /** After discounts. */
@@ -34,6 +31,13 @@ export type Cart = {
   giftCardPaise: number;
   /** What is left to pay: the total without what gift cards pay. */
   payablePaise: number;
+};
+
+export type Cart = CartPrice & {
+  items: CartItem[];
+  itemCount: number;
+  /** Before discounts. */
+  subtotalPaise: number;
 };
 
 // A walk-in has no account, so cards made for one customer don't work there.
@@ -74,21 +78,47 @@ export async function priceCart(
   owner: CartOwner,
   { couponCodes, giftCardIds }: StoredCart,
   subtotalPaise: number,
-) {
-  const coupons = await couponsService.priceCoupons(couponCodes, subtotalPaise);
-  const totalPaise = subtotalPaise - coupons.discountPaise;
-  const cards = await giftCardsService.priceGiftCards(giftCardIds, getBuyerId(owner), totalPaise);
-  return { ...coupons, totalPaise, ...cards, payablePaise: totalPaise - cards.giftCardPaise };
+): Promise<CartPrice> {
+  const { discounts, discountPaise } = await couponsService.priceCoupons(
+    couponCodes,
+    subtotalPaise,
+  );
+  const totalPaise = subtotalPaise - discountPaise;
+  const { giftCards, giftCardPaise } = await giftCardsService.priceGiftCards(
+    giftCardIds,
+    getBuyerId(owner),
+    totalPaise,
+  );
+  return {
+    discounts,
+    discountPaise,
+    totalPaise,
+    giftCards,
+    giftCardPaise,
+    payablePaise: totalPaise - giftCardPaise,
+  };
 }
 
-// Lines whose product has left the shop (hidden) are taken out for good. Otherwise they would stay in the
-// cart unseen and make checkout fail.
+/**
+ * Takes lines out for good when their product has left the shop (hidden). Otherwise they would stay in the cart unseen
+ * and make checkout fail. `products`: those of the lines that are still in the shop. Returns whether any line went.
+ */
+export async function removeGoneProducts(
+  owner: CartOwner,
+  lines: CartLine[],
+  products: Product[],
+): Promise<boolean> {
+  const idsInShop = new Set(products.map((product) => product.id));
+  const goneIds = lines.map((line) => line.productId).filter((id) => !idsInShop.has(id));
+  if (goneIds.length === 0) return false;
+  await cartRepository.removeCartLines(owner, goneIds);
+  return true;
+}
+
 async function loadCart(owner: CartOwner, stored: StoredCart): Promise<Cart> {
   const { lines } = stored;
   const products = await productsRepository.findProductsByIds(lines.map((line) => line.productId));
-  const inShop = new Set(products.map((product) => product.id));
-  const goneIds = lines.map((line) => line.productId).filter((id) => !inShop.has(id));
-  if (goneIds.length > 0) await cartRepository.removeCartLines(owner, goneIds);
+  await removeGoneProducts(owner, lines, products);
   const cart = buildCartItems(lines, products);
   return { ...cart, ...(await priceCart(owner, stored, cart.subtotalPaise)) };
 }
@@ -141,6 +171,7 @@ export async function applyCoupon(
 ): Promise<Cart> {
   const { items, subtotalPaise } = await getCart(owner);
   if (items.length === 0) throw new EmptyCartError(EMPTY_CART_MESSAGE);
+  // Read after getCart, which may have changed the stored cart.
   const { couponCodes } = await cartRepository.findCart(owner);
   const updated = await couponsService.addCouponCode(couponCodes, input, subtotalPaise);
   await cartRepository.saveCouponCodes(owner, updated);

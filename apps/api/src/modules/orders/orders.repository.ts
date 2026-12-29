@@ -1,4 +1,4 @@
-import { isValidObjectId, mongo, type Types } from "mongoose";
+import { isValidObjectId, type Types } from "mongoose";
 import type { GatewayMethod } from "#modules/payments/payments.constants";
 import type {
   OrderChannel,
@@ -19,6 +19,11 @@ export type OrderItem = {
 export type OrderDiscount = { code: string; amountPaise: number };
 
 export type OrderGiftCard = { id: string; last4: string; amountPaise: number };
+
+/** Marks an order that is ready to be invoiced. Only online orders get the email: a walk-in gives no address. */
+export function getInvoiceEmailFields(channel: OrderChannel | undefined) {
+  return channel === "STORE" ? {} : { invoiceEmail: "pending" as const };
+}
 
 export type NewOrder = {
   userId: string;
@@ -59,30 +64,22 @@ export type Order = Omit<
   createdAt: Date;
 };
 
-type OrderDocument = Omit<
+// An order as lean() reads it. lean() skips the model's defaults, so whatever older orders don't have is optional here.
+type OrderDocument = Pick<
   OrderFields,
-  | "items"
-  | "userId"
-  | "subtotalPaise"
-  | "discounts"
-  | "giftCards"
-  | "address"
-  | "channel"
-  | "storeId"
-  | "walkInId"
-  | "paymentStatus"
-  | "payBy"
+  "totalPaise" | "name" | "phone" | "paymentMethod" | "status" | "createdAt"
 > & {
   _id: Types.ObjectId;
+  items: (Omit<OrderItem, "productId"> & { productId: Types.ObjectId })[];
   subtotalPaise?: number | null | undefined;
   discounts?: OrderDiscount[];
   giftCards?: (Omit<OrderGiftCard, "id"> & { giftCardId: Types.ObjectId })[];
   address?: string | null | undefined;
   channel?: OrderChannel;
+  storeId?: Types.ObjectId | null | undefined;
+  /** Missing for an order paid in cash. */
   paymentStatus?: "waiting" | "paid" | "expired" | null | undefined;
   payBy?: Date | null | undefined;
-  storeId?: Types.ObjectId | null | undefined;
-  items: (Omit<OrderItem, "productId"> & { productId: Types.ObjectId })[];
 };
 
 function getPaymentStatus(doc: OrderDocument, payablePaise: number): PaymentStatus {
@@ -108,7 +105,6 @@ function toOrder(doc: OrderDocument): Order {
       quantity: item.quantity,
       lineTotalPaise: item.lineTotalPaise,
     })),
-    // Like channel below: older orders don't have these.
     subtotalPaise: doc.subtotalPaise ?? doc.totalPaise,
     discounts: (doc.discounts ?? []).map(({ code, amountPaise }) => ({ code, amountPaise })),
     totalPaise: doc.totalPaise,
@@ -117,7 +113,6 @@ function toOrder(doc: OrderDocument): Order {
     name: doc.name,
     phone: doc.phone,
     address: doc.address ?? null,
-    // lean() skips the model's defaults, so an order from before stores existed has no channel here.
     channel: doc.channel ?? "ONLINE",
     storeId: doc.storeId?.toString() ?? null,
     paymentMethod: doc.paymentMethod,
@@ -136,7 +131,7 @@ export async function createOrder(order: NewOrder): Promise<Order> {
   return toOrder(doc.toObject());
 }
 
-// Anyone's order: only for the admin and the invoice worker.
+// Anyone's order: only for the admin.
 export async function findOrder(id: string): Promise<Order | null> {
   if (!isValidObjectId(id)) return null;
   const doc = await OrderModel.findById(id).lean();
@@ -196,7 +191,7 @@ export type OrderFilter = {
 
 // Orders that count as sold: not the ones that still wait for a payment, or never got it. $nin also finds orders without
 // the field, which are paid in cash.
-const IS_SOLD = { paymentStatus: { $nin: ["waiting" as const, "expired" as const] } };
+export const IS_SOLD = { paymentStatus: { $nin: ["waiting" as const, "expired" as const] } };
 
 // Shared by the list and the count, so the pager's total always describes the listed orders.
 function buildOrderFilter({ status, channel, storeId }: OrderFilter) {
@@ -240,10 +235,6 @@ export function countOrders(filter: OrderFilter = {}): Promise<number> {
 // The next functions only change an order that still waits for payment, so of two at the same moment one finds nothing.
 const WAITING = { paymentStatus: "waiting" as const };
 
-// The invoice email is for online orders: a walk-in gives no address.
-const wantEmail = (channel: OrderChannel) =>
-  channel === "ONLINE" ? { invoiceEmail: "pending" as const } : {};
-
 // false: it isn't waiting any more.
 export async function markOrderPaid(id: string, paymentMethod: GatewayMethod): Promise<boolean> {
   const order = await OrderModel.findOne({ _id: id, ...WAITING })
@@ -253,7 +244,7 @@ export async function markOrderPaid(id: string, paymentMethod: GatewayMethod): P
   const result = await OrderModel.updateOne(
     { _id: id, ...WAITING },
     {
-      $set: { paymentStatus: "paid", paymentMethod, ...wantEmail(order.channel) },
+      $set: { paymentStatus: "paid", paymentMethod, ...getInvoiceEmailFields(order.channel) },
       $unset: { payBy: "" },
     },
   );
@@ -267,7 +258,10 @@ export async function switchOrderToCash({
   const paymentMethod = channel === "STORE" ? "COUNTER" : "COD";
   const result = await OrderModel.updateOne(
     { _id: id, ...WAITING },
-    { $set: { paymentMethod, ...wantEmail(channel) }, $unset: { paymentStatus: "", payBy: "" } },
+    {
+      $set: { paymentMethod, ...getInvoiceEmailFields(channel) },
+      $unset: { paymentStatus: "", payBy: "" },
+    },
   );
   return result.modifiedCount === 1;
 }
@@ -306,96 +300,4 @@ export async function changeOrderStatus(
     { returnDocument: "after" },
   ).lean();
   return doc ? toOrder(doc) : null;
-}
-
-export function countSoldOrders(): Promise<number> {
-  return OrderModel.countDocuments(IS_SOLD);
-}
-
-export async function sumSalesPaise(): Promise<number> {
-  const [result] = await OrderModel.aggregate<{ salesPaise: number }>([
-    { $match: IS_SOLD },
-    { $group: { _id: null, salesPaise: { $sum: "$totalPaise" } } },
-  ]);
-  return result?.salesPaise ?? 0;
-}
-
-// Orders per user, in one query for all of them. Users without orders are missing from the result.
-export async function countOrdersByUser(userIds: string[]): Promise<Map<string, number>> {
-  // aggregate() doesn't turn text into ObjectIds the way find() does.
-  const ids = userIds.map((id) => new mongo.ObjectId(id));
-  const counts = await OrderModel.aggregate<{ _id: Types.ObjectId; count: number }>([
-    { $match: { userId: { $in: ids }, ...IS_SOLD } },
-    { $group: { _id: "$userId", count: { $sum: 1 } } },
-  ]);
-  return new Map(counts.map(({ _id, count }) => [_id.toString(), count]));
-}
-
-// "2026-12-28": the day in India, whatever the server's time zone.
-const INDIAN_DAY = {
-  $dateToString: { date: "$createdAt", format: "%Y-%m-%d", timezone: "Asia/Kolkata" },
-};
-
-export type DaySales = {
-  day: string;
-  /** null: sold online. */
-  storeId: string | null;
-  paymentMethod: PaymentMethod;
-  totalPaise: number;
-  orderCount: number;
-};
-
-// Sales since `from`, per day, place and way to pay. Days without orders are missing.
-export async function sumSalesByDayAndStore(from: Date): Promise<DaySales[]> {
-  const rows = await OrderModel.aggregate<{
-    _id: { day: string; storeId?: Types.ObjectId | null; paymentMethod: PaymentMethod };
-    totalPaise: number;
-    orderCount: number;
-  }>([
-    { $match: { createdAt: { $gte: from }, ...IS_SOLD } },
-    {
-      $group: {
-        _id: { day: INDIAN_DAY, storeId: "$storeId", paymentMethod: "$paymentMethod" },
-        totalPaise: { $sum: "$totalPaise" },
-        orderCount: { $sum: 1 },
-      },
-    },
-  ]);
-  return rows.map(({ _id, totalPaise, orderCount }) => ({
-    day: _id.day,
-    storeId: _id.storeId?.toString() ?? null,
-    paymentMethod: _id.paymentMethod,
-    totalPaise,
-    orderCount,
-  }));
-}
-
-export type ProductSales = {
-  productId: string;
-  name: string;
-  quantity: number;
-  totalPaise: number;
-};
-
-// The products that sold the most units since `from`.
-export async function listBestSellers(from: Date, limit: number): Promise<ProductSales[]> {
-  const rows = await OrderModel.aggregate<
-    Omit<ProductSales, "productId"> & { _id: Types.ObjectId }
-  >([
-    { $match: { createdAt: { $gte: from }, ...IS_SOLD } },
-    // So $last is the product's newest name.
-    { $sort: { createdAt: 1 } },
-    { $unwind: "$items" },
-    {
-      $group: {
-        _id: "$items.productId",
-        name: { $last: "$items.name" },
-        quantity: { $sum: "$items.quantity" },
-        totalPaise: { $sum: "$items.lineTotalPaise" },
-      },
-    },
-    { $sort: { quantity: -1, totalPaise: -1, _id: 1 } },
-    { $limit: limit },
-  ]);
-  return rows.map(({ _id, ...sales }) => ({ productId: _id.toString(), ...sales }));
 }

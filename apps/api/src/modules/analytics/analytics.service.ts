@@ -1,7 +1,7 @@
 import { ForbiddenError } from "#errors/AppError";
 import { PAYMENT_METHODS, type PaymentMethod } from "#modules/orders/orders.constants";
-import type { DaySales, ProductSales } from "#modules/orders/orders.repository";
-import * as ordersRepository from "#modules/orders/orders.repository";
+import type { SalesRow, ProductSales } from "#modules/orders/orders.reports.repository";
+import * as orderReportsRepository from "#modules/orders/orders.reports.repository";
 import type { Store } from "#modules/stores/stores.repository";
 import * as storesRepository from "#modules/stores/stores.repository";
 import type { User } from "#modules/users/users.repository";
@@ -40,7 +40,7 @@ function addUp(rows: Sales[]): Sales {
 
 // Pure. The total, the days and the places are all added up from the same rows, so they always agree.
 export function buildReport(
-  rows: DaySales[],
+  rows: SalesRow[],
   days: string[],
   stores: Store[],
 ): Omit<SalesReport, "bestSellers"> {
@@ -55,9 +55,8 @@ export function buildReport(
     // Every day, also the ones without sales: a gap would look like a shorter period.
     byDay: days.map((day) => ({ day, ...addUp(rows.filter((row) => row.day === day)) })),
     bySource: sources
-      .map(({ isActive, ...source }) => ({
+      .map((source) => ({
         ...source,
-        isActive,
         ...addUp(rows.filter((row) => row.storeId === source.storeId)),
       }))
       // A store that is turned off matters only when it sold something in this period.
@@ -76,8 +75,8 @@ export async function getSalesReport(dayCount: ReportDays, now = new Date()): Pr
   const days = listIndianDays(dayCount, now);
   const from = startOfIndianDay(days[0]!);
   const [rows, bestSellers, stores] = await Promise.all([
-    ordersRepository.sumSalesByDayAndStore(from),
-    ordersRepository.listBestSellers(from, BEST_SELLER_COUNT),
+    orderReportsRepository.listSalesRows(from),
+    orderReportsRepository.listBestSellers(from, BEST_SELLER_COUNT),
     storesRepository.listStores(),
   ]);
   return { ...buildReport(rows, days, stores), bestSellers };
