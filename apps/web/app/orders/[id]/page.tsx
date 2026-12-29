@@ -7,15 +7,16 @@ import { getOrder } from "@/features/orders/orders.service";
 
 export const metadata: Metadata = { title: "Your order" };
 
-export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
+export default async function OrderPage({ params, searchParams }: PageProps<"/orders/[id]">) {
   const { id } = await params;
   await requireSignIn(ROUTES.order(id));
   const order = await getOrder(id);
   if (!order) notFound();
+  const { invoice } = await searchParams;
 
   return (
     <main>
-      <OrderPlaced order={order} />
+      <OrderPlaced order={order} invoiceFailed={invoice === "failed"} />
     </main>
   );
 }

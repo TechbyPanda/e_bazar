@@ -7,3 +7,10 @@
 .items {
   list-style: none;
 }
+
+/* Tall enough to tap. */
+.invoice {
+  display: inline-block;
+  padding: var(--space-2) 0;
+  color: var(--color-primary);
+}

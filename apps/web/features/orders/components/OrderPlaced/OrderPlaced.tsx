@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { FormError } from "@/components/ui/FormError/FormError";
 import { ROUTES } from "@/constants/routes";
+import adminStyles from "@/features/admin/styles/admin.module.css";
 import { ORDER_LABELS } from "@/features/orders/orders.constants";
 import type { Order } from "@/features/orders/orders.types";
 import { OrderSummary } from "@/features/orders/components/OrderSummary/OrderSummary";
@@ -7,9 +9,11 @@ import styles from "./OrderPlaced.module.css";
 
 type OrderPlacedProps = {
   order: Order;
+  /** The download just went wrong. */
+  invoiceFailed?: boolean;
 };
 
-export function OrderPlaced({ order }: OrderPlacedProps) {
+export function OrderPlaced({ order, invoiceFailed = false }: OrderPlacedProps) {
   const isStoreSale = order.paymentMethod === "COUNTER";
   const lines = order.items.map((item) => ({ key: item.productId, ...item }));
 
@@ -25,6 +29,13 @@ export function OrderPlaced({ order }: OrderPlacedProps) {
         {ORDER_LABELS.orderId}: {order.id}
       </p>
       <OrderSummary lines={lines} totals={order} />
+      <div>
+        {/* A plain link: <Link> would fetch the file ahead of time, and a file is no page. */}
+        <a href={ROUTES.invoice(order.id)} className={adminStyles.secondary}>
+          {ORDER_LABELS.invoice}
+        </a>
+        <FormError message={invoiceFailed ? ORDER_LABELS.invoiceError : null} />
+      </div>
       <div className={styles.delivery}>
         <h2 className={styles.subtitle}>
           {isStoreSale ? ORDER_LABELS.customer : ORDER_LABELS.deliverTo}

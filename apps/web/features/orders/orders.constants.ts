@@ -14,6 +14,8 @@ export const ORDER_LABELS = {
   saleTitle: "Sale completed",
   customer: "Customer",
   nextCustomer: "Next customer",
+  invoice: "Download invoice",
+  invoiceError: "We couldn't make the invoice. Please try again.",
   continueShopping: "Continue shopping",
   myOrders: "My orders",
   storeOrders: "Store orders",

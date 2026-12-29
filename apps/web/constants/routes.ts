@@ -8,6 +8,7 @@ export const ROUTES = {
   checkout: "/checkout",
   orders: "/orders",
   order: (id: string) => `/orders/${encodeURIComponent(id)}`,
+  invoice: (id: string) => `/orders/${encodeURIComponent(id)}/invoice`,
   products: "/products",
   walkIns: "/walk-ins",
   analytics: "/analytics",

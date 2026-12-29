@@ -74,6 +74,11 @@ export async function OrderTable({ page, status, source }: OrderTableProps) {
                     {LABELS.afterGiftCard(formatPrice(order.payablePaise))}
                   </p>
                 )}
+                <p>
+                  <a href={ROUTES.invoice(order.id)} className={styles.invoice}>
+                    {LABELS.invoice}
+                  </a>
+                </p>
               </td>
               <td data-label={LABELS.status}>{ORDER_LABELS.status[order.status]}</td>
               <td>

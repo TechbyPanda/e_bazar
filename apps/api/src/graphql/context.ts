@@ -1,5 +1,6 @@
 import type { YogaInitialContext } from "graphql-yoga";
 import * as authService from "#modules/auth/auth.service";
+import { readAccessToken } from "#modules/auth/readAccessToken";
 import type { Store } from "#modules/stores/stores.repository";
 import * as storesRepository from "#modules/stores/stores.repository";
 import type { User } from "#modules/users/users.repository";
@@ -14,14 +15,8 @@ export type GraphqlContext = {
   loadStores: () => Promise<Store[]>;
 };
 
-const BEARER_PATTERN = /^Bearer (\S+)$/;
-
-function readAccessToken(request: Request): string | null {
-  return BEARER_PATTERN.exec(request.headers.get("authorization") ?? "")?.[1] ?? null;
-}
-
 export async function createContext({ request }: YogaInitialContext): Promise<GraphqlContext> {
-  const accessToken = readAccessToken(request);
+  const accessToken = readAccessToken(request.headers.get("authorization"));
   let stores: Promise<Store[]> | undefined;
   return {
     user: accessToken ? await authService.findUserByAccessToken(accessToken) : null,

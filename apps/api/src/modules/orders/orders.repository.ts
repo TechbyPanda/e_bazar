@@ -105,6 +105,13 @@ export async function createOrder(order: NewOrder): Promise<Order> {
   return toOrder(doc.toObject());
 }
 
+// Anyone's order: only for the admin and the invoice worker.
+export async function findOrder(id: string): Promise<Order | null> {
+  if (!isValidObjectId(id)) return null;
+  const doc = await OrderModel.findById(id).lean();
+  return doc ? toOrder(doc) : null;
+}
+
 // Scoped to the owner in the query itself: someone else's order id finds nothing.
 export async function findOrderForUser(id: string, userId: string): Promise<Order | null> {
   if (!isValidObjectId(id)) return null;
