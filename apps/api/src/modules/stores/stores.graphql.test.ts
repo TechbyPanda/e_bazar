@@ -62,6 +62,8 @@ const ADMIN_OPERATIONS = [
   `{ adminProduct(id: "${ID}") { id } }`,
   'mutation { createStore(input: { name: "A", email: "a@x.test", password: "12345678" }) { id } }',
   'mutation { createAnalyticsUser(input: { name: "A", email: "a@x.test", password: "12345678" }) { id } }',
+  'mutation { createCustomer(input: { name: "A", email: "a@x.test", password: "12345678" }) { id } }',
+  `mutation { setUserPassword(id: "${ID}", password: "12345678") { id } }`,
   `mutation { setStoreActive(id: "${ID}", isActive: true) { id } }`,
   `mutation { advanceOrder(id: "${ID}", to: shipped) { id } }`,
   `mutation { createProduct(input: ${PRODUCT}, stock: 1 }) { id } }`,

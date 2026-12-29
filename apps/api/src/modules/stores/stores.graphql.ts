@@ -18,6 +18,8 @@ export const typeDefs = /* GraphQL */ `
     isActive: Boolean!
     "What the store's staff sign in with."
     email: String!
+    "The account behind that email, for setUserPassword. null: the store has no login."
+    loginId: ID
   }
 
   type StaffAccount {

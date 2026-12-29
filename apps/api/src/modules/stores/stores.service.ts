@@ -11,15 +11,19 @@ import type { AccountInput } from "./stores.validator.ts";
 
 // Stores and the logins of the people who work here, for the admin only; the resolvers check that.
 
-export type StoreWithLogin = Store & { email: string };
+export type StoreWithLogin = Store & { email: string; loginId: string | null };
 
 export async function listStores(): Promise<StoreWithLogin[]> {
   const [stores, logins] = await Promise.all([
     storesRepository.listStores(),
     usersRepository.listStaff("STORE_STAFF"),
   ]);
-  const emails = new Map(logins.map((login) => [login.storeId, login.email]));
-  return stores.map((store) => ({ ...store, email: emails.get(store.id) ?? "" }));
+  const loginsByStore = new Map(logins.map((login) => [login.storeId, login]));
+  // No login: db/createAdmin.ts made it an admin's account.
+  return stores.map((store) => {
+    const login = loginsByStore.get(store.id);
+    return { ...store, email: login?.email ?? "", loginId: login?.id ?? null };
+  });
 }
 
 // The store and its login are made together, so there is never one without the other.
@@ -41,7 +45,7 @@ export async function createStore({
       storeId: store.id,
     });
     if (!user) throw new EmailTakenError(EMAIL_TAKEN_MESSAGE);
-    return { ...store, email };
+    return { ...store, email, loginId: user.id };
   });
 }
 

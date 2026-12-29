@@ -3,6 +3,7 @@ import { createSchema, createYoga, maskError, type MaskError } from "graphql-yog
 import { env } from "#config/env";
 import { AppError } from "#errors/AppError";
 import { ERROR_CODES, INTERNAL_ERROR_MESSAGE } from "#errors/errorCodes";
+import * as accounts from "#modules/accounts/accounts.graphql";
 import * as admin from "#modules/admin/admin.graphql";
 import * as analytics from "#modules/analytics/analytics.graphql";
 import * as auth from "#modules/auth/auth.graphql";
@@ -26,6 +27,7 @@ const modules = [
   cart,
   orders,
   stores,
+  accounts,
   walkIns,
   adminProducts,
   adminOrders,

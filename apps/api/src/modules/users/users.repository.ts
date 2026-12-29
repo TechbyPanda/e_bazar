@@ -98,6 +98,18 @@ export async function listStaff(role: "STORE_STAFF" | "ANALYTICS"): Promise<Staf
   return docs.map(toUser);
 }
 
+// null: no such account, or an admin's. Admins change theirs with db/createAdmin.ts.
+export async function setPassword(id: string, passwordHash: string): Promise<User | null> {
+  const doc = await UserModel.findOneAndUpdate(
+    { _id: id, role: { $ne: "ADMIN" } },
+    { $set: { passwordHash } },
+    { returnDocument: "after" },
+  )
+    .select(USER_FIELDS)
+    .lean();
+  return doc ? toUser(doc) : null;
+}
+
 export async function setStoreLoginActive(storeId: string, isActive: boolean): Promise<void> {
   await UserModel.updateMany({ storeId }, { $set: { isDisabled: !isActive } });
 }
