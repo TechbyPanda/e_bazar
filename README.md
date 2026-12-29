@@ -11,7 +11,7 @@ Next.js storefront. Progress is tracked in the [roadmap](docs/roadmap.md).
 ## Stack
 
 - **Web:** Next.js 16 (App Router), React, CSS Modules with design tokens
-- **API:** Node 24, Express 5, Zod, Mongoose (MongoDB 8, single-node replica set)
+- **API:** Node 24, Express 5, Zod, Mongoose (MongoDB 8, single-node replica set), a background worker (BullMQ on Redis)
 - **Tooling:** npm workspaces, Turborepo, TypeScript (strict), ESLint, Prettier, Vitest + Supertest
   (API), Vitest + Testing Library (web)
 
@@ -29,16 +29,16 @@ Next.js storefront. Progress is tracked in the [roadmap](docs/roadmap.md).
 ## Requirements
 
 - Node 24 (`nvm use`) and npm 11
-- Docker (for local MongoDB; not needed for tests)
+- Docker (for local MongoDB, Redis and the test inbox; not needed for tests)
 
 ## Run locally
 
 ```sh
 npm install
 cp apps/api/.env.example apps/api/.env   # local settings for the API
-npm run db:up                           # MongoDB 8 replica set on localhost:27017
+npm run db:up                           # MongoDB, Redis, and a test inbox on http://localhost:8025
 npm run seed                            # demo shop: products, orders, customers, staff
-npm run dev                             # web on http://localhost:3000, API on http://localhost:4000
+npm run dev                             # web on http://localhost:3000, API on http://localhost:4000, worker
 ```
 
 Check the API: `curl localhost:4000/health` → `{"status":"ok"}`, and `curl localhost:4000/ready` →
@@ -51,7 +51,7 @@ page with a pager below (`/?page=2`). Click a product to open its page (`/produc
 
 ## Settings
 
-The API reads `NODE_ENV`, `PORT`, `MONGODB_URI` and `JWT_SECRET` and refuses to start if one is invalid. Names, defaults
+The API and its worker read `NODE_ENV`, `PORT`, `MONGODB_URI`, `JWT_SECRET`, `REDIS_URL`, `SMTP_URL` and `MAIL_FROM`, and refuse to start if one is invalid. Names, defaults
 and safe local values are in [apps/api/.env.example](apps/api/.env.example).
 
 The web reads `API_URL` (default `http://localhost:4000`, so no web settings file is needed locally); see
@@ -66,9 +66,9 @@ The web reads `API_URL` (default `http://localhost:4000`, so no web settings fil
 | `npm run lint`         | ESLint, zero warnings allowed                                      |
 | `npm run check-types`  | TypeScript type-check                                              |
 | `npm run test`         | API and web tests (first run downloads MongoDB for the API tests)  |
-| `npm run db:up`        | Start MongoDB in Docker and wait until it is ready                 |
-| `npm run db:down`      | Stop and remove the MongoDB container; the data stays              |
-| `npm run db:logs`      | Follow MongoDB's log (Ctrl+C to leave)                             |
+| `npm run db:up`        | Start MongoDB, Redis and the test inbox in Docker, and wait        |
+| `npm run db:down`      | Stop them; the data stays, except the emails                       |
+| `npm run db:logs`      | Follow their logs (Ctrl+C to leave)                                |
 | `npm run seed`         | A demo shop: products, 3 months of orders, accounts for every role |
 | `npm run create-admin` | Make the account in your API settings file the admin               |
 | `npm run format`       | Prettier write; `format:check` verifies the whole repo             |

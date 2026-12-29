@@ -224,3 +224,16 @@ In `errors[0]`, with `data: null` and HTTP 200, like the [product queries](graph
 | `EMPTY_CART`            | `placeOrder` with nothing in the cart                                          | `Your cart is empty`                                                  |
 
 [← API reference](README.md)
+
+## GET /api/v1/orders/:id/invoice
+
+The invoice as a PDF (`application/pdf`, saved as `invoice-<id>.pdf`). REST, because GraphQL can't send files.
+
+- **Who:** the buyer, for their own order; an admin, for every order.
+- **Errors:** 401 `UNAUTHENTICATED`; 404 `NOT_FOUND` for an unknown id and for someone else's order alike.
+
+After `placeOrder`, the same PDF is emailed to the buyer's account ([how](../README.md#background-worker)).
+
+```sh
+curl -OJ -H "Authorization: Bearer <accessToken>" localhost:4000/api/v1/orders/<id>/invoice
+```

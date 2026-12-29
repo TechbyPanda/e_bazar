@@ -20,6 +20,7 @@ export const ROUTES = {
   adminGiftCards: "/admin/gift-cards",
   adminNewGiftCard: "/admin/gift-cards/new",
   adminOrders: "/admin/orders",
+  adminOrdersExport: "/admin/orders/export",
   adminProducts: "/admin/products",
   adminStores: "/admin/stores",
   adminNewStore: "/admin/stores/new",

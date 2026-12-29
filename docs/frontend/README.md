@@ -37,28 +37,28 @@ Each component is a folder: `Name/Name.tsx` + `Name/Name.module.css`.
 
 ## Pages
 
-| Path                                    | What                                                                                           | Status                  |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------- |
-| `/`                                     | Home: banner, latest products, 12 per page (`?page=N`)                                         | done (M9, paged in M12) |
-| `/products`                             | All products, 12 per page, with search (`?q=`, `?page=N`)                                      | done (M18a)             |
-| `/products/<id>`                        | Product detail                                                                                 | done (M12)              |
-| `/sign-in`                              | Sign in (`?next=` is the path to return to)                                                    | done (M15)              |
-| `/sign-up`                              | Create an account (`?next=` too)                                                               | done (M15)              |
-| `/profile`                              | Name, email, links to My orders and (admin only) the dashboard, sign out                       | done (M15)              |
-| `/profile/password`                     | Change your own password (not for store staff, who share a login)                              | done (M28)              |
-| `/cart`                                 | Cart                                                                                           | done (M14)              |
-| `/checkout`                             | Delivery details, place order                                                                  | done (M14)              |
-| `/orders`                               | My orders: newest first, 10 per page, with status                                              | done (M16)              |
-| `/orders/<id>`                          | A placed order                                                                                 | done (M14)              |
-| `/walk-ins`                             | Store staff: add, choose or close a customer being served (`?next=`)                           | done (M22)              |
-| `/analytics`                            | Sales for 7, 30 or 90 days (`?days=`); admin and analytics accounts                            | done (M22)              |
-| `/admin`                                | Overview: orders, sales, products, customers, running low                                      | done (M16)              |
-| `/admin/products`, `/new`, `/<id>`      | List, add and edit products; add stock; hide                                                   | done (M16)              |
-| `/admin/orders`                         | Everyone's orders (`?status=`, `?source=online` or a store's id), one button for the next step | done (M16)              |
-| `/admin/coupons`, `/new`                | Coupons: list, add, turn off                                                                   | done (M23)              |
-| `/admin/gift-cards`, `/new`             | Gift cards: list, add (code shown once), turn off                                              | done (M23)              |
-| `/admin/customers`, `/new`              | Customers and their number of orders; add one, reset a password                                | done (M16)              |
-| `/admin/stores`, `/new`, `/new-analyst` | Stores and their logins (add, turn off); analytics accounts; reset a password                  | done (M22)              |
+| Path                                    | What                                                                                                       | Status                  |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `/`                                     | Home: banner, latest products, 12 per page (`?page=N`)                                                     | done (M9, paged in M12) |
+| `/products`                             | All products, 12 per page, with search (`?q=`, `?page=N`)                                                  | done (M18a)             |
+| `/products/<id>`                        | Product detail                                                                                             | done (M12)              |
+| `/sign-in`                              | Sign in (`?next=` is the path to return to)                                                                | done (M15)              |
+| `/sign-up`                              | Create an account (`?next=` too)                                                                           | done (M15)              |
+| `/profile`                              | Name, email, links to My orders and (admin only) the dashboard, sign out                                   | done (M15)              |
+| `/profile/password`                     | Change your own password (not for store staff, who share a login)                                          | done (M28)              |
+| `/cart`                                 | Cart                                                                                                       | done (M14)              |
+| `/checkout`                             | Delivery details, place order                                                                              | done (M14)              |
+| `/orders`                               | My orders: newest first, 10 per page, with status                                                          | done (M16)              |
+| `/orders/<id>`                          | A placed order                                                                                             | done (M14)              |
+| `/walk-ins`                             | Store staff: add, choose or close a customer being served (`?next=`)                                       | done (M22)              |
+| `/analytics`                            | Sales for 7, 30 or 90 days (`?days=`); admin and analytics accounts                                        | done (M22)              |
+| `/admin`                                | Overview: orders, sales, products, customers, running low                                                  | done (M16)              |
+| `/admin/products`, `/new`, `/<id>`      | List, add and edit products; add stock; hide                                                               | done (M16)              |
+| `/admin/orders`                         | Everyone's orders (`?status=`, `?source=online` or a store's id), one button for the next step, CSV export | done (M16)              |
+| `/admin/coupons`, `/new`                | Coupons: list, add, turn off                                                                               | done (M23)              |
+| `/admin/gift-cards`, `/new`             | Gift cards: list, add (code shown once), turn off                                                          | done (M23)              |
+| `/admin/customers`, `/new`              | Customers and their number of orders; add one, reset a password                                            | done (M16)              |
+| `/admin/stores`, `/new`, `/new-analyst` | Stores and their logins (add, turn off); analytics accounts; reset a password                              | done (M22)              |
 
 Every link path comes from `constants/routes.ts`; never hard-code a path in a component.
 
@@ -177,6 +177,10 @@ Two columns from 48rem, one below.
   native `<dialog>`. The password lives only in that component: it is shown once with `Copy sign-in details`, then forgotten.
 - **Stores:** turning a store off asks first,
   because it stops people in the middle of their work.
+- **Export** (`ExportOrders`): downloads every order that the filters show, with progress and `Cancel`. It counts lines as they arrive
+  (`utils/downloadCsv.ts`) and saves the file only when it is complete. It goes on while the admin pages or filters.
+- **Files from the API:** the browser never calls the API, so `app/admin/orders/export/route.ts` and `app/orders/[id]/invoice/route.ts` pass
+  them on (`lib/apiFile.ts`).
 - **Tables** become cards below 64rem (`styles/admin.module.css`).
 
 ## Design

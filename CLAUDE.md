@@ -24,7 +24,8 @@ in `docs/README.md`).
 - Also from the root: `npm run seed`, `npm run create-admin`
 - API imports: `#modules/...` = `apps/api/src/modules/...` (no extension); same folder: `./name.ts`
 - Formatting: `npm run format:check` (whole repo; passes on Windows because `.gitattributes` forces LF)
-- Local MongoDB: `npm run db:up` / `db:down` (replica set `rs0`, MongoDB 8.0). Only `npm run dev` needs it.
+- Local MongoDB (replica set `rs0`, 8.0), Redis and the test inbox (http://localhost:8025): `npm run db:up` / `db:down`.
+  Only `npm run dev` needs them. It starts the background worker too (`apps/api/src/worker.ts`).
 
 ## API tests
 

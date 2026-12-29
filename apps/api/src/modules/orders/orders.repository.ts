@@ -190,6 +190,15 @@ export async function listOrders({
   return docs.map(toOrder);
 }
 
+// The same orders one by one, for the export: the database hands them over in batches.
+export async function* streamOrders(filter: OrderFilter): AsyncGenerator<Order> {
+  const cursor = OrderModel.find(buildOrderFilter(filter))
+    .sort({ createdAt: -1, _id: -1 })
+    .lean()
+    .cursor();
+  for await (const doc of cursor) yield toOrder(doc);
+}
+
 export function countOrders(filter: OrderFilter = {}): Promise<number> {
   return OrderModel.countDocuments(buildOrderFilter(filter));
 }

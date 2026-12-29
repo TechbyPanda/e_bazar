@@ -20,6 +20,8 @@ const CUSTOMERS_QUERY =
 const PRODUCTS_QUERY = `query AdminProducts($page: Int!, $search: String) { adminProducts(page: $page, search: $search) { page total totalPages items { ${PRODUCT_FIELDS} } } }`;
 const ORDERS_QUERY =
   "query AdminOrders($page: Int!, $status: OrderStatus, $channel: OrderChannel, $storeId: ID) { adminOrders(page: $page, status: $status, channel: $channel, storeId: $storeId) { page total totalPages items { id createdAt status totalPaise payablePaise name phone address store { name } items { productId name quantity } } } }";
+const ORDER_COUNT_QUERY =
+  "query CountAdminOrders($status: OrderStatus, $channel: OrderChannel, $storeId: ID) { adminOrders(limit: 1, status: $status, channel: $channel, storeId: $storeId) { total } }";
 const ADVANCE_ORDER_MUTATION =
   "mutation AdvanceOrder($id: ID!, $to: OrderStatus!) { advanceOrder(id: $id, to: $to) { id } }";
 const PRODUCT_QUERY = `query AdminProduct($id: ID!) { adminProduct(id: $id) { ${PRODUCT_FIELDS} } }`;
@@ -58,6 +60,19 @@ export async function getAdminOrders(variables: {
     variables,
   );
   return data.adminOrders;
+}
+
+export async function countAdminOrders(variables: {
+  status?: OrderStatus | undefined;
+  channel?: string;
+  storeId?: string;
+}): Promise<number> {
+  const data = await postGraphql<{ adminOrders: { total: number } }>(
+    "count admin orders",
+    ORDER_COUNT_QUERY,
+    variables,
+  );
+  return data.adminOrders.total;
 }
 
 export async function advanceOrder(id: string, to: OrderStatus) {

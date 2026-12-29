@@ -17,6 +17,7 @@ import * as giftCardsService from "#modules/giftCards/giftCards.service";
 import { outOfStockMessage } from "#modules/products/products.constants";
 import type { Product } from "#modules/products/products.repository";
 import * as productsRepository from "#modules/products/products.repository";
+import * as storesRepository from "#modules/stores/stores.repository";
 import { WALK_IN_REQUIRED_MESSAGE } from "#modules/walkIns/walkIns.constants";
 import type { WalkIn } from "#modules/walkIns/walkIns.repository";
 import * as walkInsRepository from "#modules/walkIns/walkIns.repository";
@@ -30,6 +31,7 @@ import {
   wrongStepMessage,
   type OrderStatus,
 } from "./orders.constants.ts";
+import { CSV_HEADER, toOrderCsvRow } from "./orders.csv.ts";
 import type { NewOrder, Order, OrderFilter, OrderItem } from "./orders.repository.ts";
 import * as ordersRepository from "./orders.repository.ts";
 import type { DeliveryDetails } from "./orders.validator.ts";
@@ -197,6 +199,21 @@ export async function listOrders({
     ordersRepository.countOrders(filter),
   ]);
   return { items, page, limit, total, totalPages: Math.ceil(total / limit) };
+}
+
+// The lines of a CSV file. The stores are read before the first line, so a database that is down is still a normal error.
+export async function exportOrders(filter: OrderFilter): Promise<AsyncGenerator<string>> {
+  const stores = await storesRepository.listStores();
+  const storeNames = new Map(stores.map((store) => [store.id, store.name]));
+
+  async function* writeLines() {
+    yield CSV_HEADER;
+    for await (const order of ordersRepository.streamOrders(filter)) {
+      const storeName = order.storeId ? (storeNames.get(order.storeId) ?? "Store") : null;
+      yield toOrderCsvRow(order, storeName);
+    }
+  }
+  return writeLines();
 }
 
 // Moves an order one step along ORDER_STATUSES.

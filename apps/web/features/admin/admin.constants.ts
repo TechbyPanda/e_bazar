@@ -88,6 +88,22 @@ export const ADMIN_ORDER_LABELS = {
   done: "Done",
 } as const;
 
+export const EXPORT_LABELS = {
+  start: (total: number) =>
+    `Export ${total.toLocaleString("en-IN")} ${total === 1 ? "order" : "orders"} (CSV)`,
+  nothing: "No orders to export",
+  running: "Exporting…",
+  progress: (done: number, total: number) =>
+    `${done.toLocaleString("en-IN")} of ${total.toLocaleString("en-IN")}`,
+  progressName: "Orders exported",
+  cancel: "Cancel",
+  cancelled: "Export cancelled. Nothing was saved.",
+  done: (count: number) =>
+    `Downloaded ${count.toLocaleString("en-IN")} ${count === 1 ? "order" : "orders"}.`,
+  failed: "The export didn't finish, so nothing was saved. If it happens again, reload the page.",
+  retry: "Try again",
+} as const;
+
 export const PRODUCT_FORM_LABELS = {
   name: "Name",
   description: "Description",

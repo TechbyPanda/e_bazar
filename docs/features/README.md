@@ -8,7 +8,7 @@ shortcuts: [later.md](../later.md). API details: [backend/api/](../backend/api/R
 the `plan-feature` skill. When it ships, its outcomes and decisions are summarised here, its shortcuts go to
 `later.md`, and the spec is deleted. Specs for M8–M13 can still be read with
 `git show 6100cbc:docs/features/<file>` (e.g. `m12-products-detail-pagination.md`); M14's spec was never
-committed, so this page is its only record. M15's: `git show 3bc0873:docs/features/m15-auth.md`; M16's: the same with `m16-admin-dashboard.md`. M22's: `git show 21f18d4:docs/features/m22-stores-and-staff.md`. M27's: `git show 025e4cb:docs/features/m27-admin-accounts.md`. M23's: `git show 3dd5b6f:docs/features/m23-discounts-and-gift-cards.md`.
+committed, so this page is its only record. M15's: `git show 3bc0873:docs/features/m15-auth.md`; M16's: the same with `m16-admin-dashboard.md`. M22's: `git show 21f18d4:docs/features/m22-stores-and-staff.md`. M27's: `git show 025e4cb:docs/features/m27-admin-accounts.md`. M23's: `git show 3dd5b6f:docs/features/m23-discounts-and-gift-cards.md`. M21's: `git show 41ee07e:docs/features/m21-invoices-and-export.md`.
 
 ## At a glance
 
@@ -26,6 +26,7 @@ committed, so this page is its only record. M15's: `git show 3bc0873:docs/featur
 | M15   | Sign up, sign in, roles                | `/sign-up`, `/sign-in`, sign out; everyone has their own cart and orders; one admin made by a command             |
 | M16   | Admin dashboard                        | `/admin`: numbers, products and stock, orders, customers; only for the admin                                      |
 | M20   | Access and refresh tokens              | Signing in lasts while you keep visiting; a stolen, reused refresh token ends the sign-in                         |
+| M21   | Invoices, worker, CSV export           | `Download invoice` on an order; the same PDF by email; `Export N orders (CSV)` for the admin                      |
 | M22   | Stores, walk-ins, analytics            | Staff sell to walk-in customers; orders split into online and each store; `/analytics`; a demo shop from the seed |
 | M23   | Coupons and gift cards                 | One main and three extra coupons per order, gift cards spent in parts, admin pages for both                       |
 | M27   | Admin adds customers, resets passwords | For people who can't sign up or forgot their password; sign-in details shown once, with copy                      |
@@ -215,6 +216,18 @@ The search half of M18, built before auth; categories are still to come.
 - **`JWT_SECRET`** is required. Only `NODE_ENV=development` has a built-in one, so a public secret isn't used by accident.
 
 Reference: [API](../backend/api/auth.md), [web](../frontend/README.md#accounts-featuresauth).
+
+## M21 — Invoices, background worker and CSV export
+
+- **Invoice:** the buyer downloads a PDF from the order; the admin, any order's. It is also emailed after an online order.
+- **Worker:** its own process (`apps/api/src/worker.ts`), so a crash or a slow mail server never touches the shop.
+- **BullMQ on Redis,** and a job holds only the order's id. The order itself remembers `pending` or `sent`, so nothing is lost
+  while Redis is down: the worker looks for `pending` orders every minute.
+- **An email could still arrive twice** after a crash between sending and saving. Email can't rule that out; a lost invoice is worse.
+- **The download doesn't use the worker:** one PDF is quick, and it should work without Redis. Both use the same function.
+- **REST for these two files,** because GraphQL can't send them. Next.js route handlers pass them on to the browser.
+- **The export** is read and sent order by order. The page counts the lines, and saves the file only when all of it arrived.
+- **Tried with** 10,240 orders (4.4 MB, about a second), and with Redis, the mail server and the API stopped at bad moments.
 
 ## M22 — Stores, walk-ins and the analytics role
 

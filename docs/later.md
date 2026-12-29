@@ -49,7 +49,7 @@ When an item is done, delete its line.
 - Before the site is public: show the photo credits on a page (their licences ask for it), or use your own photos.
 - Delete products, cancel or refund orders, many sellers (M17).
 - Admin and analytics accounts can't be turned off on the page yet; a second admin is made with `npm run create-admin`.
-- Export orders and customers as CSV, with filters and progress for large lists.
+- Export customers as CSV; choose dates and columns for the orders export.
 - A record of who changed stock, prices, orders and passwords.
 
 ## Stores and walk-ins (from M22)
@@ -68,12 +68,21 @@ When an item is done, delete its line.
 - Give a coupon's use and a gift card's money back when an order is cancelled (orders can't be cancelled yet).
 - A very popular limited coupon makes orders wait for each other, because each one updates the same document.
 
+## Invoices, emails and the worker (from M21)
+
+- **Before the site is public:** a real email provider (`SMTP_URL`, `MAIL_FROM`), and check that addresses belong to the person.
+- A GST tax invoice: GSTIN, tax lines, numbers in sequence. Today's invoice is a simple one with the order's id.
+- `Send again`, and an email when an order ships.
+- Hindi product names in the PDF: Roboto has no Hindi letters.
+- A warning when invoices stay unsent; after two days the worker stops trying.
+- Redis for caching, and for limiting sign-in attempts.
+
 ## Cart, checkout and orders (from M14)
 
 - Tell the shopper when a product in their cart was removed or its price changed (the line is skipped today).
 - Checkout: field-by-field error messages (today the browser's required/pattern checks and one API
   message); structured address (city, state, pincode); save the edited address back to the user.
-- Payments, tax, shipping fee; cancel an order; emails.
+- Payments, tax, shipping fee; cancel an order.
 - Loading pages (`loading.tsx`) for `/cart`, `/checkout`, `/orders` and `/profile`.
 - One shared not-found component (orders copy the product one's styles); `formatPrice` and `toErrorMessage`
   move to a shared folder (cart, checkout and orders import them across features).

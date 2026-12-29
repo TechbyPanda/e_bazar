@@ -49,6 +49,9 @@ export const listOrdersArgsSchema = listProductsQuerySchema.extend({
   storeId: productIdSchema.nullish().transform((storeId) => storeId ?? undefined),
 });
 
+// The same filter without the pages.
+export const exportOrdersQuerySchema = listOrdersArgsSchema.omit({ page: true, limit: true });
+
 export const advanceOrderArgsSchema = z.strictObject({
   id: productIdSchema,
   to: orderStatusSchema,

@@ -58,3 +58,15 @@ curl localhost:4000/graphql -H "Content-Type: application/json" -H "Authorizatio
 - **Order status** changes only if the order still has the previous status, so two open tabs can't both move it.
 - **Carts:** reading a cart takes out products that are no longer in the shop. If one is hidden while the shopper is at
   checkout, `placeOrder` refuses once with a message, and the next try orders the rest.
+
+## GET /api/v1/admin/orders/export
+
+Orders as a CSV file (`text/csv`, UTF-8 with a mark so Excel shows ₹ and Hindi), newest first. Sent while the orders are being read,
+so a large export doesn't fill the memory.
+
+- **Query:** `status`, `channel` and `storeId`, as in `adminOrders`. No paging: it is every matching order.
+- **Lines:** the column names, then exactly one line per order. Line breaks inside an address become spaces.
+- **Amounts** are plain rupees (`1499.00`), dates are Indian time (`2026-12-29 01:30`).
+- **Formulas:** a cell that starts with `=`, `+`, `-` or `@` gets a `'` in front, so Excel shows it instead of running it.
+- **Errors:** 401 `UNAUTHENTICATED`, 403 `FORBIDDEN`, 400 `VALIDATION_ERROR` for an unknown filter. If reading fails half-way, the
+  connection breaks: don't keep that file.
