@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSlidingLine } from "@/features/admin/hooks/useSlidingLine";
 import { ROUTES } from "@/constants/routes";
 import { ADMIN_LABELS } from "@/features/admin/admin.constants";
 import { COUPON_LABELS } from "@/features/discounts/discounts.constants";
@@ -20,10 +21,11 @@ const LINKS: { href: string; label: string }[] = [
 
 export function AdminNav() {
   const pathname = usePathname();
+  const { listRef, line } = useSlidingLine(pathname);
 
   return (
     <nav aria-label={ADMIN_LABELS.navigation} className={styles.nav}>
-      <ul className={styles.list}>
+      <ul ref={listRef} className={line ? `${styles.list} ${styles.measured}` : styles.list}>
         {LINKS.map(({ href, label }) => {
           // The overview's path starts every other one, so it only matches exactly.
           const isCurrent =
@@ -40,6 +42,7 @@ export function AdminNav() {
             </li>
           );
         })}
+        {line && <li aria-hidden="true" className={styles.line} style={line} />}
       </ul>
     </nav>
   );

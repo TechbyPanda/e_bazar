@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { startTransition, useActionState, useOptimistic, type FormEvent } from "react";
 import { ROUTES } from "@/constants/routes";
 import { changeCartItemAction } from "@/features/cart/cart.actions";
 import { CART_LABELS, MAX_QUANTITY_PER_ITEM } from "@/features/cart/cart.constants";
@@ -18,9 +18,25 @@ type CartItemRowProps = {
 };
 
 export function CartItemRow({ item }: CartItemRowProps) {
-  const [state, formAction, isPending] = useActionState(changeCartItemAction, INITIAL_STATE);
-  const { product, quantity } = item;
+  const [state, formAction] = useActionState(changeCartItemAction, INITIAL_STATE);
+  const { product } = item;
   const maxQuantity = Math.min(MAX_QUANTITY_PER_ITEM, product.stock);
+
+  // What the buyer just asked for, shown until the API has answered. If it refused, this is item.quantity again.
+  const [wantedQuantity, setWantedQuantity] = useOptimistic(item.quantity);
+  const isRemoving = wantedQuantity === 0;
+  const quantity = isRemoving ? item.quantity : wantedQuantity;
+
+  // Without JavaScript the browser sends the form itself, through `action`.
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const { submitter } = event.nativeEvent as SubmitEvent;
+    const formData = new FormData(event.currentTarget, submitter);
+    startTransition(() => {
+      setWantedQuantity(formData.get("intent") === "remove" ? 0 : Number(formData.get("quantity")));
+      formAction(formData);
+    });
+  }
 
   return (
     <li className={styles.row}>
@@ -37,13 +53,13 @@ export function CartItemRow({ item }: CartItemRowProps) {
         </Link>
         <p className={styles.price}>{formatPrice(product.pricePaise)}</p>
         {/* The clicked button's name/value tells the action what to do. */}
-        <form action={formAction} className={styles.controls}>
+        <form action={formAction} onSubmit={handleSubmit} className={styles.controls}>
           <input type="hidden" name="productId" value={product.id} />
           <button
             type="submit"
             name="quantity"
             value={quantity - 1}
-            disabled={isPending || quantity <= 1}
+            disabled={isRemoving || quantity <= 1}
             aria-label={CART_LABELS.decrease}
             className={styles.step}
           >
@@ -56,7 +72,7 @@ export function CartItemRow({ item }: CartItemRowProps) {
             type="submit"
             name="quantity"
             value={quantity + 1}
-            disabled={isPending || quantity >= maxQuantity}
+            disabled={isRemoving || quantity >= maxQuantity}
             aria-label={CART_LABELS.increase}
             className={styles.step}
           >
@@ -66,10 +82,10 @@ export function CartItemRow({ item }: CartItemRowProps) {
             type="submit"
             name="intent"
             value="remove"
-            disabled={isPending}
+            disabled={isRemoving}
             className={styles.remove}
           >
-            {CART_LABELS.remove}
+            {isRemoving ? CART_LABELS.removing : CART_LABELS.remove}
           </button>
         </form>
         {state.error && (
@@ -78,7 +94,7 @@ export function CartItemRow({ item }: CartItemRowProps) {
           </p>
         )}
       </div>
-      <p className={styles.lineTotal}>{formatPrice(item.lineTotalPaise)}</p>
+      <p className={styles.lineTotal}>{formatPrice(product.pricePaise * quantity)}</p>
     </li>
   );
 }

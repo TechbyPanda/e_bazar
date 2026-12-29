@@ -7,6 +7,7 @@ export const CART_LABELS = {
   browse: "Browse products",
   checkout: "Proceed to checkout",
   remove: "Remove",
+  removing: "Removing…",
   decrease: "Decrease quantity",
   increase: "Increase quantity",
   addToCart: "Add to cart",

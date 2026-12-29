@@ -5,6 +5,7 @@
 }
 
 .list {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   list-style: none;
@@ -27,6 +28,24 @@
 .link[aria-current] {
   border-bottom-color: var(--color-primary);
   color: var(--color-primary);
+}
+
+/* From here the sliding line does this. Until JavaScript runs, the border above does. */
+.measured .link {
+  border-bottom-color: transparent;
+}
+
+/* Its place and width come from useSlidingLine. */
+.line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 3px;
+  margin-top: -3px;
+  background: var(--color-primary);
+  transition:
+    transform 200ms ease-out,
+    width 200ms ease-out;
 }
 
 @media (min-width: 64rem) {

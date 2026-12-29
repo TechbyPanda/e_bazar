@@ -117,6 +117,11 @@ Two columns from 48rem, one below.
 
 `app/error.tsx` shows a message and `Try again` for any page without its own error page.
 
+### Cart (`features/cart`)
+
+- **Quantity:** `CartItemRow` shows the new quantity and line total at once (`useOptimistic`). The order total follows when the API has
+  answered. If it refuses, the old quantity comes back with the reason. Quick clicks are sent one after the other.
+
 ### Toasts (`components/ui/Toast`)
 
 `const showToast = useToast()`, then `showToast({ message: "Saved", link? })` from any client component.
@@ -192,6 +197,8 @@ Two columns from 48rem, one below.
 - **Access:** every page starts with `requireAdminPage(path)`: guests go to sign in, customers get a real 404. The tab title
   (`getAdminMetadata`) and the menu (`app/admin/layout.tsx`) also appear only for an admin. That only decides what to
   show; the API checks the role on every operation.
+- **Line under the current tab** (`useSlidingLine`): measured before the browser paints (`useLayoutEffect`), and again when the links wrap.
+  Until JavaScript runs, a normal border shows the tab.
 - **No `loading.tsx` there:** it would start streaming before the check, and a customer would get status 200. Each page
   puts `<Suspense>` around its table instead. `app/admin/error.tsx` shows `Try again`.
 - **Product form:** `parseProductForm` checks everything typed and gives each field its own message; the first wrong field
