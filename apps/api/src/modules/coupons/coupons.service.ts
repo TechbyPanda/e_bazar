@@ -105,6 +105,11 @@ export async function claimCoupons(discounts: CartDiscount[]): Promise<void> {
   }
 }
 
+// Only inside a transaction, like claimCoupons.
+export async function giveCouponsBack(discounts: { code: string }[]): Promise<void> {
+  for (const { code } of discounts) await couponsRepository.returnCouponUse(code);
+}
+
 // The functions below are for the admin only; the resolvers check that.
 
 export function listCoupons(): Promise<Coupon[]> {

@@ -5,11 +5,14 @@ import { errorHandler } from "./middleware/errorHandler.ts";
 import { notFound } from "./middleware/notFound.ts";
 import adminOrdersRouter from "./modules/orders/orders.admin.routes.ts";
 import ordersRouter from "./modules/orders/orders.routes.ts";
+import paymentsRouter from "./modules/payments/payments.routes.ts";
 import productsRouter from "./modules/products/products.routes.ts";
 import healthRouter from "./routes/health.ts";
 
 export const app = express();
 
+// Before express.json(): it needs the body untouched.
+app.use("/api/v1/payments", paymentsRouter);
 app.use(express.json({ limit: JSON_BODY_LIMIT }));
 
 app.use(healthRouter);

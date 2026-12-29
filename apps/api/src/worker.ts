@@ -1,9 +1,10 @@
-// The background worker: its own process, so slow or failing emails never touch the shop. `npm run dev` starts it.
+// The background worker: its own process, so slow emails and gateways never touch the shop. `npm run dev` starts it.
 import { Worker } from "bullmq";
 import { connectDb, disconnectDb } from "./config/db.ts";
 import { env } from "./config/env.ts";
 import { sendMail } from "./config/mailer.ts";
 import { onShutdown } from "./config/shutdown.ts";
+import * as paymentsService from "./modules/payments/payments.service.ts";
 import {
   listPendingInvoiceOrderIds,
   sendInvoiceEmail,
@@ -47,7 +48,29 @@ async function queuePendingInvoices() {
 }
 
 redis.on("ready", () => void queuePendingInvoices());
-const sweep = setInterval(() => void queuePendingInvoices(), SWEEP_INTERVAL_MS);
+
+// Doesn't need Redis: the database says what there is to do.
+let isLookingAfterPayments = false;
+async function lookAfterPayments() {
+  // The last round may still be waiting for a slow gateway.
+  if (isLookingAfterPayments) return;
+  isLookingAfterPayments = true;
+  try {
+    await paymentsService.checkStartedPayments();
+    await paymentsService.expireUnpaidOrders();
+    await paymentsService.sendRefunds();
+  } catch (error) {
+    console.error("Could not look after the payments", error);
+  } finally {
+    isLookingAfterPayments = false;
+  }
+}
+
+void lookAfterPayments();
+const sweep = setInterval(() => {
+  void queuePendingInvoices();
+  void lookAfterPayments();
+}, SWEEP_INTERVAL_MS);
 
 // Lets the email being sent finish first.
 onShutdown(async () => {

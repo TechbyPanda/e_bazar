@@ -28,6 +28,7 @@ const COLUMNS = [
   "Paid with gift cards (₹)",
   "Left to pay (₹)",
   "Payment",
+  "Payment status",
 ];
 
 /** One cell. Line breaks become spaces, so every order stays on one line. */
@@ -64,5 +65,6 @@ export function toOrderCsvRow(order: Order, storeName: string | null): string {
     toRupees(order.totalPaise - order.payablePaise),
     toRupees(order.payablePaise),
     order.paymentMethod,
+    order.paymentStatus,
   ]);
 }

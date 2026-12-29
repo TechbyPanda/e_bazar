@@ -22,6 +22,7 @@ export default defineConfig({
       REDIS_URL: "redis://unused-in-tests",
       SMTP_URL: "smtp://unused-in-tests",
       MAIL_FROM: "shop@example.com",
+      DEMO_PAYMENTS: "on",
     },
   },
 });

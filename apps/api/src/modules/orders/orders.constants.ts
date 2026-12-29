@@ -1,7 +1,14 @@
 import { formatPaise } from "#constants/money";
+import { GATEWAY_METHODS } from "#modules/payments/payments.constants";
 
-// COD: cash on delivery. COUNTER: paid in the store. LATER: online payment.
-export const PAYMENT_METHODS = ["COD", "COUNTER"] as const;
+// COD: cash on delivery. COUNTER: paid in the store. The others are gateways.
+export const PAYMENT_METHODS = ["COD", "COUNTER", ...GATEWAY_METHODS] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+// unpaid: cash on delivery that isn't delivered yet. waiting: the buyer still has to pay at a gateway. expired: they
+// didn't in time, so stock and discounts went back.
+export type PaymentStatus = "unpaid" | "waiting" | "paid" | "expired";
+// Orders at a gateway keep this in the database; for cash it follows from the rest of the order.
+export const GATEWAY_PAYMENT_STATUSES = ["waiting", "paid", "expired"] as const;
 // Where an order was placed: by the shopper on the website, or by a store's staff.
 export const ORDER_CHANNELS = ["ONLINE", "STORE"] as const;
 export type OrderChannel = (typeof ORDER_CHANNELS)[number];

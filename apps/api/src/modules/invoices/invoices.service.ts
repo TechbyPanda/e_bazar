@@ -12,6 +12,8 @@ import { createInvoicePdf } from "./invoices.pdf.ts";
 // An invoice that couldn't be sent for this long is given up: the buyer can still download it.
 const GIVE_UP_AFTER_MS = 2 * 24 * 60 * 60 * 1000;
 
+const NO_INVOICE_YET_MESSAGE = "There is an invoice once the order is paid";
+
 export async function buildInvoice(order: Order): Promise<Buffer> {
   const store = order.storeId ? await storesRepository.findStoreById(order.storeId) : null;
   return createInvoicePdf(order, store?.name ?? null);
@@ -24,6 +26,9 @@ export async function getInvoice(user: User, orderId: string): Promise<Buffer> {
       ? await ordersRepository.findOrder(orderId)
       : await ordersRepository.findOrderForUser(orderId, user.id);
   if (!order) throw new NotFoundError(ORDER_NOT_FOUND_MESSAGE);
+  if (order.paymentStatus === "waiting" || order.paymentStatus === "expired") {
+    throw new NotFoundError(NO_INVOICE_YET_MESSAGE);
+  }
   return buildInvoice(order);
 }
 

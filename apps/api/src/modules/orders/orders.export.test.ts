@@ -74,7 +74,7 @@ describe("GET /api/v1/admin/orders/export", () => {
     expect(response.text.startsWith("\uFEFFOrder id,")).toBe(true);
     const [row] = rowsOf(response.text);
     expect(row).toContain(
-      ',2026-12-29 01:30,placed,Online,आशा,9876543210,12 MG Road Bengaluru,"2 × Shawl, wool",200.00,SAVE50,50.00,150.00,100.00,50.00,COD',
+      ',2026-12-29 01:30,placed,Online,आशा,9876543210,12 MG Road Bengaluru,"2 × Shawl, wool",200.00,SAVE50,50.00,150.00,100.00,50.00,COD,unpaid',
     );
   });
 

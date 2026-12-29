@@ -12,6 +12,7 @@ import * as coupons from "#modules/coupons/coupons.graphql";
 import * as giftCards from "#modules/giftCards/giftCards.graphql";
 import * as adminOrders from "#modules/orders/orders.admin.graphql";
 import * as orders from "#modules/orders/orders.graphql";
+import * as payments from "#modules/payments/payments.graphql";
 import * as adminProducts from "#modules/products/products.admin.graphql";
 import * as products from "#modules/products/products.graphql";
 import * as stores from "#modules/stores/stores.graphql";
@@ -30,6 +31,7 @@ const modules = [
   coupons,
   giftCards,
   orders,
+  payments,
   stores,
   accounts,
   walkIns,

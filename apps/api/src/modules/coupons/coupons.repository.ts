@@ -79,3 +79,7 @@ export async function claimCouponUse(code: string): Promise<boolean> {
   );
   return result.modifiedCount === 1;
 }
+
+export async function returnCouponUse(code: string): Promise<void> {
+  await CouponModel.updateOne({ code, usedCount: { $gt: 0 } }, { $inc: { usedCount: -1 } });
+}

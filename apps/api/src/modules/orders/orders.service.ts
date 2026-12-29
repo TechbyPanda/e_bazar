@@ -16,6 +16,8 @@ import * as couponsService from "#modules/coupons/coupons.service";
 import * as giftCardsService from "#modules/giftCards/giftCards.service";
 import { outOfStockMessage } from "#modules/products/products.constants";
 import type { Product } from "#modules/products/products.repository";
+import { findGateway } from "#modules/payments/gateways/index";
+import { METHOD_UNAVAILABLE_MESSAGE, PAY_WITHIN_MS } from "#modules/payments/payments.constants";
 import * as productsRepository from "#modules/products/products.repository";
 import * as storesRepository from "#modules/stores/stores.repository";
 import { WALK_IN_REQUIRED_MESSAGE } from "#modules/walkIns/walkIns.constants";
@@ -30,11 +32,19 @@ import {
   PRODUCT_GONE_MESSAGE,
   wrongStepMessage,
   type OrderStatus,
+  type PaymentMethod,
 } from "./orders.constants.ts";
 import { CSV_HEADER, toOrderCsvRow } from "./orders.csv.ts";
 import type { NewOrder, Order, OrderFilter, OrderItem } from "./orders.repository.ts";
 import * as ordersRepository from "./orders.repository.ts";
 import type { DeliveryDetails } from "./orders.validator.ts";
+
+export type PaymentChoice = {
+  /** Without it: cash. */
+  chosen?: PaymentMethod | undefined;
+  /** What the buyer was told they still have to pay. If it is different by now, they decide again. */
+  expectedPaise?: number | undefined;
+};
 
 // Pure: one order line per cart line, with today's name and price copied in. Throws if a product is gone
 // or has too little stock, before anything is written.
@@ -75,13 +85,34 @@ async function refuseGoneProducts(owner: CartOwner) {
   throw new NotFoundError(PRODUCT_GONE_MESSAGE);
 }
 
+// How the order will be paid. At a gateway it first waits for the money; the goods are kept for the buyer meanwhile.
+function getPaymentFields(
+  cash: "COD" | "COUNTER",
+  chosen: PaymentMethod,
+  payablePaise: number,
+): Pick<NewOrder, "paymentMethod" | "paymentStatus" | "payBy" | "invoiceEmail"> {
+  // Gift cards paid all of it: there is nothing to ask a gateway for.
+  if (chosen !== cash && payablePaise > 0) {
+    if (!findGateway(chosen)) throw new ValidationError(METHOD_UNAVAILABLE_MESSAGE);
+    return {
+      paymentMethod: chosen,
+      paymentStatus: "waiting",
+      payBy: new Date(Date.now() + PAY_WITHIN_MS),
+    };
+  }
+  // The email is for online orders: a walk-in gives no address.
+  return { paymentMethod: cash, ...(cash === "COD" && { invoiceEmail: "pending" }) };
+}
+
 // Turns a cart into an order. Only call it inside runInTransaction: stock, order and cart change together or not at
 // all. The cart is read here too, so pressing the button twice can't order the same cart twice.
-// expectedPaise: what the buyer was told they still have to pay. If it is different by now, they decide again.
 async function orderCart(
   owner: CartOwner,
-  details: Omit<NewOrder, "items" | "subtotalPaise" | "discounts" | "totalPaise" | "giftCards">,
-  expectedPaise: number | undefined,
+  details: Pick<
+    NewOrder,
+    "userId" | "name" | "phone" | "address" | "channel" | "storeId" | "walkInId" | "status"
+  >,
+  { cash, chosen, expectedPaise }: { cash: "COD" | "COUNTER" } & PaymentChoice,
 ): Promise<Order> {
   const cart = await cartRepository.findCart(owner);
   const { lines } = cart;
@@ -103,6 +134,7 @@ async function orderCart(
   await couponsService.claimCoupons(discounts);
   const order = await ordersRepository.createOrder({
     ...details,
+    ...getPaymentFields(cash, chosen ?? cash, payablePaise),
     items,
     subtotalPaise,
     discounts: discounts.filter(({ amountPaise }) => amountPaise > 0),
@@ -117,7 +149,7 @@ async function orderCart(
 export async function placeOrder(
   userId: string,
   details: DeliveryDetails,
-  expectedPaise?: number,
+  payment: PaymentChoice = {},
 ): Promise<Order> {
   const owner: CartOwner = { type: "user", id: userId };
   await refuseGoneProducts(owner);
@@ -129,23 +161,22 @@ export async function placeOrder(
         userId,
         channel: "ONLINE",
         storeId: null,
-        paymentMethod: "COD",
         status: "placed",
-        invoiceEmail: "pending",
       },
-      expectedPaise,
+      { cash: "COD", ...payment },
     ),
   );
   // Only now that the order is saved, and without waiting for it.
-  void queueInvoiceEmail(order.id);
+  // One that waits for payment gets it later.
+  if (order.paymentStatus !== "waiting") void queueInvoiceEmail(order.id);
   return order;
 }
 
-// The customer pays at the counter and takes the goods, so the order is already delivered. Ends the walk-in.
+// The customer pays in the store and takes the goods, so the order is already delivered. Ends the walk-in.
 export async function placeStoreOrder(
   staff: StoreStaff,
   walkIn: WalkIn,
-  expectedPaise?: number,
+  payment: PaymentChoice = {},
 ): Promise<Order> {
   const owner: CartOwner = { type: "walkIn", id: walkIn.id };
   await refuseGoneProducts(owner);
@@ -160,14 +191,27 @@ export async function placeStoreOrder(
         channel: "STORE",
         storeId: staff.storeId,
         walkInId: walkIn.id,
-        paymentMethod: "COUNTER",
         status: "delivered",
       },
-      expectedPaise,
+      { cash: "COUNTER", ...payment },
     );
     const ended = await walkInsRepository.markWalkInOrdered(walkIn.id, staff.storeId, order.id);
     if (!ended) throw new WalkInRequiredError(WALK_IN_REQUIRED_MESSAGE);
     return order;
+  });
+}
+
+// Its time to pay is over: everything the order had taken goes back, all or nothing. Does nothing when it was paid at
+// the last moment.
+export async function expireOrder(id: string, now: Date): Promise<void> {
+  await runInTransaction(async () => {
+    const order = await ordersRepository.markOrderExpired(id, now);
+    if (!order) return;
+    for (const { productId, quantity } of order.items) {
+      await productsRepository.changeStock(productId, quantity);
+    }
+    await couponsService.giveCouponsBack(order.discounts);
+    await giftCardsService.giveMoneyBack(order.giftCards, order.id);
   });
 }
 

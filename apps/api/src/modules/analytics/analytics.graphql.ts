@@ -28,6 +28,12 @@ export const typeDefs = /* GraphQL */ `
     totalPaise: Float!
   }
 
+  type PaymentMethodSales {
+    paymentMethod: PaymentMethod!
+    totalPaise: Float!
+    orderCount: Int!
+  }
+
   type SalesReport {
     totalPaise: Float!
     orderCount: Int!
@@ -37,6 +43,8 @@ export const typeDefs = /* GraphQL */ `
     byDay: [DaySales!]!
     "Online and each store, the highest sales first."
     bySource: [SourceSales!]!
+    "Only the ways that were used."
+    byPaymentMethod: [PaymentMethodSales!]!
     "At most 5, by units sold."
     bestSellers: [ProductSales!]!
   }

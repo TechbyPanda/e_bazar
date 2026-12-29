@@ -117,3 +117,11 @@ export class PriceChangedError extends AppError {
     this.name = "PriceChangedError";
   }
 }
+
+// The gateway didn't answer or refused. Nothing was paid.
+export class PaymentGatewayError extends AppError {
+  constructor(message: string) {
+    super(502, ERROR_CODES.PAYMENT_GATEWAY_ERROR, message);
+    this.name = "PaymentGatewayError";
+  }
+}

@@ -21,6 +21,14 @@ export const typeDefs = /* GraphQL */ `
     delivered
   }
 
+  "unpaid: cash on delivery, not delivered yet. waiting: for a payment at a gateway. expired: not paid in time, so the order is off."
+  enum PaymentStatus {
+    unpaid
+    waiting
+    paid
+    expired
+  }
+
   enum OrderChannel {
     ONLINE
     STORE
@@ -64,8 +72,10 @@ export const typeDefs = /* GraphQL */ `
     phone: String!
     "null for a store order: the customer took the goods with them."
     address: String
-    "COD (cash on delivery) or COUNTER (paid in the store)."
-    paymentMethod: String!
+    paymentMethod: PaymentMethod!
+    paymentStatus: PaymentStatus!
+    "Only while it waits for payment: after this moment it expires. ISO 8601, UTC."
+    payBy: String
     status: OrderStatus!
     channel: OrderChannel!
     "The store that sold it; null for an online order."
@@ -97,10 +107,10 @@ export const typeDefs = /* GraphQL */ `
   }
 
   extend type Mutation {
-    "Orders everything in the cart: checks and reduces stock, uses the coupons and gift cards, saves the order, empties the cart. expectedPaise: the payablePaise the shopper was shown; if it changed since, nothing is ordered (PRICE_CHANGED)."
-    placeOrder(input: PlaceOrderInput!, expectedPaise: Int): Order!
-    "Store staff only. Orders the cart of the walk-in in the Walk-In-Id header, paid at the counter, and ends the walk-in."
-    placeStoreOrder(expectedPaise: Int): Order!
+    "Orders everything in the cart: checks and reduces stock, uses the coupons and gift cards, saves the order, empties the cart. expectedPaise: the payablePaise the shopper was shown; if it changed since, nothing is ordered (PRICE_CHANGED). paymentMethod: cash on delivery when left out; with a gateway the order waits for payment, see startPayment."
+    placeOrder(input: PlaceOrderInput!, expectedPaise: Int, paymentMethod: PaymentMethod): Order!
+    "Store staff only. Orders the cart of the walk-in in the Walk-In-Id header, paid at the counter or at a gateway, and ends the walk-in."
+    placeStoreOrder(expectedPaise: Int, paymentMethod: PaymentMethod): Order!
   }
 `;
 
@@ -120,6 +130,7 @@ export function toGraphqlOrder(order: Order) {
     ...order,
     items: withImages(order.items),
     createdAt: order.createdAt.toISOString(),
+    payBy: order.payBy?.toISOString() ?? null,
   };
 }
 
@@ -149,14 +160,16 @@ export const resolvers = {
     placeOrder: async (_parent: unknown, args: unknown, context: GraphqlContext) => {
       const user = requireUser(context.user);
       if (user.role === "STORE_STAFF") throw new ForbiddenError(USE_STORE_ORDER_MESSAGE);
-      const { input, expectedPaise } = parseArgs(placeOrderArgsSchema, args);
-      return toGraphqlOrder(await ordersService.placeOrder(user.id, input, expectedPaise));
+      const { input, paymentMethod, expectedPaise } = parseArgs(placeOrderArgsSchema, args);
+      const payment = { chosen: paymentMethod, expectedPaise };
+      return toGraphqlOrder(await ordersService.placeOrder(user.id, input, payment));
     },
     placeStoreOrder: async (_parent: unknown, args: unknown, context: GraphqlContext) => {
       const staff = requireStoreStaff(context.user);
       const walkIn = await requireWalkIn(staff, context.walkInId);
-      const { expectedPaise } = parseArgs(placeStoreOrderArgsSchema, args);
-      return toGraphqlOrder(await ordersService.placeStoreOrder(staff, walkIn, expectedPaise));
+      const { paymentMethod, expectedPaise } = parseArgs(placeStoreOrderArgsSchema, args);
+      const payment = { chosen: paymentMethod, expectedPaise };
+      return toGraphqlOrder(await ordersService.placeStoreOrder(staff, walkIn, payment));
     },
   },
 };

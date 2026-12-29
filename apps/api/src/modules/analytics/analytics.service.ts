@@ -1,4 +1,5 @@
 import { ForbiddenError } from "#errors/AppError";
+import { PAYMENT_METHODS, type PaymentMethod } from "#modules/orders/orders.constants";
 import type { DaySales, ProductSales } from "#modules/orders/orders.repository";
 import * as ordersRepository from "#modules/orders/orders.repository";
 import type { Store } from "#modules/stores/stores.repository";
@@ -20,6 +21,8 @@ export type SalesReport = Sales & {
   byDay: (Sales & { day: string })[];
   /** storeId null: sold online. */
   bySource: (Sales & { storeId: string | null; name: string })[];
+  /** The most sold first. */
+  byPaymentMethod: (Sales & { paymentMethod: PaymentMethod })[];
   bestSellers: ProductSales[];
 };
 
@@ -59,6 +62,12 @@ export function buildReport(
       }))
       // A store that is turned off matters only when it sold something in this period.
       .filter((source) => source.isActive || source.orderCount > 0)
+      .sort((a, b) => b.totalPaise - a.totalPaise),
+    byPaymentMethod: PAYMENT_METHODS.map((paymentMethod) => ({
+      paymentMethod,
+      ...addUp(rows.filter((row) => row.paymentMethod === paymentMethod)),
+    }))
+      .filter(({ orderCount }) => orderCount > 0)
       .sort((a, b) => b.totalPaise - a.totalPaise),
   };
 }

@@ -13,7 +13,11 @@ const PAGE_MARGIN = 50;
 const MUTED = "#5f6368";
 const LINE = "#dadce0";
 const DATE = new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeZone: "Asia/Kolkata" });
-const PAYMENT = { COD: "Cash on delivery", COUNTER: "Paid in the store" } as const;
+const PAYMENT = {
+  COD: "Cash on delivery",
+  COUNTER: "Paid in the store",
+  DEMO: "Paid online (demo)",
+} as const;
 
 function toBold(text: string) {
   return { text, font: { src: BOLD } };

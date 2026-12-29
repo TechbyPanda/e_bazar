@@ -20,12 +20,12 @@ export type GiftCardFields = InferSchemaType<typeof giftCardSchema>;
 
 export const GiftCardModel = model("GiftCard", giftCardSchema);
 
-// Every time money leaves a card. Only added to, never changed, so a balance can always be explained.
+// Every time money leaves a card or comes back. Only added to, never changed, so a balance can always be explained.
 const giftCardEntrySchema = new Schema(
   {
     giftCardId: { type: Schema.Types.ObjectId, ref: "GiftCard", required: true, index: true },
     orderId: { type: Schema.Types.ObjectId, ref: "Order", required: true },
-    // Negative: money spent.
+    // Negative: money spent. Positive: money back from an order that was never paid.
     changePaise: { type: Number, required: true },
     balanceAfterPaise: { type: Number, required: true },
   },

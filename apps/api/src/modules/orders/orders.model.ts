@@ -1,5 +1,6 @@
 import { model, Schema, type InferSchemaType } from "mongoose";
 import {
+  GATEWAY_PAYMENT_STATUSES,
   INVOICE_EMAIL_STATES,
   ORDER_CHANNELS,
   ORDER_STATUSES,
@@ -59,6 +60,10 @@ const orderSchema = new Schema(
     storeId: { type: Schema.Types.ObjectId, ref: "Store" },
     walkInId: { type: Schema.Types.ObjectId, ref: "WalkIn" },
     paymentMethod: { type: String, enum: PAYMENT_METHODS, required: true },
+    // Missing for cash.
+    paymentStatus: { type: String, enum: GATEWAY_PAYMENT_STATUSES },
+    // Only while it waits for payment: then the order expires.
+    payBy: { type: Date },
     status: { type: String, enum: ORDER_STATUSES, required: true },
     // Missing: no email is sent (store orders, and orders from before there were emails).
     invoiceEmail: { type: String, enum: INVOICE_EMAIL_STATES },
@@ -76,6 +81,9 @@ orderSchema.index({ userId: 1, createdAt: -1 });
 
 // The worker's search for unsent invoices. Partial: it only holds the few that are waiting.
 orderSchema.index({ createdAt: 1 }, { partialFilterExpression: { invoiceEmail: "pending" } });
+
+// The worker's search for orders that nobody paid in time.
+orderSchema.index({ payBy: 1 }, { partialFilterExpression: { paymentStatus: "waiting" } });
 
 export type OrderFields = InferSchemaType<typeof orderSchema>;
 

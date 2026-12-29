@@ -22,7 +22,7 @@ export type CustomerWithOrders = Customer & { orderCount: number };
 
 export async function getSummary(): Promise<AdminSummary> {
   const [orderCount, salesPaise, productCount, customerCount, lowStock] = await Promise.all([
-    ordersRepository.countOrders(),
+    ordersRepository.countSoldOrders(),
     ordersRepository.sumSalesPaise(),
     productsRepository.countProducts(),
     usersRepository.countCustomers(),

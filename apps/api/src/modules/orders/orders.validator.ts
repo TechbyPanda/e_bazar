@@ -5,6 +5,7 @@ import {
   NAME_MAX_LENGTH,
   ORDER_CHANNELS,
   ORDER_STATUSES,
+  PAYMENT_METHODS,
   PHONE_PATTERN,
 } from "./orders.constants.ts";
 
@@ -14,10 +15,19 @@ const expectedPaiseSchema = z
   .nullish()
   .transform((paise) => paise ?? undefined);
 
-export const placeStoreOrderArgsSchema = z.strictObject({ expectedPaise: expectedPaiseSchema });
+const paymentMethodSchema = z
+  .enum(PAYMENT_METHODS)
+  .nullish()
+  .transform((method) => method ?? undefined);
+
+export const placeStoreOrderArgsSchema = z.strictObject({
+  expectedPaise: expectedPaiseSchema,
+  paymentMethod: paymentMethodSchema,
+});
 
 export const placeOrderArgsSchema = z.strictObject({
   expectedPaise: expectedPaiseSchema,
+  paymentMethod: paymentMethodSchema,
   input: z.strictObject({
     name: z
       .string()

@@ -1,5 +1,11 @@
 import { isValidObjectId, mongo, type Types } from "mongoose";
-import type { OrderChannel, OrderStatus } from "./orders.constants.ts";
+import type { GatewayMethod } from "#modules/payments/payments.constants";
+import type {
+  OrderChannel,
+  OrderStatus,
+  PaymentMethod,
+  PaymentStatus,
+} from "./orders.constants.ts";
 import { OrderModel, type OrderFields } from "./orders.model.ts";
 
 export type OrderItem = {
@@ -32,13 +38,22 @@ export type NewOrder = {
   walkInId?: string;
   paymentMethod: OrderFields["paymentMethod"];
   status: OrderFields["status"];
+  /** Both only for an order that is paid at a gateway. */
+  paymentStatus?: "waiting";
+  payBy?: Date;
   /** Set when the buyer should get the invoice by email. */
   invoiceEmail?: "pending";
 };
 
 // What the API returns for an order (userId stays on the server).
-export type Order = Omit<NewOrder, "userId" | "walkInId" | "invoiceEmail"> & {
+export type Order = Omit<
+  NewOrder,
+  "userId" | "walkInId" | "invoiceEmail" | "paymentStatus" | "payBy"
+> & {
   id: string;
+  paymentStatus: PaymentStatus;
+  /** Only while it waits for payment. */
+  payBy: Date | null;
   /** What was left to pay after the gift cards. */
   payablePaise: number;
   createdAt: Date;
@@ -55,6 +70,8 @@ type OrderDocument = Omit<
   | "channel"
   | "storeId"
   | "walkInId"
+  | "paymentStatus"
+  | "payBy"
 > & {
   _id: Types.ObjectId;
   subtotalPaise?: number | null | undefined;
@@ -62,9 +79,18 @@ type OrderDocument = Omit<
   giftCards?: (Omit<OrderGiftCard, "id"> & { giftCardId: Types.ObjectId })[];
   address?: string | null | undefined;
   channel?: OrderChannel;
+  paymentStatus?: "waiting" | "paid" | "expired" | null | undefined;
+  payBy?: Date | null | undefined;
   storeId?: Types.ObjectId | null | undefined;
   items: (Omit<OrderItem, "productId"> & { productId: Types.ObjectId })[];
 };
+
+function getPaymentStatus(doc: OrderDocument, payablePaise: number): PaymentStatus {
+  if (doc.paymentStatus) return doc.paymentStatus;
+  const isPaid =
+    payablePaise === 0 || doc.paymentMethod === "COUNTER" || doc.status === "delivered";
+  return isPaid ? "paid" : "unpaid";
+}
 
 function toOrder(doc: OrderDocument): Order {
   const giftCards = (doc.giftCards ?? []).map(({ giftCardId, last4, amountPaise }) => ({
@@ -72,6 +98,7 @@ function toOrder(doc: OrderDocument): Order {
     last4,
     amountPaise,
   }));
+  const payablePaise = doc.totalPaise - giftCards.reduce((sum, card) => sum + card.amountPaise, 0);
   return {
     id: doc._id.toString(),
     items: doc.items.map((item) => ({
@@ -86,7 +113,7 @@ function toOrder(doc: OrderDocument): Order {
     discounts: (doc.discounts ?? []).map(({ code, amountPaise }) => ({ code, amountPaise })),
     totalPaise: doc.totalPaise,
     giftCards,
-    payablePaise: doc.totalPaise - giftCards.reduce((sum, card) => sum + card.amountPaise, 0),
+    payablePaise,
     name: doc.name,
     phone: doc.phone,
     address: doc.address ?? null,
@@ -94,6 +121,8 @@ function toOrder(doc: OrderDocument): Order {
     channel: doc.channel ?? "ONLINE",
     storeId: doc.storeId?.toString() ?? null,
     paymentMethod: doc.paymentMethod,
+    paymentStatus: getPaymentStatus(doc, payablePaise),
+    payBy: doc.payBy ?? null,
     status: doc.status,
     createdAt: doc.createdAt,
   };
@@ -165,10 +194,15 @@ export type OrderFilter = {
   storeId?: string | undefined;
 };
 
+// Orders that count as sold: not the ones that still wait for a payment, or never got it. $nin also finds orders without
+// the field, which are paid in cash.
+const IS_SOLD = { paymentStatus: { $nin: ["waiting" as const, "expired" as const] } };
+
 // Shared by the list and the count, so the pager's total always describes the listed orders.
 function buildOrderFilter({ status, channel, storeId }: OrderFilter) {
   return {
-    ...(status && { status }),
+    // By status, the admin looks for work to do, and there is none while an order isn't paid.
+    ...(status && { status, ...IS_SOLD }),
     ...(storeId && { storeId }),
     ...(channel === "STORE" && { channel }),
     // Not `channel: "ONLINE"`: orders from before stores existed have no channel.
@@ -203,6 +237,58 @@ export function countOrders(filter: OrderFilter = {}): Promise<number> {
   return OrderModel.countDocuments(buildOrderFilter(filter));
 }
 
+// The next functions only change an order that still waits for payment, so of two at the same moment one finds nothing.
+const WAITING = { paymentStatus: "waiting" as const };
+
+// The invoice email is for online orders: a walk-in gives no address.
+const wantEmail = (channel: OrderChannel) =>
+  channel === "ONLINE" ? { invoiceEmail: "pending" as const } : {};
+
+// false: it isn't waiting any more.
+export async function markOrderPaid(id: string, paymentMethod: GatewayMethod): Promise<boolean> {
+  const order = await OrderModel.findOne({ _id: id, ...WAITING })
+    .select("channel")
+    .lean();
+  if (!order) return false;
+  const result = await OrderModel.updateOne(
+    { _id: id, ...WAITING },
+    {
+      $set: { paymentStatus: "paid", paymentMethod, ...wantEmail(order.channel) },
+      $unset: { payBy: "" },
+    },
+  );
+  return result.modifiedCount === 1;
+}
+
+export async function switchOrderToCash({
+  id,
+  channel,
+}: Pick<Order, "id" | "channel">): Promise<boolean> {
+  const paymentMethod = channel === "STORE" ? "COUNTER" : "COD";
+  const result = await OrderModel.updateOne(
+    { _id: id, ...WAITING },
+    { $set: { paymentMethod, ...wantEmail(channel) }, $unset: { paymentStatus: "", payBy: "" } },
+  );
+  return result.modifiedCount === 1;
+}
+
+export async function listOrderIdsToExpire(now: Date): Promise<string[]> {
+  const docs = await OrderModel.find({ ...WAITING, payBy: { $lte: now } })
+    .select("_id")
+    .sort({ payBy: 1 })
+    .lean();
+  return docs.map((doc) => doc._id.toString());
+}
+
+export async function markOrderExpired(id: string, now: Date): Promise<Order | null> {
+  const doc = await OrderModel.findOneAndUpdate(
+    { _id: id, ...WAITING, payBy: { $lte: now } },
+    { $set: { paymentStatus: "expired" }, $unset: { payBy: "" } },
+    { returnDocument: "after" },
+  ).lean();
+  return doc ? toOrder(doc) : null;
+}
+
 export async function findOrderStatus(id: string): Promise<OrderStatus | null> {
   const doc = await OrderModel.findById(id).select("status").lean();
   return doc?.status ?? null;
@@ -215,16 +301,20 @@ export async function changeOrderStatus(
   to: OrderStatus,
 ): Promise<Order | null> {
   const doc = await OrderModel.findOneAndUpdate(
-    { _id: id, status: from },
+    { _id: id, status: from, ...IS_SOLD },
     { $set: { status: to } },
     { returnDocument: "after" },
   ).lean();
   return doc ? toOrder(doc) : null;
 }
 
-// Every order ever placed; nothing can be cancelled yet.
+export function countSoldOrders(): Promise<number> {
+  return OrderModel.countDocuments(IS_SOLD);
+}
+
 export async function sumSalesPaise(): Promise<number> {
   const [result] = await OrderModel.aggregate<{ salesPaise: number }>([
+    { $match: IS_SOLD },
     { $group: { _id: null, salesPaise: { $sum: "$totalPaise" } } },
   ]);
   return result?.salesPaise ?? 0;
@@ -235,7 +325,7 @@ export async function countOrdersByUser(userIds: string[]): Promise<Map<string, 
   // aggregate() doesn't turn text into ObjectIds the way find() does.
   const ids = userIds.map((id) => new mongo.ObjectId(id));
   const counts = await OrderModel.aggregate<{ _id: Types.ObjectId; count: number }>([
-    { $match: { userId: { $in: ids } } },
+    { $match: { userId: { $in: ids }, ...IS_SOLD } },
     { $group: { _id: "$userId", count: { $sum: 1 } } },
   ]);
   return new Map(counts.map(({ _id, count }) => [_id.toString(), count]));
@@ -250,21 +340,22 @@ export type DaySales = {
   day: string;
   /** null: sold online. */
   storeId: string | null;
+  paymentMethod: PaymentMethod;
   totalPaise: number;
   orderCount: number;
 };
 
-// Sales since `from`, per day and per place. Days without orders are missing.
+// Sales since `from`, per day, place and way to pay. Days without orders are missing.
 export async function sumSalesByDayAndStore(from: Date): Promise<DaySales[]> {
   const rows = await OrderModel.aggregate<{
-    _id: { day: string; storeId?: Types.ObjectId | null };
+    _id: { day: string; storeId?: Types.ObjectId | null; paymentMethod: PaymentMethod };
     totalPaise: number;
     orderCount: number;
   }>([
-    { $match: { createdAt: { $gte: from } } },
+    { $match: { createdAt: { $gte: from }, ...IS_SOLD } },
     {
       $group: {
-        _id: { day: INDIAN_DAY, storeId: "$storeId" },
+        _id: { day: INDIAN_DAY, storeId: "$storeId", paymentMethod: "$paymentMethod" },
         totalPaise: { $sum: "$totalPaise" },
         orderCount: { $sum: 1 },
       },
@@ -273,6 +364,7 @@ export async function sumSalesByDayAndStore(from: Date): Promise<DaySales[]> {
   return rows.map(({ _id, totalPaise, orderCount }) => ({
     day: _id.day,
     storeId: _id.storeId?.toString() ?? null,
+    paymentMethod: _id.paymentMethod,
     totalPaise,
     orderCount,
   }));
@@ -290,7 +382,7 @@ export async function listBestSellers(from: Date, limit: number): Promise<Produc
   const rows = await OrderModel.aggregate<
     Omit<ProductSales, "productId"> & { _id: Types.ObjectId }
   >([
-    { $match: { createdAt: { $gte: from } } },
+    { $match: { createdAt: { $gte: from }, ...IS_SOLD } },
     // So $last is the product's newest name.
     { $sort: { createdAt: 1 } },
     { $unwind: "$items" },

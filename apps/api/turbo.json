@@ -12,7 +12,8 @@
         "JWT_SECRET",
         "REDIS_URL",
         "SMTP_URL",
-        "MAIL_FROM"
+        "MAIL_FROM",
+        "DEMO_PAYMENTS"
       ],
       "cache": false,
       "persistent": true

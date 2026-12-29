@@ -30,6 +30,7 @@
         "REDIS_URL",
         "SMTP_URL",
         "MAIL_FROM",
+        "DEMO_PAYMENTS",
         "API_URL"
       ],
       "cache": false,

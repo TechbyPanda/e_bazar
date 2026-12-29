@@ -83,6 +83,17 @@ export async function spendGiftCards(giftCards: CartGiftCard[], orderId: string)
   }
 }
 
+// Only inside a transaction, like spendGiftCards. Also for a card that has expired or was turned off meanwhile: it is
+// still the owner's money.
+export async function giveMoneyBack(
+  giftCards: { id: string; amountPaise: number }[],
+  orderId: string,
+): Promise<void> {
+  for (const { id, amountPaise } of giftCards) {
+    await giftCardsRepository.returnToGiftCard(id, amountPaise, orderId);
+  }
+}
+
 // The functions below are for the admin only; the resolvers check that.
 
 export type AdminGiftCard = Omit<GiftCard, "userId"> & {

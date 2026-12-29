@@ -83,3 +83,22 @@ export async function spendGiftCard(
   });
   return true;
 }
+
+export async function returnToGiftCard(
+  id: string,
+  amountPaise: number,
+  orderId: string,
+): Promise<void> {
+  const doc = await GiftCardModel.findByIdAndUpdate(
+    id,
+    { $inc: { balancePaise: amountPaise } },
+    { returnDocument: "after" },
+  ).lean();
+  if (!doc) return;
+  await GiftCardEntryModel.create({
+    giftCardId: id,
+    orderId,
+    changePaise: amountPaise,
+    balanceAfterPaise: doc.balancePaise,
+  });
+}
