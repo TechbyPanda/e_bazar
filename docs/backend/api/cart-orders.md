@@ -151,6 +151,7 @@ type WalkIn {
   name: String!
   phone: String!
   itemCount: Int!
+  openedAt: String! # when they came in, ISO 8601, UTC
 }
 
 extend type Query {

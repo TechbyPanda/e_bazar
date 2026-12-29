@@ -7,6 +7,8 @@ export type WalkIn = {
   phone: string;
   /** Sum of the quantities in their cart. */
   itemCount: number;
+  /** When they came in. */
+  openedAt: Date;
 };
 
 export type NewWalkIn = { storeId: string; name: string; phone: string };
@@ -16,6 +18,7 @@ type WalkInDocument = {
   name: string;
   phone: string;
   items: { quantity: number }[];
+  createdAt: Date;
 };
 
 function toWalkIn(doc: WalkInDocument): WalkIn {
@@ -24,6 +27,7 @@ function toWalkIn(doc: WalkInDocument): WalkIn {
     name: doc.name,
     phone: doc.phone,
     itemCount: doc.items.reduce((sum, item) => sum + item.quantity, 0),
+    openedAt: doc.createdAt,
   };
 }
 

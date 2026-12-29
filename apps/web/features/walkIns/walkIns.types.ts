@@ -3,6 +3,8 @@ export type WalkIn = {
   name: string;
   phone: string;
   itemCount: number;
+  /** When they came in. ISO 8601, UTC. */
+  openedAt: string;
 };
 
 // What the new walk-in form hands back when it fails, with what was typed.

@@ -1,5 +1,6 @@
 import type { GraphqlContext } from "#graphql/context";
 import { parseArgs } from "#graphql/errors";
+import type { WalkIn } from "./walkIns.repository.ts";
 import * as walkInsRepository from "./walkIns.repository.ts";
 import * as walkInsService from "./walkIns.service.ts";
 import { openWalkInArgsSchema, walkInIdArgsSchema } from "./walkIns.validator.ts";
@@ -12,6 +13,8 @@ export const typeDefs = /* GraphQL */ `
     phone: String!
     "Sum of the quantities in their cart."
     itemCount: Int!
+    "When they came in. ISO 8601, UTC."
+    openedAt: String!
   }
 
   input WalkInInput {
@@ -34,6 +37,9 @@ export const typeDefs = /* GraphQL */ `
 `;
 
 export const resolvers = {
+  WalkIn: {
+    openedAt: ({ openedAt }: WalkIn) => openedAt.toISOString(),
+  },
   Query: {
     walkIns: (_parent: unknown, _args: unknown, context: GraphqlContext) =>
       walkInsRepository.listOpenWalkIns(walkInsService.requireStoreStaff(context.user).storeId),

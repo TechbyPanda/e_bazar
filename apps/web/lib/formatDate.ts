@@ -11,6 +11,13 @@ export function formatDateTime(iso: string): string {
   return dateTime.format(new Date(iso));
 }
 
+const time = new Intl.DateTimeFormat("en-IN", { timeStyle: "short", timeZone: "Asia/Kolkata" });
+
+/** "2026-12-28T20:00:00.000Z" → "1:30 am" (Indian time). */
+export function formatTime(iso: string): string {
+  return time.format(new Date(iso));
+}
+
 /** "2026-12-28T20:00:00.000Z" → "29 Dec 2026" (Indian time). */
 export function formatDate(iso: string): string {
   return date.format(new Date(iso));

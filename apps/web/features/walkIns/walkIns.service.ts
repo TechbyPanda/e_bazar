@@ -8,7 +8,7 @@ import type { WalkIn } from "@/features/walkIns/walkIns.types";
 import { postGraphql } from "@/lib/graphql";
 import { getWalkInId } from "@/lib/session";
 
-const WALK_INS_QUERY = "query WalkIns { walkIns { id name phone itemCount } }";
+const WALK_INS_QUERY = "query WalkIns { walkIns { id name phone itemCount openedAt } }";
 const OPEN_MUTATION =
   "mutation OpenWalkIn($input: WalkInInput!) { openWalkIn(input: $input) { id } }";
 const CLOSE_MUTATION = "mutation CloseWalkIn($id: ID!) { closeWalkIn(id: $id) }";
@@ -33,14 +33,16 @@ async function getServedWalkIn(): Promise<WalkIn | null> {
   return (await getWalkIns()).find((walkIn) => walkIn.id === id) ?? null;
 }
 
-// For the parts around a page: null for everyone who isn't store staff, and when the API is down.
-export async function findServedWalkIn(): Promise<WalkIn | null> {
+// For the bar under the header: the customer being served, and the others. Nobody when the API is down.
+export async function findWalkIns(): Promise<{ served: WalkIn | null; others: WalkIn[] }> {
   try {
     const user = await findCurrentUser();
-    return user?.role === "STORE_STAFF" ? await getServedWalkIn() : null;
+    if (user?.role !== "STORE_STAFF") return { served: null, others: [] };
+    const [served, walkIns] = await Promise.all([getServedWalkIn(), getWalkIns()]);
+    return { served, others: walkIns.filter(({ id }) => id !== served?.id) };
   } catch (error) {
     console.error(error);
-    return null;
+    return { served: null, others: [] };
   }
 }
 

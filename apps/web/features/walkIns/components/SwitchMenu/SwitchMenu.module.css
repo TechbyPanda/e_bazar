@@ -1,0 +1,87 @@
+.trigger {
+  flex-shrink: 0;
+  min-height: 2.5rem;
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.trigger:hover {
+  background: var(--color-surface);
+}
+
+/* A popover is placed against the page: below the header (3.5rem) and the bar (3rem), at their right edge. */
+.menu {
+  position: absolute;
+  inset: calc(6.5rem + var(--space-1)) var(--space-4) auto auto;
+  width: 18rem;
+  max-width: calc(100vw - 2 * var(--space-4));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow);
+}
+
+.list {
+  max-height: 50vh;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.item,
+.all {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-4);
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover,
+.all:hover {
+  background: var(--color-primary-tint);
+}
+
+/* Inside the edge, so the menu doesn't cut the ring off. */
+.item:focus-visible,
+.all:focus-visible {
+  outline-offset: -2px;
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}
+
+.all {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-medium);
+}

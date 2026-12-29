@@ -1,9 +1,7 @@
-/* Same page frame as the cart. */
 .page {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  max-width: 48rem;
   padding: var(--space-6) var(--space-4) var(--space-12);
 }
 
@@ -12,10 +10,30 @@
   font-weight: var(--font-weight-bold);
 }
 
-.section {
+.notice {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-primary-tint);
+}
+
+.layout {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.section,
+.card {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  min-width: 0;
+}
+
+.card {
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
 }
 
 .subtitle {
@@ -26,5 +44,13 @@
 @media (min-width: 40rem) {
   .page {
     padding: var(--space-8) var(--space-8) var(--space-12);
+  }
+}
+
+/* The form stays beside the customers. */
+@media (min-width: 56rem) {
+  .layout {
+    grid-template-columns: 20rem 1fr;
+    align-items: start;
   }
 }

@@ -20,19 +20,21 @@ export default async function WalkInsPage({ searchParams }: PageProps<"/walk-ins
   return (
     <main className={styles.page}>
       <h1 className={styles.title}>{LABELS.title}</h1>
-      {next && <p>{LABELS.chooseFirst}</p>}
-      <section className={styles.section} aria-labelledby="new-walk-in">
-        <h2 id="new-walk-in" className={styles.subtitle}>
-          {LABELS.newWalkIn}
-        </h2>
-        <WalkInForm next={returnTo} />
-      </section>
-      <section className={styles.section} aria-labelledby="open-walk-ins">
-        <h2 id="open-walk-ins" className={styles.subtitle}>
-          {LABELS.open}
-        </h2>
-        <WalkInList walkIns={walkIns} servedId={servedId} next={returnTo} />
-      </section>
+      {next && <p className={styles.notice}>{LABELS.chooseFirst}</p>}
+      <div className={styles.layout}>
+        <section className={styles.card} aria-labelledby="new-walk-in">
+          <h2 id="new-walk-in" className={styles.subtitle}>
+            {LABELS.newWalkIn}
+          </h2>
+          <WalkInForm next={returnTo} />
+        </section>
+        <section className={styles.section} aria-labelledby="open-walk-ins">
+          <h2 id="open-walk-ins" className={styles.subtitle}>
+            {LABELS.open(walkIns.length)}
+          </h2>
+          <WalkInList walkIns={walkIns} servedId={servedId} next={returnTo} />
+        </section>
+      </div>
     </main>
   );
 }

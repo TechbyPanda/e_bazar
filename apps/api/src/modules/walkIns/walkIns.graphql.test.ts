@@ -12,7 +12,8 @@ import { OrderModel } from "#modules/orders/orders.model";
 import { ProductModel } from "#modules/products/products.model";
 import { WalkInModel } from "./walkIns.model.ts";
 
-const WALK_INS = "{ walkIns { id name phone itemCount } }";
+const ISO_DATE = /^\d{4}-\d\d-\d\dT.*Z$/;
+const WALK_INS = "{ walkIns { id name phone itemCount openedAt } }";
 const OPEN = "mutation ($input: WalkInInput!) { openWalkIn(input: $input) { id } }";
 const CLOSE = "mutation ($id: ID!) { closeWalkIn(id: $id) }";
 const ADD = "mutation ($productId: ID!) { addToCart(productId: $productId) { itemCount } }";
@@ -76,8 +77,14 @@ describe("a walk-in's cart", () => {
 
     const response = await postGraphql(WALK_INS, undefined, mumbai.token);
     expect(response.body.data.walkIns).toEqual([
-      { id: ravi, ...RAVI, itemCount: 2 },
-      { id: meera, name: "Meera", phone: "9123456780", itemCount: 1 },
+      { id: ravi, ...RAVI, itemCount: 2, openedAt: expect.stringMatching(ISO_DATE) },
+      {
+        id: meera,
+        name: "Meera",
+        phone: "9123456780",
+        itemCount: 1,
+        openedAt: expect.stringMatching(ISO_DATE),
+      },
     ]);
   });
 

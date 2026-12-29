@@ -136,10 +136,13 @@ Two columns from 48rem, one below.
 
 ### Store staff (`features/walkIns`, `app/walk-ins`)
 
-- **Who is being served:** the bar under the header (`WalkInBar`) shows it on every page, for store staff only. The choice is a
+- **Who is being served:** the bar under the header (`WalkInBar`) shows it on every page except `/walk-ins`, for store staff only.
+  `Switch` changes the customer without leaving the page (`SwitchMenu`). The choice is a
   cookie on that device (`lib/session.ts`), so two tills serve different people. `postGraphql` sends it as `Walk-In-Id`.
 - **Nobody chosen yet:** `Add to cart`, the cart and checkout go to `/walk-ins?next=…` and come back afterwards.
-- **Checkout** (`StoreCheckout`) asks for no address: staff take the payment and press `Complete sale`.
+- **`/walk-ins`:** a form for the next customer beside a card for everyone in the store, in the order they came in. The one being
+  served is outlined and keeps their place. An arrival on an earlier day shows its date: probably one that was never closed.
+- **Checkout** (`StoreCheckout`) shows the amount to collect in large type and asks for no address: staff take the payment and press `Complete sale`.
 - **Shared login:** `/orders` is called `Store orders` and shows the customer's name on each sale.
 
 ### Coupons and gift cards (`features/discounts`, `features/giftCards`)

@@ -5,7 +5,7 @@ import { ROUTES } from "@/constants/routes";
 import { findCurrentUser } from "@/features/auth/auth.service";
 import { AUTH_LABELS } from "@/features/auth/auth.constants";
 import { AccountMenu } from "@/features/auth/components/AccountMenu/AccountMenu";
-import { findServedWalkIn } from "@/features/walkIns/walkIns.service";
+import { findWalkIns } from "@/features/walkIns/walkIns.service";
 import { WalkInBar } from "@/features/walkIns/components/WalkInBar/WalkInBar";
 import { getCart } from "@/features/cart/cart.service";
 import styles from "./Navbar.module.css";
@@ -32,9 +32,9 @@ export async function Navbar() {
   await connection();
   const user = await findCurrentUser();
   const isStaff = user?.role === "STORE_STAFF";
-  const walkIn = isStaff ? await findServedWalkIn() : null;
+  const { served, others } = await findWalkIns();
   // Staff have no cart of their own, only the one of the customer they are serving.
-  const hasCart = isStaff ? walkIn !== null : user !== null;
+  const hasCart = isStaff ? served !== null : user !== null;
   const cartCount = hasCart ? await getCartCount() : null;
 
   return (
@@ -80,7 +80,7 @@ export async function Navbar() {
           </ul>
         </nav>
       </header>
-      {isStaff && <WalkInBar walkIn={walkIn} />}
+      {isStaff && <WalkInBar walkIn={served} others={others} />}
     </>
   );
 }
