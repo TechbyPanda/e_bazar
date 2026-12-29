@@ -1,3 +1,4 @@
+import { ROUTES } from "@/constants/routes";
 import { AUTH_LABELS } from "@/features/auth/auth.constants";
 
 // Same limit as the API (stores.constants.ts there).
@@ -10,7 +11,7 @@ export const STAFF_LABELS = {
   analystsHint: "They can see sales reports, and nothing else of the admin area.",
   noStores: "No stores yet. Add one so its staff can sign in and sell.",
   noAnalysts: "No analytics accounts yet.",
-  created: "Account created. It can sign in now.",
+  addCustomer: "Add customer",
   store: "Store",
   name: "Name",
   email: "Signs in with",
@@ -26,16 +27,43 @@ export const STAFF_LABELS = {
     `Turn off ${name}? Its staff are signed out and can't sell until you turn it on again.`,
   saving: "Creating…",
   cancel: "Cancel",
-  passwordHint: `${AUTH_LABELS.passwordHint}. Share it with them: you can't look it up later.`,
+  passwordHint: `${AUTH_LABELS.passwordHint}.`,
+  suggestPassword: "Suggest a password",
+  resetPassword: "Reset password",
+  resetPasswordNamed: (name: string) => `Reset password for ${name}`,
+  resetHint:
+    "The old password stops working, and they are signed out of their devices within 15 minutes.",
+  newPassword: "New password",
+  savePassword: "Save new password",
+  savingPassword: "Saving…",
+  created: "Account created. It can sign in now.",
+  passwordChanged: "Password changed.",
+  showOnce: "Copy these now and send them to the person: the password can't be shown again.",
+  copyDetails: "Copy sign-in details",
+  copied: "Copied.",
+  copyFailed: "Couldn't copy. Select the text above instead.",
+  done: "Done",
 } as const;
 
-export const STAFF_FORMS = {
+export const ACCOUNT_FORMS = {
   store: {
     title: STAFF_LABELS.addStore,
     name: "Store name",
     emailHint: "One login for the store.",
+    listHref: ROUTES.adminStores,
   },
-  analyst: { title: STAFF_LABELS.addAnalyst, name: "Full name", emailHint: undefined },
+  analyst: {
+    title: STAFF_LABELS.addAnalyst,
+    name: AUTH_LABELS.name,
+    emailHint: undefined,
+    listHref: ROUTES.adminStores,
+  },
+  customer: {
+    title: STAFF_LABELS.addCustomer,
+    name: AUTH_LABELS.name,
+    emailHint: undefined,
+    listHref: ROUTES.adminCustomers,
+  },
 } as const;
 
-export type StaffKind = keyof typeof STAFF_FORMS;
+export type AccountKind = keyof typeof ACCOUNT_FORMS;

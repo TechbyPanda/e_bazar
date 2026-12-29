@@ -54,8 +54,8 @@ Each component is a folder: `Name/Name.tsx` + `Name/Name.module.css`.
 | `/admin`                                | Overview: orders, sales, products, customers, running low                                      | done (M16)              |
 | `/admin/products`, `/new`, `/<id>`      | List, add and edit products; add stock; hide                                                   | done (M16)              |
 | `/admin/orders`                         | Everyone's orders (`?status=`, `?source=online` or a store's id), one button for the next step | done (M16)              |
-| `/admin/customers`                      | Customers and their number of orders                                                           | done (M16)              |
-| `/admin/stores`, `/new`, `/new-analyst` | Stores and their logins (add, turn off); analytics accounts                                    | done (M22)              |
+| `/admin/customers`, `/new`              | Customers and their number of orders; add one, reset a password                                | done (M16)              |
+| `/admin/stores`, `/new`, `/new-analyst` | Stores and their logins (add, turn off); analytics accounts; reset a password                  | done (M22)              |
 
 Every link path comes from `constants/routes.ts`; never hard-code a path in a component.
 
@@ -156,7 +156,9 @@ Two columns from 48rem, one below.
   gets focus and the typed values stay. `parsePrice` turns `1,299.50` into paise without decimal maths.
 - **Pictures:** `ProductImage` lets Next.js resize only hosts approved in `next.config.js`. Any other link loads as it is, so
   our server never fetches an address someone typed in.
-- **Stores** (`features/staff`): one form makes a store login or an analytics account. Turning a store off asks first,
+- **Accounts** (`features/staff`): one form makes a store login, an analytics account or a customer, and `Reset password` opens a
+  native `<dialog>`. The password lives only in that component: it is shown once with `Copy sign-in details`, then forgotten.
+- **Stores:** turning a store off asks first,
   because it stops people in the middle of their work.
 - **Tables** become cards below 64rem (`styles/admin.module.css`).
 

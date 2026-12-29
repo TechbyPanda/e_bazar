@@ -12,6 +12,7 @@ export const ROUTES = {
   analytics: "/analytics",
   admin: "/admin",
   adminCustomers: "/admin/customers",
+  adminNewCustomer: "/admin/customers/new",
   adminOrders: "/admin/orders",
   adminProducts: "/admin/products",
   adminStores: "/admin/stores",

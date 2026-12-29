@@ -11,9 +11,8 @@ import { STAFF_LABELS } from "@/features/staff/staff.constants";
 
 export const generateMetadata = () => getAdminMetadata(ADMIN_LABELS.stores);
 
-export default async function AdminStoresPage({ searchParams }: PageProps<"/admin/stores">) {
+export default async function AdminStoresPage() {
   await requireAdminPage(ROUTES.adminStores);
-  const { created } = await searchParams;
 
   return (
     <main className={styles.page}>
@@ -23,11 +22,6 @@ export default async function AdminStoresPage({ searchParams }: PageProps<"/admi
           {STAFF_LABELS.addStore}
         </Link>
       </div>
-      {created && (
-        <p role="status" className={styles.done}>
-          {STAFF_LABELS.created}
-        </p>
-      )}
       <Suspense fallback={<p>{ADMIN_LABELS.loading}</p>}>
         <StoreTable />
       </Suspense>

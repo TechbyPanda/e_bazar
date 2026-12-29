@@ -8,25 +8,26 @@ shortcuts: [later.md](../later.md). API details: [backend/api/](../backend/api/R
 the `plan-feature` skill. When it ships, its outcomes and decisions are summarised here, its shortcuts go to
 `later.md`, and the spec is deleted. Specs for M8–M13 can still be read with
 `git show 6100cbc:docs/features/<file>` (e.g. `m12-products-detail-pagination.md`); M14's spec was never
-committed, so this page is its only record. M15's: `git show 3bc0873:docs/features/m15-auth.md`; M16's: the same with `m16-admin-dashboard.md`. M22's: `git show 21f18d4:docs/features/m22-stores-and-staff.md`.
+committed, so this page is its only record. M15's: `git show 3bc0873:docs/features/m15-auth.md`; M16's: the same with `m16-admin-dashboard.md`. M22's: `git show 21f18d4:docs/features/m22-stores-and-staff.md`. M27's: `git show 025e4cb:docs/features/m27-admin-accounts.md`.
 
 ## At a glance
 
-| #     | Milestone                   | What a user can do or check                                                                                       |
-| ----- | --------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| M1–M7 | Foundations                 | Monorepo builds; API with health/ready, error shape, settings check, MongoDB, tests                               |
-| M8    | Products list (REST)        | `GET /api/v1/products` returns seeded products; bad query → 400 with field details                                |
-| M9    | Products on the web         | Home page grid with loading, empty and error states                                                               |
-| M10   | Web tests                   | `npm run test` runs web unit and component tests too                                                              |
-| M11   | GraphQL                     | `POST /graphql` with a products query; the web reads through it                                                   |
-| M12   | Product detail + pagination | `/?page=N` with a pager, `/products/<id>`; REST and GraphQL both                                                  |
-| M13   | CI                          | Every push runs format, lint, type-check, test, build on GitHub; `npm run verify`                                 |
-| M14   | Cart, checkout, place order | Add to cart, `/cart`, `/checkout` (cash on delivery), `/orders/<id>`; stock goes down                             |
-| M18a  | Product search              | `/products?q=` searches every product as you type; works without JavaScript                                       |
-| M15   | Sign up, sign in, roles     | `/sign-up`, `/sign-in`, sign out; everyone has their own cart and orders; one admin made by a command             |
-| M16   | Admin dashboard             | `/admin`: numbers, products and stock, orders, customers; only for the admin                                      |
-| M20   | Access and refresh tokens   | Signing in lasts while you keep visiting; a stolen, reused refresh token ends the sign-in                         |
-| M22   | Stores, walk-ins, analytics | Staff sell to walk-in customers; orders split into online and each store; `/analytics`; a demo shop from the seed |
+| #     | Milestone                              | What a user can do or check                                                                                       |
+| ----- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| M1–M7 | Foundations                            | Monorepo builds; API with health/ready, error shape, settings check, MongoDB, tests                               |
+| M8    | Products list (REST)                   | `GET /api/v1/products` returns seeded products; bad query → 400 with field details                                |
+| M9    | Products on the web                    | Home page grid with loading, empty and error states                                                               |
+| M10   | Web tests                              | `npm run test` runs web unit and component tests too                                                              |
+| M11   | GraphQL                                | `POST /graphql` with a products query; the web reads through it                                                   |
+| M12   | Product detail + pagination            | `/?page=N` with a pager, `/products/<id>`; REST and GraphQL both                                                  |
+| M13   | CI                                     | Every push runs format, lint, type-check, test, build on GitHub; `npm run verify`                                 |
+| M14   | Cart, checkout, place order            | Add to cart, `/cart`, `/checkout` (cash on delivery), `/orders/<id>`; stock goes down                             |
+| M18a  | Product search                         | `/products?q=` searches every product as you type; works without JavaScript                                       |
+| M15   | Sign up, sign in, roles                | `/sign-up`, `/sign-in`, sign out; everyone has their own cart and orders; one admin made by a command             |
+| M16   | Admin dashboard                        | `/admin`: numbers, products and stock, orders, customers; only for the admin                                      |
+| M20   | Access and refresh tokens              | Signing in lasts while you keep visiting; a stolen, reused refresh token ends the sign-in                         |
+| M22   | Stores, walk-ins, analytics            | Staff sell to walk-in customers; orders split into online and each store; `/analytics`; a demo shop from the seed |
+| M27   | Admin adds customers, resets passwords | For people who can't sign up or forgot their password; sign-in details shown once, with copy                      |
 
 ## Project-wide decisions
 
@@ -230,3 +231,16 @@ Reference: [API](../backend/api/auth.md), [web](../frontend/README.md#accounts-f
 
 Reference: [walk-ins](../backend/api/cart-orders.md#walk-ins-store-staff), [admin and reports](../backend/api/admin.md),
 [web](../frontend/README.md#store-staff-featureswalkins-appwalk-ins).
+
+## M27 — The admin adds customers and resets passwords
+
+- **What works:** `Add customer` at `/admin/customers`, and `Reset password` for every customer, store and analytics account. The
+  email and new password are shown once, with `Copy sign-in details`.
+- **Saved passwords can't be shown.** Only a one-way hash is stored. A readable copy would hand every password to anyone who gets
+  the database, and people reuse them on other sites.
+- **A reset ends every sign-in** of that account, in the same transaction. A page that is open works for up to 15 minutes more,
+  until its access token expires.
+- **An admin's password can't be reset here,** so one admin can't take over another's account: `npm run create-admin` does it.
+- **Limit:** people can't change their own password yet, so the admin knows the one they use ([later.md](../later.md)).
+
+Reference: [admin API](../backend/api/admin.md), [web](../frontend/README.md#admin-featuresadmin-appadmin).

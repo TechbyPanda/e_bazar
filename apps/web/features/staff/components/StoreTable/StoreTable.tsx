@@ -1,5 +1,6 @@
 import { ADMIN_LABELS } from "@/features/admin/admin.constants";
 import adminStyles from "@/features/admin/styles/admin.module.css";
+import { ResetPasswordButton } from "@/features/staff/components/ResetPasswordButton/ResetPasswordButton";
 import { StoreActiveButton } from "@/features/staff/components/StoreActiveButton/StoreActiveButton";
 import { STAFF_LABELS as LABELS } from "@/features/staff/staff.constants";
 import { getStores } from "@/features/staff/staff.service";
@@ -25,7 +26,14 @@ export async function StoreTable() {
             <td data-label={LABELS.email}>{store.email}</td>
             <td data-label={LABELS.state}>{store.isActive ? LABELS.on : LABELS.off}</td>
             <td>
-              <StoreActiveButton store={store} />
+              <div className={adminStyles.actions}>
+                {store.loginId && (
+                  <ResetPasswordButton
+                    account={{ id: store.loginId, name: store.name, email: store.email }}
+                  />
+                )}
+                <StoreActiveButton store={store} />
+              </div>
             </td>
           </tr>
         ))}

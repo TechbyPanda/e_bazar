@@ -1,9 +1,10 @@
 import { ROUTES } from "@/constants/routes";
-import { CUSTOMER_LABELS as LABELS } from "@/features/admin/admin.constants";
+import { ADMIN_LABELS, CUSTOMER_LABELS as LABELS } from "@/features/admin/admin.constants";
 import { getAdminCustomers } from "@/features/admin/admin.service";
 import { PageMissing } from "@/features/admin/components/PageMissing/PageMissing";
 import adminStyles from "@/features/admin/styles/admin.module.css";
 import { Pager } from "@/features/products/components/Pager/Pager";
+import { ResetPasswordButton } from "@/features/staff/components/ResetPasswordButton/ResetPasswordButton";
 import { formatDate } from "@/lib/formatDate";
 
 export async function CustomerTable({ page }: { page: number }) {
@@ -21,6 +22,7 @@ export async function CustomerTable({ page }: { page: number }) {
             <th scope="col">{LABELS.email}</th>
             <th scope="col">{LABELS.joined}</th>
             <th scope="col">{LABELS.orders}</th>
+            <th scope="col">{ADMIN_LABELS.actions}</th>
           </tr>
         </thead>
         <tbody>
@@ -30,6 +32,9 @@ export async function CustomerTable({ page }: { page: number }) {
               <td data-label={LABELS.email}>{customer.email}</td>
               <td data-label={LABELS.joined}>{formatDate(customer.createdAt)}</td>
               <td data-label={LABELS.orders}>{customer.orderCount}</td>
+              <td>
+                <ResetPasswordButton account={customer} />
+              </td>
             </tr>
           ))}
         </tbody>
