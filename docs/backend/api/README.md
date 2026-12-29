@@ -35,6 +35,8 @@ Every error, from any endpoint, has the same shape:
 | Status | Code                    | When                                                                                         | Message                                                               |
 | ------ | ----------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | 400    | `VALIDATION_ERROR`      | Query or path has a bad value, or the query an unknown parameter; `details` lists each field | `Invalid query` / `Invalid path parameters`                           |
+| 400    | `VALIDATION_ERROR`      | The address can't be read, e.g. `/products/%zz`                                              | `The address is not valid`                                            |
+| 415    | `VALIDATION_ERROR`      | The body uses an unknown character set                                                       | `Request body must be UTF-8`                                          |
 | 400    | `INVALID_JSON`          | Body is not valid JSON                                                                       | `Request body is not valid JSON`                                      |
 | 401    | `UNAUTHENTICATED`       | (GraphQL) The operation needs a signed-in user                                               | `Sign in required`                                                    |
 | 403    | `FORBIDDEN`             | (GraphQL) The operation is only for another role                                             | `Only an admin can do this`                                           |

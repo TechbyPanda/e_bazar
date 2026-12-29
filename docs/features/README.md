@@ -8,7 +8,7 @@ shortcuts: [later.md](../later.md). API details: [backend/api/](../backend/api/R
 the `plan-feature` skill. When it ships, its outcomes and decisions are summarised here, its shortcuts go to
 `later.md`, and the spec is deleted. Specs for M8–M13 can still be read with
 `git show 6100cbc:docs/features/<file>` (e.g. `m12-products-detail-pagination.md`); M14's spec was never
-committed, so this page is its only record. M15's: `git show 3bc0873:docs/features/m15-auth.md`; M16's: the same with `m16-admin-dashboard.md`. M22's: `git show 21f18d4:docs/features/m22-stores-and-staff.md`. M27's: `git show 025e4cb:docs/features/m27-admin-accounts.md`. M23's: `git show 3dd5b6f:docs/features/m23-discounts-and-gift-cards.md`. M21's: `git show 41ee07e:docs/features/m21-invoices-and-export.md`.
+committed, so this page is its only record. M15's: `git show 3bc0873:docs/features/m15-auth.md`; M16's: the same with `m16-admin-dashboard.md`. M22's: `git show 21f18d4:docs/features/m22-stores-and-staff.md`. M27's: `git show 025e4cb:docs/features/m27-admin-accounts.md`. M23's: `git show 3dd5b6f:docs/features/m23-discounts-and-gift-cards.md`. M21's: `git show 41ee07e:docs/features/m21-invoices-and-export.md`. M25's: `git show 5141f65:docs/features/m25-code-quality-and-hooks.md`.
 
 ## At a glance
 
@@ -29,6 +29,7 @@ committed, so this page is its only record. M15's: `git show 3bc0873:docs/featur
 | M21   | Invoices, worker, CSV export           | `Download invoice` on an order; the same PDF by email; `Export N orders (CSV)` for the admin                      |
 | M22   | Stores, walk-ins, analytics            | Staff sell to walk-in customers; orders split into online and each store; `/analytics`; a demo shop from the seed |
 | M23   | Coupons and gift cards                 | One main and three extra coupons per order, gift cards spent in parts, admin pages for both                       |
+| M25   | Simpler code, more hooks               | Short messages (toasts), a sliding line under the admin tab, cart quantities that change at once; code review     |
 | M27   | Admin adds customers, resets passwords | For people who can't sign up or forgot their password; sign-in details shown once, with copy                      |
 | M28   | Change your own password               | `/profile/password`; signs out the other devices                                                                  |
 
@@ -262,6 +263,17 @@ Reference: [walk-ins](../backend/api/cart-orders.md#walk-ins-store-staff), [admi
 
 Reference: [cart and orders API](../backend/api/cart-orders.md#coupons), [admin API](../backend/api/admin.md),
 [web](../frontend/README.md#coupons-and-gift-cards-featuresdiscounts-featuresgiftcards).
+
+## M25 — Simpler code and more React hooks
+
+- **Each hook has a real job:** `useContext` and `useReducer` for the toasts, `useLayoutEffect` for the line under the admin tab,
+  `useOptimistic` for the cart quantity. None is there only to show it.
+- **Without JavaScript** `Add to cart` still works, but a product's page often stays on its loading skeleton
+  ([later.md](../later.md#search)).
+- **The review** changed names and places, not behaviour. The bugs it found were fixed apart. The full list is in
+  [code-review.md](../code-review.md).
+
+Reference: [web](../frontend/README.md).
 
 ## M27 — The admin adds customers and resets passwords
 

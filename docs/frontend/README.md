@@ -19,17 +19,19 @@ comes later, when client state (the cart) needs it.
 
 ## Folders (`apps/web`)
 
-| Path                 | What                                                                                                                                     |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `app/`               | Routes and the root layout only                                                                                                          |
-| `app/globals.css`    | Design tokens (colours, spacing, radius, shadow, font) and base styles                                                                   |
-| `app/fonts/`         | Self-hosted Roboto                                                                                                                       |
-| `components/ui/`     | Small shared form pieces: `TextField`, `TextAreaField` (both on `FieldShell`), `SubmitButton`, `FormError`                               |
-| `components/layout/` | App-wide chrome rendered by the root layout (`Navbar`)                                                                                   |
-| `features/<name>/`   | Code for one feature, e.g. `features/home/components/HomeBanner`                                                                         |
-| `constants/`         | Shared constants, `routes.ts`, `app.ts` (the shop's name)                                                                                |
-| `lib/`               | App-wide helpers: `graphql.ts`, `session.ts` (the two token cookies), `toErrorMessage.ts`, `formatDate.ts`, `hooks/useDebouncedValue.ts` |
-| `config/env.ts`      | Settings: the only place that reads `process.env`                                                                                        |
+| Path                 | What                                                                                                                                            |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app/`               | Routes and the root layout only                                                                                                                 |
+| `app/globals.css`    | Design tokens (colours, spacing, radius, shadow, font) and base styles                                                                          |
+| `app/fonts/`         | Self-hosted Roboto                                                                                                                              |
+| `components/ui/`     | Shared pieces: `TextField`, `TextAreaField` (both on `FieldShell`), `SubmitButton`, `FormError`, `CopyButton`, `Toast`, `Pager`, `Avatar`       |
+| `components/layout/` | App-wide chrome rendered by the root layout (`Navbar`)                                                                                          |
+| `features/<name>/`   | Code for one feature, e.g. `features/home/components/HomeBanner`                                                                                |
+| `constants/`         | Shared constants: `routes.ts`, `paging.ts`, `errors.ts`, `app.ts` (the shop's name)                                                             |
+| `styles/`            | CSS that several features use: `shared.module.css` (page frame, buttons, tables), `visuallyHidden.module.css`                                   |
+| `types/`             | Types that several features use: `Page<Item>`, `RowActionState`                                                                                 |
+| `lib/`               | App-wide helpers: `graphql.ts`, `session.ts` (the two token cookies), `money.ts`, `formatDate.ts`, `getPageHref.ts`, `submitWithoutReset.ts`, … |
+| `config/env.ts`      | Settings: the only place that reads `process.env`                                                                                               |
 
 Types shared with the API (e.g. `Product`) come from `@repo/shared` (`packages/shared/src`).
 
@@ -203,8 +205,8 @@ Two columns from 48rem, one below.
   puts `<Suspense>` around its table instead. `app/admin/error.tsx` shows `Try again`.
 - **Product form:** `parseProductForm` checks everything typed and gives each field its own message; the first wrong field
   gets focus and the typed values stay. `parsePrice` turns `1,299.50` into paise without decimal maths.
-- **Pictures:** `ProductImage` lets Next.js resize only hosts approved in `next.config.js`. Any other link loads as it is, so
-  our server never fetches an address someone typed in.
+- **Pictures:** `ProductImage` lets Next.js resize only our own pictures (`/images/…`). Any other link loads as it is, so our server
+  never fetches an address someone typed in.
 - **Accounts** (`features/staff`): one form makes a store login, an analytics account or a customer, and `Reset password` opens a
   native `<dialog>`. The password lives only in that component: it is shown once with `Copy sign-in details`, then forgotten.
 - **Stores:** turning a store off asks first,
@@ -213,7 +215,7 @@ Two columns from 48rem, one below.
   (`utils/downloadCsv.ts`) and saves the file only when it is complete. It goes on while the admin pages or filters.
 - **Files from the API:** the browser never calls the API, so `app/admin/orders/export/route.ts` and `app/orders/[id]/invoice/route.ts` pass
   them on (`lib/apiFile.ts`).
-- **Tables** become cards below 64rem (`styles/admin.module.css`).
+- **Tables** become cards below 64rem (`styles/shared.module.css`).
 
 ## Design
 
@@ -223,8 +225,8 @@ colours or sizes.
 ## Tests
 
 - Run once: `npm run test -w web` (or `npm run test` from the root for API and web). One file:
-  `npx vitest run formatPrice` from `apps/web`; watch mode: `npx vitest` from `apps/web`.
-- Files live next to the code: `formatPrice.ts` → `formatPrice.test.ts`. Config: `apps/web/vitest.config.ts`.
+  `npx vitest run money` from `apps/web`; watch mode: `npx vitest` from `apps/web`.
+- Files live next to the code: `money.ts` → `money.test.ts`. Config: `apps/web/vitest.config.ts`.
 - Explicit imports (`import { describe, expect, it } from "vitest"`), no globals; `@/` imports work as in the app.
 - Environment is `node` (fast, no DOM) by default. A file that renders React starts with
   `// @vitest-environment jsdom` (example: `ProductCard.test.tsx`).

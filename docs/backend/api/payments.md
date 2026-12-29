@@ -50,7 +50,7 @@ extend type Mutation {
    gateway's own message, and the worker.
 4. Paid: the order becomes `paid`, and the invoice is emailed. Failed: it stays `waiting`, and the buyer tries again.
 5. Not paid by `payBy`: the worker asks one last time, then makes it `expired` and gives everything back. Money that arrives even later
-   is refunded.
+   is refunded, and so is a payment of the wrong amount.
 
 | Status    | Means                                                             | Counts as a sale |
 | --------- | ----------------------------------------------------------------- | ---------------- |

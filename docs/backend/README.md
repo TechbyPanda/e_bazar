@@ -56,20 +56,21 @@ The replica set (not a plain server) is because orders and stock will need multi
 
 ## Folders (`apps/api/src`)
 
-| Path          | What                                                                                                                                     |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `index.ts`    | Starts the server, connects MongoDB, handles graceful shutdown                                                                           |
-| `worker.ts`   | The background worker, its own process                                                                                                   |
-| `queue/`      | `redis.ts` (the connection), `invoiceQueue.ts` (adding a job)                                                                            |
-| `app.ts`      | Builds the Express app (middleware, routes); tests import this                                                                           |
-| `config/`     | `env.ts` (validated settings, the only reader of `process.env`), `db.ts`, `mailer.ts`, `shutdown.ts`                                     |
-| `db/`         | `seed.ts`: a demo shop for local development (`sampleProducts`, `demoAccounts`, `demoOrders`); `createAdmin.ts`: makes the admin account |
-| `constants/`  | Fixed values: body limit, DB retry and shutdown timeouts, list limit                                                                     |
-| `errors/`     | `AppError` and subclasses; `errorCodes.ts` holds every error code                                                                        |
-| `middleware/` | `validateQuery` / `validateParams` (Zod, 400), `notFound` (404), `errorHandler` (the only writer of error responses)                     |
-| `routes/`     | Infrastructure routers (`/health`, `/ready`) and their tests                                                                             |
-| `graphql/`    | `schema.ts`: joins each module's GraphQL parts into one schema, creates the Yoga server                                                  |
-| `modules/`    | One folder per feature: `products/` (`products.<layer>.ts` files, incl. `products.graphql.ts`)                                           |
+| Path          | What                                                                                                                                                                          |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.ts`    | Starts the server, connects MongoDB, handles graceful shutdown                                                                                                                |
+| `worker.ts`   | The background worker, its own process                                                                                                                                        |
+| `queue/`      | `redis.ts` (the connection), `invoiceQueue.ts` (adding a job)                                                                                                                 |
+| `app.ts`      | Builds the Express app (middleware, routes); tests import this                                                                                                                |
+| `config/`     | `env.ts` (validated settings, the only reader of `process.env`), `db.ts`, `mailer.ts`, `shutdown.ts`                                                                          |
+| `db/`         | `seed.ts`: a demo shop for local development (`sampleProducts`, `demoAccounts`, `demoOrders`); `createAdmin.ts`: makes the admin account                                      |
+| `constants/`  | Fixed values: body limit, DB retry and shutdown timeouts, list limit                                                                                                          |
+| `errors/`     | `AppError` and subclasses; `errorCodes.ts` holds every error code                                                                                                             |
+| `middleware/` | `validateQuery` / `validateParams` (Zod, 400), `auth.ts` (`onlySignedIn`, `onlyAdmin` for REST routes), `notFound` (404), `errorHandler` (the only writer of error responses) |
+| `validation/` | `rules.ts`: Zod rules that several modules use (ids, pages, texts, dates)                                                                                                     |
+| `routes/`     | Infrastructure routers (`/health`, `/ready`) and their tests                                                                                                                  |
+| `graphql/`    | `schema.ts`: joins each module's GraphQL parts into one schema, creates the Yoga server                                                                                       |
+| `modules/`    | One folder per feature (`products/`, `cart/`, `orders/`, …) with `<name>.<layer>.ts` files                                                                                    |
 
 **Imports:** `#` means the source folder, so `#modules/cart/cart.service` is `src/modules/cart/cart.service.ts` from any file.
 A neighbour in the same folder keeps `./name.ts`. The alias is `imports` in `apps/api/package.json`, a Node feature that
@@ -78,8 +79,10 @@ TypeScript and Vitest read too. `npm run start` adds `--conditions=dist`, which 
 ## How a request flows
 
 ```
-request → express.json (100 KB limit; bad JSON → 400, too big → 413)
-        → routers (/health, /ready, /api/v1/products)
+request → /api/v1/payments (needs the untouched body to check a gateway's signature)
+        → express.json (100 KB limit; bad JSON → 400, unknown character set → 415, too big → 413)
+        → routers (/health, /ready, /api/v1/products, /api/v1/orders, /api/v1/admin/orders)
+          · onlySignedIn / onlyAdmin (orders; no or wrong access token → 401 / 403)
           · validateQuery (Zod; bad or unknown query key → 400 VALIDATION_ERROR; parsed values on res.locals.query)
           · validateParams (Zod; bad path value, e.g. a malformed id → 400 VALIDATION_ERROR; res.locals.params)
         → /graphql (Yoga: parse → validate against the schema → resolvers → same services as REST)
@@ -93,16 +96,16 @@ Routes throw `AppError`s; they never write error responses themselves.
 
 Validated with Zod at startup. Any problem → the API lists every invalid name (never the values) and exits.
 
-| Name            | Required                           | Default                                      | Rule                                                              |
-| --------------- | ---------------------------------- | -------------------------------------------- | ----------------------------------------------------------------- |
-| `NODE_ENV`      | no                                 | `development`                                | `development` \| `test` \| `production`                           |
-| `PORT`          | no                                 | `4000`                                       | whole number 1–65535                                              |
-| `MONGODB_URI`   | yes                                | —                                            | starts with `mongodb://` or `mongodb+srv://`                      |
-| `JWT_SECRET`    | yes, unless `NODE_ENV=development` | —                                            | at least 32 characters; signs access tokens                       |
-| `REDIS_URL`     | yes, unless `NODE_ENV=development` | `redis://localhost:6379`                     | starts with `redis://` or `rediss://`                             |
-| `SMTP_URL`      | yes, unless `NODE_ENV=development` | `smtp://localhost:1025`                      | starts with `smtp://` or `smtps://`; the mail server              |
-| `MAIL_FROM`     | yes, unless `NODE_ENV=development` | `Chowkly <orders@chowkly.example>`           | the sender of the shop's emails                                   |
-| `DEMO_PAYMENTS` | no                                 | `on` when `NODE_ENV=development`, else `off` | `on` \| `off`; the pretend gateway. `on` is refused in production |
+| Name            | Required                           | Default                                      | Rule                                                                                                           |
+| --------------- | ---------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`      | no                                 | `production`                                 | `development` \| `test` \| `production`. `.env.example` sets `development`; left out, the strictest one counts |
+| `PORT`          | no                                 | `4000`                                       | whole number 1–65535                                                                                           |
+| `MONGODB_URI`   | yes                                | —                                            | starts with `mongodb://` or `mongodb+srv://`                                                                   |
+| `JWT_SECRET`    | yes, unless `NODE_ENV=development` | —                                            | at least 32 characters; signs access tokens                                                                    |
+| `REDIS_URL`     | yes, unless `NODE_ENV=development` | `redis://localhost:6379`                     | starts with `redis://` or `rediss://`                                                                          |
+| `SMTP_URL`      | yes, unless `NODE_ENV=development` | `smtp://localhost:1025`                      | starts with `smtp://` or `smtps://`; the mail server                                                           |
+| `MAIL_FROM`     | yes, unless `NODE_ENV=development` | `Chowkly <orders@chowkly.example>`           | the sender of the shop's emails                                                                                |
+| `DEMO_PAYMENTS` | no                                 | `on` when `NODE_ENV=development`, else `off` | `on` \| `off`; the pretend gateway. `on` is refused in production                                              |
 
 Local values: copy `apps/api/.env.example` to `apps/api/.env`. Real environment variables win over the file.
 
@@ -111,7 +114,7 @@ Local values: copy `apps/api/.env.example` to `apps/api/.env`. Real environment 
 - The API **starts even if MongoDB is down**; `/ready` answers 503 until it connects.
 - A failed first connection is retried every 5 s (Mongoose doesn't retry it itself); after that, Mongoose
   reconnects on its own when a live connection drops.
-- Collections: `products` (name, description, `pricePaise` as a whole number, `imageUrl`, `stock`,
+- Collections: one per `*.model.ts` in `modules/`, e.g. `carts`, `orders`, `payments`. `products` (name, description, `pricePaise` as a whole number, `imageUrl`, `stock`,
   timestamps; index `{ createdAt: -1, _id: -1 }` for newest first). Schema in
   `modules/products/products.model.ts`.
 - `npm run create-admin -w api` makes the account in `ADMIN_EMAIL` / `ADMIN_PASSWORD` an admin (creating it if needed).

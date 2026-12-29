@@ -22,8 +22,8 @@ When an item is done, delete its line.
 
 ## Search
 
-- Without JavaScript, search results show but the plain lists (`/`, `/products`) stay on their loading skeleton:
-  `<Suspense>` streams them as hidden HTML that a script reveals (`app/products/page.tsx`).
+- Without JavaScript, search results show but the plain lists (`/`, `/products`) and often a product's page stay on their loading skeleton:
+  `<Suspense>` and `loading.tsx` stream them as hidden HTML that a script reveals (`app/products/page.tsx`).
 - Search reads every product: a case-insensitive "contains" regex can't narrow down an index
   (`products.repository.ts`). Fine at 30 products (2 ms). Revisit at about 10,000 products, or when a search
   takes over 200 ms; then use Atlas Search (word matching, typo tolerance), not a `$text` index, which misses
@@ -91,6 +91,13 @@ When an item is done, delete its line.
   message); structured address (city, state, pincode); save the edited address back to the user.
 - Tax, shipping fee; cancel an order.
 - Loading pages (`loading.tsx`) for `/cart`, `/checkout`, `/orders` and `/profile`.
-- One shared not-found component (orders copy the product one's styles); `formatPrice` and `toErrorMessage`
-  move to a shared folder (cart, checkout and orders import them across features).
-- Tests for the web pieces (AddToCartButton, CartItemRow, CheckoutForm) and the API's remaining error paths.
+- One shared not-found component (orders copy the product one's styles).
+- Tests for the API's remaining error paths.
+
+## Found in the code review (M25)
+
+- A cart worth more than about ₹2 crore (22 or more of the most expensive lines) can't be shown: the amount is too big for a GraphQL
+  `Int`. Limit the cart's total before that.
+- The same product added twice at the very same moment can count once (`addToCart` in `cart.service.ts`).
+- Two tabs that press `Pay` at the same moment make two payments. If both are paid, one is refunded.
+- Before the site is public: one request can hold many `signIn` calls, so a limit has to count sign-ins, not requests (M26).

@@ -47,7 +47,7 @@ Status: `done` · `next` · `planned` · `later`
 | M22 | Stores, walk-ins, analytics role           | Staff sell to walk-in customers; orders split into online and store; sales dashboard                              | done    |
 | M23 | Coupons and gift cards                     | One main and several extra coupons per order; gift cards for one user or anyone                                   | done    |
 | M24 | Online payments                            | Demo gateway, Razorpay and Stripe in test mode, next to cash on delivery                                          | T1 done |
-| M25 | Simpler code, more hooks                   | Toasts, sliding tab line, instant cart quantity; a readability review against official guides                     | later   |
+| M25 | Simpler code, more hooks                   | Toasts, sliding tab line, instant cart quantity; a readability review against official guides                     | done    |
 | M26 | Security lab                               | Attack a local, separate practice app, fix each hole, then close the shop's real gaps                             | later   |
 | M27 | Admin adds customers, resets passwords     | The admin makes a customer account and sets a new password for a customer, store or analyst                       | done    |
 | M28 | Change your own password                   | On the profile page; signs out your other devices                                                                 | done    |
@@ -109,3 +109,4 @@ hooks) is added once the API and web both run.
 - 2026-12-29 — M23 done: coupons and gift cards. M21 (invoices, worker, CSV export) is next.
 - 2026-12-29 — M21 done: invoice as PDF and by email, background worker, CSV export. M24 (online payments) is next.
 - 2026-12-29 — M24 T1 done: online payments with the demo gateway. T2 (Razorpay) needs the user's test keys, T3 (Stripe) an invitation.
+- 2026-12-29 — M25 done: toasts, more hooks and the code review. M26 (security lab) is next.
