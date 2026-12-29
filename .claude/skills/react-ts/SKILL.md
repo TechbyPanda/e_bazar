@@ -229,3 +229,8 @@ Run `git diff <base-branch>` and read every line as the reviewer:
   ticket (why: guests were shown a Cart link they couldn't use, and nothing showed which account was signed in).
 - 2026-12-28: Before adding anything to a screen, decide where a user would look for it (`ui.md`, section 0) (why:
   every new link went into the header until it was crowded and shoppers saw an Admin link).
+- 2026-12-29: Check at least one refusal that really reaches the server (sold out, price changed), not only the
+  browser's own field checks (why: a required field stopped the form first, so a payment bug was missed).
+- 2026-12-29: After a refused form, everything the user chose stays, and the button matches it. React resets a
+  `<form action>` after its action, even radios and checkboxes kept in state, so submit those forms through
+  `onSubmit` + `startTransition` (why: the choice fell back to cash while the button still said "Pay").
