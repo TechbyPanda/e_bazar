@@ -22,17 +22,21 @@ function FilterRow({ label, options }: FilterRowProps) {
   return (
     <nav aria-label={label}>
       <ul className={styles.list}>
-        {options.map(({ name, filter, isCurrent }) => (
-          <li key={name}>
-            <Link
-              href={getPageHref(FIRST_PAGE, ROUTES.adminOrders, filter)}
-              aria-current={isCurrent ? "page" : undefined}
-              className={isCurrent ? adminStyles.primary : adminStyles.secondary}
-            >
-              {name}
-            </Link>
-          </li>
-        ))}
+        {options.map(({ name, filter, isCurrent }) => {
+          const href = getPageHref(FIRST_PAGE, ROUTES.adminOrders, filter);
+          return (
+            // Not the name: a store can be called "Online" too.
+            <li key={href}>
+              <Link
+                href={href}
+                aria-current={isCurrent ? "page" : undefined}
+                className={isCurrent ? adminStyles.primary : adminStyles.secondary}
+              >
+                {name}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );

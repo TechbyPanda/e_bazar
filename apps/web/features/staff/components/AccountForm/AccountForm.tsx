@@ -10,12 +10,7 @@ import { AUTH_LABELS, EMAIL_MAX_LENGTH } from "@/features/auth/auth.constants";
 import { PasswordField } from "@/features/staff/components/PasswordField/PasswordField";
 import { SignInDetails } from "@/features/staff/components/SignInDetails/SignInDetails";
 import { createAccountAction } from "@/features/staff/staff.actions";
-import {
-  ACCOUNT_FORMS,
-  NAME_MAX_LENGTH,
-  STAFF_LABELS,
-  type AccountKind,
-} from "@/features/staff/staff.constants";
+import { ACCOUNT_FORMS, STAFF_LABELS, type AccountKind } from "@/features/staff/staff.constants";
 import type { AccountFormState } from "@/features/staff/staff.types";
 import styles from "./AccountForm.module.css";
 
@@ -51,7 +46,7 @@ export function AccountForm({ kind }: { kind: AccountKind }) {
         name="name"
         defaultValue={state.name}
         required
-        maxLength={NAME_MAX_LENGTH}
+        maxLength={labels.nameMaxLength}
         autoComplete="off"
       />
       <TextField

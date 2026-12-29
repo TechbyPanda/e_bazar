@@ -14,6 +14,7 @@ import { PAYMENT_LABELS } from "@/features/payments/payments.constants";
 import type { PaymentMethod } from "@/features/payments/payments.types";
 import { isCash } from "@/features/payments/utils/isCash";
 import { formatPrice } from "@/features/products/utils/formatPrice";
+import { submitWithoutReset } from "@/lib/submitWithoutReset";
 import styles from "./CheckoutForm.module.css";
 
 const INITIAL_STATE: PlaceOrderState = { error: null, details: null };
@@ -34,7 +35,11 @@ export function CheckoutForm({ customer, expectedPaise, paymentMethods }: Checko
   const isPaidOnline = expectedPaise > 0 && method !== undefined && !isCash(method);
 
   return (
-    <form action={formAction} className={styles.form}>
+    <form
+      action={formAction}
+      onSubmit={(event) => submitWithoutReset(event, formAction)}
+      className={styles.form}
+    >
       {/* The total they see: if it changed in the meantime, the API asks them to look again. */}
       <input type="hidden" name="expectedPaise" value={expectedPaise} />
       <h2 className={styles.title}>{CHECKOUT_LABELS.delivery}</h2>

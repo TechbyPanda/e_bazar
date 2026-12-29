@@ -24,4 +24,8 @@ it("shows what was typed on request, and why changing failed", async () => {
   const formData = vi.mocked(changePasswordAction).mock.calls[0]?.[1];
   expect(formData?.get("currentPassword")).toBe("wrong password");
   expect(formData?.get("newPassword")).toBe("a better password");
+  // Everything stays, so only the wrong one has to be typed again, and the tick matches what is shown.
+  expect(newPassword.value).toBe("a better password");
+  expect(newPassword.type).toBe("text");
+  expect(screen.getByLabelText("Show passwords")).toHaveProperty("checked", true);
 });

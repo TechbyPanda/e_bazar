@@ -12,11 +12,11 @@ import { formatPrice } from "@/features/products/utils/formatPrice";
 import { placeStoreOrderAction } from "@/features/walkIns/walkIns.actions";
 import { WALK_IN_LABELS as LABELS } from "@/features/walkIns/walkIns.constants";
 import type { WalkIn, WalkInActionState } from "@/features/walkIns/walkIns.types";
+import { submitWithoutReset } from "@/lib/submitWithoutReset";
 import styles from "./StoreCheckout.module.css";
 
 const INITIAL_STATE: WalkInActionState = { error: null };
 
-// No address: the customer takes the goods with them.
 type StoreCheckoutProps = {
   walkIn: WalkIn;
   expectedPaise: number;
@@ -24,13 +24,18 @@ type StoreCheckoutProps = {
   paymentMethods: PaymentMethod[];
 };
 
+// No address: the customer takes the goods with them.
 export function StoreCheckout({ walkIn, expectedPaise, paymentMethods }: StoreCheckoutProps) {
   const [state, formAction, isPending] = useActionState(placeStoreOrderAction, INITIAL_STATE);
   const [method, setMethod] = useState(paymentMethods[0]);
   const isPaidOnline = expectedPaise > 0 && method !== undefined && !isCash(method);
 
   return (
-    <form action={formAction} className={styles.form}>
+    <form
+      action={formAction}
+      onSubmit={(event) => submitWithoutReset(event, formAction)}
+      className={styles.form}
+    >
       {/* The total they see: if it changed in the meantime, the API asks them to look again. */}
       <input type="hidden" name="expectedPaise" value={expectedPaise} />
       <div className={styles.person}>

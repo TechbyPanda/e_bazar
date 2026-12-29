@@ -1,8 +1,9 @@
 import { ROUTES } from "@/constants/routes";
 import { AUTH_LABELS } from "@/features/auth/auth.constants";
 
-// Same limit as the API (stores.constants.ts there).
-export const NAME_MAX_LENGTH = 60;
+// Same limits as the API (stores.constants.ts and auth.constants.ts there).
+const STAFF_NAME_MAX_LENGTH = 60;
+const CUSTOMER_NAME_MAX_LENGTH = 80;
 
 export const STAFF_LABELS = {
   addStore: "Add store",
@@ -47,18 +48,21 @@ export const ACCOUNT_FORMS = {
   store: {
     title: STAFF_LABELS.addStore,
     name: "Store name",
+    nameMaxLength: STAFF_NAME_MAX_LENGTH,
     emailHint: "One login for the store.",
     listHref: ROUTES.adminStores,
   },
   analyst: {
     title: STAFF_LABELS.addAnalyst,
     name: AUTH_LABELS.name,
+    nameMaxLength: STAFF_NAME_MAX_LENGTH,
     emailHint: undefined,
     listHref: ROUTES.adminStores,
   },
   customer: {
     title: STAFF_LABELS.addCustomer,
     name: AUTH_LABELS.name,
+    nameMaxLength: CUSTOMER_NAME_MAX_LENGTH,
     emailHint: undefined,
     listHref: ROUTES.adminCustomers,
   },

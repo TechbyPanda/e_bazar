@@ -12,6 +12,7 @@ import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
 } from "@/features/auth/auth.constants";
+import { submitWithoutReset } from "@/lib/submitWithoutReset";
 import styles from "@/features/auth/components/AuthForm/AuthForm.module.css";
 
 // Show passwords instead of typing the new one twice: seeing it finds a typo sooner.
@@ -23,7 +24,11 @@ export function ChangePasswordForm({ email }: { email: string }) {
   return (
     <section className={styles.page}>
       <h1 className={styles.title}>{LABELS.changePassword}</h1>
-      <form action={formAction} className={styles.form}>
+      <form
+        action={formAction}
+        onSubmit={(event) => submitWithoutReset(event, formAction)}
+        className={styles.form}
+      >
         {/* Tells password managers which account to update. */}
         <input type="text" name="username" defaultValue={email} autoComplete="username" hidden />
         <TextField

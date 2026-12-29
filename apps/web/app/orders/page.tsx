@@ -52,7 +52,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
           <OrderList orderPage={orderPage} selectedId={shownId} />
         </div>
         <div className={styles.orderColumn}>
-          <OrderPanel orderId={shownId}>
+          <OrderPanel chosenId={chosenId}>
             <Link href={getPageHref(page, ROUTES.orders)} className={styles.back}>
               ‹ {title}
             </Link>
