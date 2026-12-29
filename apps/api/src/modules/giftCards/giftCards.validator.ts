@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { dateSchema, wholeNumber } from "#modules/coupons/coupons.validator";
-import { productIdSchema } from "#modules/products/products.validator";
+import { idSchema, optionalDateSchema, wholeNumber } from "#validation/rules";
 import { normalizeGiftCardCode } from "./giftCardCode.ts";
 import {
   GIFT_CARD_PAST_END_MESSAGE,
@@ -17,7 +16,7 @@ export const createGiftCardArgsSchema = z.strictObject({
       .toLowerCase()
       .nullish()
       .transform((email) => email || null),
-    expiresAt: dateSchema.refine((date) => !date || date > new Date(), {
+    expiresAt: optionalDateSchema.refine((date) => !date || date > new Date(), {
       error: GIFT_CARD_PAST_END_MESSAGE,
     }),
   }),
@@ -26,7 +25,7 @@ export const createGiftCardArgsSchema = z.strictObject({
 export type GiftCardInput = z.infer<typeof createGiftCardArgsSchema>["input"];
 
 export const setGiftCardActiveArgsSchema = z.strictObject({
-  id: productIdSchema,
+  id: idSchema,
   isActive: z.boolean(),
 });
 
@@ -34,4 +33,4 @@ export const applyGiftCardArgsSchema = z.strictObject({
   code: z.string().max(100).transform(normalizeGiftCardCode),
 });
 
-export const removeGiftCardArgsSchema = z.strictObject({ id: productIdSchema });
+export const removeGiftCardArgsSchema = z.strictObject({ id: idSchema });

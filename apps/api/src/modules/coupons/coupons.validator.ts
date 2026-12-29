@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { productIdSchema } from "#modules/products/products.validator";
+import { idSchema, optionalDateSchema, wholeNumber } from "#validation/rules";
 import {
   COUPON_CODE_MESSAGE,
   COUPON_CODE_PATTERN,
@@ -10,17 +10,6 @@ import {
 } from "./coupons.constants.ts";
 
 const codeSchema = z.string().trim().toUpperCase();
-
-export function wholeNumber(min: number, max: number) {
-  const error = `must be a whole number from ${min} to ${max}`;
-  return z.number({ error }).int({ error }).min(min, { error }).max(max, { error });
-}
-
-export const dateSchema = z.iso
-  .datetime({ offset: true, error: "must be a date and time, e.g. 2026-12-31T00:00:00+05:30" })
-  .transform((text) => new Date(text))
-  .nullish()
-  .transform((date) => date ?? null);
 
 function optional(schema: z.ZodNumber) {
   return schema.nullish().transform((value) => value ?? null);
@@ -37,8 +26,8 @@ export const createCouponArgsSchema = z.strictObject({
       minOrderPaise: optional(wholeNumber(0, MAX_COUPON_AMOUNT_PAISE)).transform(
         (value) => value ?? 0,
       ),
-      startsAt: dateSchema,
-      endsAt: dateSchema,
+      startsAt: optionalDateSchema,
+      endsAt: optionalDateSchema,
       maxUses: optional(wholeNumber(1, MAX_COUPON_USES)),
     })
     .refine((coupon) => (coupon.percent === null) !== (coupon.amountPaise === null), {
@@ -56,7 +45,7 @@ export const createCouponArgsSchema = z.strictObject({
 });
 
 export const setCouponActiveArgsSchema = z.strictObject({
-  id: productIdSchema,
+  id: idSchema,
   isActive: z.boolean(),
 });
 

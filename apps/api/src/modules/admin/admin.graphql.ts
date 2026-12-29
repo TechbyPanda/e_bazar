@@ -1,8 +1,8 @@
 import type { GraphqlContext } from "#graphql/context";
 import { parseArgs } from "#graphql/errors";
 import { toGraphqlProduct } from "#modules/products/products.graphql";
-import { listProductsQuerySchema } from "#modules/products/products.validator";
 import { requireAdmin } from "#modules/users/users.service";
+import { pageSchema } from "#validation/rules";
 import * as adminService from "./admin.service.ts";
 
 export const typeDefs = /* GraphQL */ `
@@ -51,9 +51,7 @@ export const resolvers = {
     },
     adminCustomers: async (_parent: unknown, args: unknown, context: GraphqlContext) => {
       requireAdmin(context.user);
-      const customerPage = await adminService.listCustomers(
-        parseArgs(listProductsQuerySchema, args),
-      );
+      const customerPage = await adminService.listCustomers(parseArgs(pageSchema, args));
       const items = customerPage.items.map((customer) => ({
         ...customer,
         createdAt: customer.createdAt.toISOString(),

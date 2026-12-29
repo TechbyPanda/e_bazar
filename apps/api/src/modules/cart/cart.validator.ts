@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { productIdSchema } from "#modules/products/products.validator";
+import { idSchema } from "#validation/rules";
 import { MAX_QUANTITY_PER_ITEM, QUANTITY_MESSAGE } from "./cart.constants.ts";
 
 const quantitySchema = z
@@ -9,10 +9,8 @@ const quantitySchema = z
   .max(MAX_QUANTITY_PER_ITEM, { error: QUANTITY_MESSAGE });
 
 export const cartItemArgsSchema = z.strictObject({
-  productId: productIdSchema,
+  productId: idSchema,
   quantity: quantitySchema,
 });
 
-export type CartItemArgs = z.infer<typeof cartItemArgsSchema>;
-
-export const removeFromCartArgsSchema = z.strictObject({ productId: productIdSchema });
+export const removeFromCartArgsSchema = z.strictObject({ productId: idSchema });

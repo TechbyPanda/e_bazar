@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { listProductsQuerySchema, productIdSchema } from "#modules/products/products.validator";
+import { idSchema, pageSchema, requiredText } from "#validation/rules";
 import {
   ADDRESS_MAX_LENGTH,
   NAME_MAX_LENGTH,
@@ -8,6 +8,11 @@ import {
   PAYMENT_METHODS,
   PHONE_PATTERN,
 } from "./orders.constants.ts";
+
+export const phoneSchema = z
+  .string()
+  .trim()
+  .regex(PHONE_PATTERN, { error: "must be a 10-digit mobile number" });
 
 // null: the caller doesn't mind what it costs.
 const expectedPaiseSchema = z
@@ -29,17 +34,9 @@ export const placeOrderArgsSchema = z.strictObject({
   expectedPaise: expectedPaiseSchema,
   paymentMethod: paymentMethodSchema,
   input: z.strictObject({
-    name: z
-      .string()
-      .trim()
-      .min(1, { error: "is required" })
-      .max(NAME_MAX_LENGTH, { error: `must be at most ${NAME_MAX_LENGTH} characters` }),
-    phone: z.string().trim().regex(PHONE_PATTERN, { error: "must be a 10-digit mobile number" }),
-    address: z
-      .string()
-      .trim()
-      .min(1, { error: "is required" })
-      .max(ADDRESS_MAX_LENGTH, { error: `must be at most ${ADDRESS_MAX_LENGTH} characters` }),
+    name: requiredText(NAME_MAX_LENGTH),
+    phone: phoneSchema,
+    address: requiredText(ADDRESS_MAX_LENGTH),
   }),
 });
 
@@ -50,19 +47,19 @@ export const orderIdArgsSchema = z.strictObject({ id: z.string() });
 const orderStatusSchema = z.enum(ORDER_STATUSES);
 
 // Same paging rules as the products list. null means every one.
-export const listOrdersArgsSchema = listProductsQuerySchema.extend({
+export const listOrdersArgsSchema = pageSchema.extend({
   status: orderStatusSchema.nullish().transform((status) => status ?? undefined),
   channel: z
     .enum(ORDER_CHANNELS)
     .nullish()
     .transform((channel) => channel ?? undefined),
-  storeId: productIdSchema.nullish().transform((storeId) => storeId ?? undefined),
+  storeId: idSchema.nullish().transform((storeId) => storeId ?? undefined),
 });
 
 // The same filter without the pages.
 export const exportOrdersQuerySchema = listOrdersArgsSchema.omit({ page: true, limit: true });
 
 export const advanceOrderArgsSchema = z.strictObject({
-  id: productIdSchema,
+  id: idSchema,
   to: orderStatusSchema,
 });

@@ -1,5 +1,5 @@
 import { runInTransaction } from "#config/transaction";
-import type { Page } from "#constants/pagination";
+import { toPage, type Page } from "#constants/pagination";
 import {
   EmptyCartError,
   NotFoundError,
@@ -228,7 +228,7 @@ export async function listOrdersOfUser(
     ordersRepository.listOrdersOfUser(userId, { skip: (page - 1) * limit, limit }),
     ordersRepository.countOrdersOfUser(userId),
   ]);
-  return { items, page, limit, total, totalPages: Math.ceil(total / limit) };
+  return toPage(items, total, { page, limit });
 }
 
 // The functions below are for the admin only; the resolvers check that.
@@ -242,7 +242,7 @@ export async function listOrders({
     ordersRepository.listOrders({ skip: (page - 1) * limit, limit, ...filter }),
     ordersRepository.countOrders(filter),
   ]);
-  return { items, page, limit, total, totalPages: Math.ceil(total / limit) };
+  return toPage(items, total, { page, limit });
 }
 
 // The lines of a CSV file. The stores are read before the first line, so a database that is down is still a normal error.

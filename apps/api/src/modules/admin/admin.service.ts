@@ -1,4 +1,4 @@
-import type { Page } from "#constants/pagination";
+import { toPage, type Page } from "#constants/pagination";
 import * as ordersRepository from "#modules/orders/orders.repository";
 import type { AdminProduct } from "#modules/products/products.repository";
 import * as productsRepository from "#modules/products/products.repository";
@@ -47,5 +47,5 @@ export async function listCustomers({
     ...customer,
     orderCount: orderCounts.get(customer.id) ?? 0,
   }));
-  return { items, page, limit, total, totalPages: Math.ceil(total / limit) };
+  return toPage(items, total, { page, limit });
 }

@@ -12,3 +12,12 @@ export type Page<TItem> = {
   total: number;
   totalPages: number;
 };
+
+/** `items` is the asked page, `total` counts the whole list. */
+export function toPage<TItem>(
+  items: TItem[],
+  total: number,
+  { page, limit }: { page: number; limit: number },
+): Page<TItem> {
+  return { items, page, limit, total, totalPages: Math.ceil(total / limit) };
+}

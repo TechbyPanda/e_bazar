@@ -1,5 +1,5 @@
 import { NotFoundError } from "#errors/AppError";
-import { toValidationError } from "#graphql/errors";
+import { parseArgs } from "#graphql/errors";
 import type { Product } from "./products.repository.ts";
 import * as productsService from "./products.service.ts";
 import { listProductsQuerySchema, searchProductsQuerySchema } from "./products.validator.ts";
@@ -52,19 +52,17 @@ export const resolvers = {
   Query: {
     // Like a controller: check the input with the REST schema, call one service function, shape the result.
     products: async (_parent: unknown, args: ProductsArgs) => {
-      const result = listProductsQuerySchema.safeParse(args);
-      if (!result.success) throw toValidationError(result.error);
-
-      // products has no page argument, so result.data.page is the default first page.
-      const { items } = await productsService.listProducts(result.data);
+      // products has no page argument, so this is always the first page.
+      const { items } = await productsService.listProducts(
+        parseArgs(listProductsQuerySchema, args),
+      );
       return items.map(toGraphqlProduct);
     },
 
     productPage: async (_parent: unknown, args: ProductPageArgs) => {
-      const result = searchProductsQuerySchema.safeParse(args);
-      if (!result.success) throw toValidationError(result.error);
-
-      const productPage = await productsService.listProducts(result.data);
+      const productPage = await productsService.listProducts(
+        parseArgs(searchProductsQuerySchema, args),
+      );
       return { ...productPage, items: productPage.items.map(toGraphqlProduct) };
     },
 

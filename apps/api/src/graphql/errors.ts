@@ -3,7 +3,7 @@ import type { z } from "zod";
 import { ERROR_CODES } from "#errors/errorCodes";
 
 // "limit must be a whole number between 1 and 50": the field name plus the same Zod message REST sends.
-export function toValidationError(error: z.ZodError) {
+function toValidationError(error: z.ZodError) {
   const message = error.issues
     .map((issue) => `${issue.path.join(".")} ${issue.message}`)
     .join("; ");

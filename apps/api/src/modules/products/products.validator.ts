@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DEFAULT_LIMIT, DEFAULT_PAGE, MAX_LIMIT } from "#constants/pagination";
+import { idSchema, pageSchema, requiredText } from "#validation/rules";
 import {
   DESCRIPTION_MAX_LENGTH,
   IMAGE_URL_MAX_LENGTH,
@@ -9,28 +9,9 @@ import {
   SEARCH_MAX_LENGTH,
 } from "./products.constants.ts";
 
-const PAGE_MESSAGE = "must be a whole number of 1 or more";
-const LIMIT_MESSAGE = `must be a whole number between 1 and ${MAX_LIMIT}`;
 const SEARCH_MESSAGE = `must be text of at most ${SEARCH_MAX_LENGTH} characters`;
 const SEARCH_NULL_MESSAGE = "must not contain null characters";
-const PRODUCT_ID_MESSAGE = "must be a valid product id";
-// A MongoDB ObjectId as text: 24 hex characters.
-const PRODUCT_ID_PATTERN = /^[a-f\d]{24}$/i;
-
-// Query values arrive as strings (or arrays when repeated); coerce, then check the range.
-export const listProductsQuerySchema = z.strictObject({
-  page: z.coerce
-    .number({ error: PAGE_MESSAGE })
-    .int({ error: PAGE_MESSAGE })
-    .min(1, { error: PAGE_MESSAGE })
-    .default(DEFAULT_PAGE),
-  limit: z.coerce
-    .number({ error: LIMIT_MESSAGE })
-    .int({ error: LIMIT_MESSAGE })
-    .min(1, { error: LIMIT_MESSAGE })
-    .max(MAX_LIMIT, { error: LIMIT_MESSAGE })
-    .default(DEFAULT_LIMIT),
-});
+export const listProductsQuerySchema = pageSchema;
 
 export type ListProductsQuery = z.infer<typeof listProductsQuerySchema>;
 
@@ -46,9 +27,7 @@ export const searchProductsQuerySchema = listProductsQuerySchema.extend({
     .transform((search) => search || undefined),
 });
 
-export const productIdSchema = z.string().regex(PRODUCT_ID_PATTERN, { error: PRODUCT_ID_MESSAGE });
-
-export const productIdParamsSchema = z.object({ id: productIdSchema });
+export const productIdParamsSchema = z.object({ id: idSchema });
 
 export type ProductIdParams = z.infer<typeof productIdParamsSchema>;
 
@@ -63,11 +42,7 @@ const STOCK_MESSAGE = `must be a whole number from 0 to ${MAX_STOCK_CHANGE}`;
 const STOCK_CHANGE_MESSAGE = `must be a whole number from -${MAX_STOCK_CHANGE} to ${MAX_STOCK_CHANGE}, but not 0`;
 
 const productDetailsSchema = z.strictObject({
-  name: z
-    .string()
-    .trim()
-    .min(1, { error: "is required" })
-    .max(NAME_MAX_LENGTH, { error: `must be at most ${NAME_MAX_LENGTH} characters` }),
+  name: requiredText(NAME_MAX_LENGTH),
   description: z
     .string()
     .trim()
@@ -100,12 +75,12 @@ export const createProductArgsSchema = z.strictObject({
 });
 
 export const updateProductArgsSchema = z.strictObject({
-  id: productIdSchema,
+  id: idSchema,
   input: productDetailsSchema,
 });
 
 export const adjustStockArgsSchema = z.strictObject({
-  id: productIdSchema,
+  id: idSchema,
   change: z
     .number()
     .int({ error: STOCK_CHANGE_MESSAGE })
@@ -115,6 +90,6 @@ export const adjustStockArgsSchema = z.strictObject({
 });
 
 export const setProductHiddenArgsSchema = z.strictObject({
-  id: productIdSchema,
+  id: idSchema,
   isHidden: z.boolean(),
 });

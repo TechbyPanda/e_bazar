@@ -2,10 +2,10 @@ import { ForbiddenError } from "#errors/AppError";
 import type { GraphqlContext } from "#graphql/context";
 import { parseArgs } from "#graphql/errors";
 import * as productsRepository from "#modules/products/products.repository";
-import { listProductsQuerySchema } from "#modules/products/products.validator";
 import { requireUser } from "#modules/users/users.service";
 import { USE_STORE_ORDER_MESSAGE } from "#modules/walkIns/walkIns.constants";
 import { requireStoreStaff, requireWalkIn } from "#modules/walkIns/walkIns.service";
+import { pageSchema } from "#validation/rules";
 import type { Order } from "./orders.repository.ts";
 import * as ordersService from "./orders.service.ts";
 import {
@@ -151,7 +151,7 @@ export const resolvers = {
     },
     myOrders: async (_parent: unknown, args: unknown, context: GraphqlContext) => {
       const user = requireUser(context.user);
-      const paging = parseArgs(listProductsQuerySchema, args);
+      const paging = parseArgs(pageSchema, args);
       const orderPage = await ordersService.listOrdersOfUser(user.id, paging);
       return { ...orderPage, items: orderPage.items.map(toGraphqlOrder) };
     },

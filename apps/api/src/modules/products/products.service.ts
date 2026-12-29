@@ -1,4 +1,4 @@
-import type { Page } from "#constants/pagination";
+import { toPage, type Page } from "#constants/pagination";
 import { NotFoundError, ValidationError } from "#errors/AppError";
 import { notEnoughStockMessage, PRODUCT_NOT_FOUND_MESSAGE } from "./products.constants.ts";
 import type { AdminProduct, NewProduct, Product, ProductDetails } from "./products.repository.ts";
@@ -8,7 +8,7 @@ export type ProductPage = Page<Product>;
 
 // With a search, the page and the totals cover only the products whose name contains it.
 // Offset paging over the newest-first list. The page and the total are two reads, so a product added
-// in between can make them disagree by one; accepted at this size (M12 spec, edge cases).
+// in between can make them disagree by one; accepted at this size.
 export async function listProducts({
   page,
   limit,
@@ -22,7 +22,7 @@ export async function listProducts({
     productsRepository.listProducts({ skip: (page - 1) * limit, limit, search }),
     productsRepository.countProducts({ search }),
   ]);
-  return { items, page, limit, total, totalPages: Math.ceil(total / limit) };
+  return toPage(items, total, { page, limit });
 }
 
 export async function getProduct(id: string): Promise<Product> {
@@ -46,7 +46,7 @@ export async function listAdminProducts({
     productsRepository.listAdminProducts({ skip: (page - 1) * limit, limit, search }),
     productsRepository.countAdminProducts({ search }),
   ]);
-  return { items, page, limit, total, totalPages: Math.ceil(total / limit) };
+  return toPage(items, total, { page, limit });
 }
 
 function assertFound(product: AdminProduct | null): AdminProduct {
