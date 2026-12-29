@@ -17,6 +17,7 @@ function toRefreshToken(doc: RefreshTokenDocument, now: Date): RefreshToken {
   return {
     familyId: doc.familyId,
     userId: doc.userId.toString(),
+    // Only signing out reads an unused token, and it doesn't look at this.
     replacedAt: doc.replacedAt ?? now,
   };
 }

@@ -2,17 +2,16 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { runInTransaction } from "#config/transaction";
 import {
   AccountDisabledError,
-  EmailTakenError,
   ForbiddenError,
   InvalidCredentialsError,
   UnauthenticatedError,
 } from "#errors/AppError";
+import { createCustomer } from "#modules/accounts/accounts.service";
 import type { User } from "#modules/users/users.repository";
 import * as usersRepository from "#modules/users/users.repository";
-import { createAccessToken, readAccessToken } from "./accessToken.ts";
+import { createAccessToken, verifyAccessToken } from "./accessToken.ts";
 import {
   ACCOUNT_DISABLED_MESSAGE,
-  EMAIL_TAKEN_MESSAGE,
   INVALID_CREDENTIALS_MESSAGE,
   REFRESH_GRACE_MS,
   REFRESH_TOKEN_DURATION_MS,
@@ -22,6 +21,7 @@ import {
 } from "./auth.constants.ts";
 import type { ChangePasswordInput, SignInInput, SignUpInput } from "./auth.validator.ts";
 import { hashPassword, verifyPassword } from "./password.ts";
+import { readBearerToken } from "./readBearerToken.ts";
 import * as refreshTokensRepository from "./refreshTokens.repository.ts";
 
 export type AuthResult = {
@@ -64,15 +64,8 @@ export function startSession(user: User): Promise<AuthResult> {
 }
 
 // Every new account is a customer. The admin is made by db/createAdmin.ts, and makes the staff logins (stores module).
-export async function signUp({ name, email, password }: SignUpInput): Promise<AuthResult> {
-  const user = await usersRepository.createUser({
-    name,
-    email,
-    passwordHash: await hashPassword(password),
-    role: "CUSTOMER",
-  });
-  if (!user) throw new EmailTakenError(EMAIL_TAKEN_MESSAGE);
-  return startSession(user);
+export async function signUp(input: SignUpInput): Promise<AuthResult> {
+  return startSession(await createCustomer(input));
 }
 
 // Checked when no account has the email, so that case takes as long as a wrong password.
@@ -96,15 +89,16 @@ export async function signIn({ email, password }: SignInInput): Promise<AuthResu
 export async function refreshSession(refreshToken: string): Promise<AuthResult> {
   const tokenHash = hashToken(refreshToken);
   const now = new Date();
-  const token =
-    (await refreshTokensRepository.markReplaced(tokenHash, now)) ??
-    (await refreshTokensRepository.findRefreshToken(tokenHash, now));
-  if (!token) throw new UnauthenticatedError(SIGNED_OUT_MESSAGE);
-
-  const isReused = now.getTime() - token.replacedAt.getTime() > REFRESH_GRACE_MS;
-  if (isReused) {
-    await refreshTokensRepository.deleteFamily(token.familyId);
-    throw new UnauthenticatedError(SIGNED_OUT_MESSAGE);
+  // The normal case: used for the first time.
+  let token = await refreshTokensRepository.markReplaced(tokenHash, now);
+  if (!token) {
+    token = await refreshTokensRepository.findRefreshToken(tokenHash, now);
+    if (!token) throw new UnauthenticatedError(SIGNED_OUT_MESSAGE);
+    // Two tabs can send the same token at nearly the same moment. That is no theft.
+    if (now.getTime() - token.replacedAt.getTime() > REFRESH_GRACE_MS) {
+      await refreshTokensRepository.deleteFamily(token.familyId);
+      throw new UnauthenticatedError(SIGNED_OUT_MESSAGE);
+    }
   }
 
   const user = await usersRepository.findUserById(token.userId);
@@ -137,9 +131,12 @@ export async function changePassword(
   });
 }
 
-// null: the access token is forged or has expired, or the user is gone. The user is read again on every request,
-// so a changed role counts at once.
-export async function findUserByAccessToken(accessToken: string): Promise<User | null> {
-  const userId = await readAccessToken(accessToken);
+// Who sent a request, from its Authorization header. null: no token, a forged or expired one, or the user is gone. The
+// user is read again on every request, so a changed role counts at once.
+export async function findUserByAuthorization(
+  header: string | null | undefined,
+): Promise<User | null> {
+  const accessToken = readBearerToken(header);
+  const userId = accessToken && (await verifyAccessToken(accessToken));
   return userId ? usersRepository.findUserById(userId) : null;
 }

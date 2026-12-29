@@ -1,6 +1,5 @@
 import type { RequestHandler } from "express";
 import * as authService from "#modules/auth/auth.service";
-import { readAccessToken } from "#modules/auth/readAccessToken";
 import type { User } from "#modules/users/users.repository";
 import { requireAdmin, requireUser } from "#modules/users/users.service";
 
@@ -9,10 +8,7 @@ export type SignedInLocals = { user: User };
 
 function allow(check: (user: User | null) => User): RequestHandler {
   return async (req, res, next) => {
-    const accessToken = readAccessToken(req.headers.authorization);
-    res.locals.user = check(
-      accessToken ? await authService.findUserByAccessToken(accessToken) : null,
-    );
+    res.locals.user = check(await authService.findUserByAuthorization(req.headers.authorization));
     next();
   };
 }

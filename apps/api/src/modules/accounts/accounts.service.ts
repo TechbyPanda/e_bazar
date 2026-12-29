@@ -7,11 +7,9 @@ import * as refreshTokensRepository from "#modules/auth/refreshTokens.repository
 import type { User } from "#modules/users/users.repository";
 import * as usersRepository from "#modules/users/users.repository";
 
-// The admin's help for people who can't get in by themselves; the resolvers check the role.
-
 const ACCOUNT_NOT_FOUND_MESSAGE = "Account not found";
 
-// Like signing up, but nobody is signed in: the admin made it for someone else.
+// Used by signing up, and by the admin for someone who can't do that. Signs nobody in.
 export async function createCustomer({ name, email, password }: SignUpInput): Promise<User> {
   const user = await usersRepository.createUser({
     name,
@@ -23,7 +21,7 @@ export async function createCustomer({ name, email, password }: SignUpInput): Pr
   return user;
 }
 
-// Also ends every sign-in of the account: whoever knew the old password must not stay in.
+// For the admin only; the resolver checks that. Also ends every sign-in of the account: whoever knew the old password must not stay in.
 export async function setUserPassword(id: string, password: string): Promise<User> {
   // Outside the transaction: hashing is slow on purpose.
   const passwordHash = await hashPassword(password);

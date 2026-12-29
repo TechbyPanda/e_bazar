@@ -19,7 +19,7 @@ export async function createAccessToken(userId: string) {
 }
 
 // Returns the user's id. null: changed, signed with another key, or expired.
-export async function readAccessToken(token: string): Promise<string | null> {
+export async function verifyAccessToken(token: string): Promise<string | null> {
   try {
     // Naming the algorithm stops a token from choosing a weaker one, or none, for itself.
     const { payload } = await jwtVerify(token, secret, {
