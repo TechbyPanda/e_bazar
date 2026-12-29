@@ -17,10 +17,10 @@ const MONGODB_URI_PATTERN = /^mongodb(\+srv)?:\/\//;
 
 const envSchema = z
   .object({
-    // Left out, it is "development" for the code, but without DEVELOPMENT_DEFAULTS: see loadEnv.
+    // Left out by mistake on a server, the strictest one counts: no demo accounts, no GraphiQL.
     NODE_ENV: z
       .enum(NODE_ENVS, { error: `must be one of ${NODE_ENVS.join(", ")}` })
-      .default("development"),
+      .default("production"),
     PORT: z.coerce
       .number({ error: PORT_MESSAGE })
       .int({ error: PORT_MESSAGE })

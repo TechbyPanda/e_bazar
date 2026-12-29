@@ -17,9 +17,11 @@ mongoose.connection.on("disconnected", () => {
 async function tryConnect(uri: string) {
   try {
     await mongoose.connect(uri, { serverSelectionTimeoutMS: DB_SERVER_SELECTION_TIMEOUT_MS });
-  } catch {
+  } catch (error) {
     if (isClosing) return;
-    console.error(`MongoDB not reachable, retrying in ${DB_RETRY_DELAY_MS / 1000}s`);
+    // Only the message: the whole error can hold the connection text, with its password.
+    const reason = error instanceof Error ? error.message : "unknown reason";
+    console.error(`MongoDB not reachable, retrying in ${DB_RETRY_DELAY_MS / 1000}s: ${reason}`);
     retryTimer = setTimeout(() => void tryConnect(uri), DB_RETRY_DELAY_MS);
   }
 }

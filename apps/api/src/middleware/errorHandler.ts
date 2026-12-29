@@ -19,6 +19,11 @@ const BODY_PARSER_ERRORS: Record<string, { status: number; code: ErrorCode; mess
     code: ERROR_CODES.INVALID_JSON,
     message: "Request body is not valid JSON",
   },
+  "charset.unsupported": {
+    status: 415,
+    code: ERROR_CODES.VALIDATION_ERROR,
+    message: "Request body must be UTF-8",
+  },
   "entity.too.large": {
     status: 413,
     code: ERROR_CODES.PAYLOAD_TOO_LARGE,
@@ -47,6 +52,12 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, _req, res, next)
   const bodyParserError = getBodyParserError(err);
   if (bodyParserError) {
     sendError(res, bodyParserError.status, bodyParserError.code, bodyParserError.message);
+    return;
+  }
+
+  // Express couldn't decode the address, e.g. /products/%zz.
+  if (err instanceof URIError) {
+    sendError(res, 400, ERROR_CODES.VALIDATION_ERROR, "The address is not valid");
     return;
   }
 

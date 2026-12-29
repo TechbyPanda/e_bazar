@@ -25,6 +25,23 @@ describe("app error responses", () => {
     });
   });
 
+  it("returns 400 for an address that can't be read", async () => {
+    const response = await request(app).get("/api/v1/products/%zz");
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("returns 415 for a body in a character set it can't read", async () => {
+    const response = await request(app)
+      .post("/health")
+      .set("Content-Type", "application/json; charset=nonsense")
+      .send("{}");
+
+    expect(response.status).toBe(415);
+    expect(response.body.error.code).toBe("VALIDATION_ERROR");
+  });
+
   it("returns 413 PAYLOAD_TOO_LARGE when the body is over 100 KB", async () => {
     const overLimitBody = { text: "a".repeat(101 * 1024) };
 
