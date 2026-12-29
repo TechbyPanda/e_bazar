@@ -13,6 +13,7 @@ type Mutation {
   signIn(input: SignInInput!): AuthResult! # email, password
   refreshSession(refreshToken: String!): AuthResult! # swaps the refresh token for a new pair
   signOut(refreshToken: String!): Boolean!
+  changePassword(input: ChangePasswordInput!): AuthResult! # currentPassword, newPassword
 }
 type AuthResult {
   user: User!
@@ -32,15 +33,18 @@ type User {
 enum Role {
   CUSTOMER
   ADMIN
+  STORE_STAFF
+  ANALYTICS
 }
 ```
 
-| Operation        | Input rules                                                                      | Errors                                        |
-| ---------------- | -------------------------------------------------------------------------------- | --------------------------------------------- |
-| `signUp`         | name 1–80 characters; valid email, any letter case; password 8–128 characters    | `EMAIL_TAKEN`, `VALIDATION_ERROR`             |
-| `signIn`         | email, password                                                                  | `INVALID_CREDENTIALS`                         |
-| `refreshSession` | the refresh token                                                                | `UNAUTHENTICATED`: unknown, expired or reused |
-| `signOut`        | the refresh token; ends that sign-in, and answers `true` even for an unknown one | none                                          |
+| Operation        | Input rules                                                                                       | Errors                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `signUp`         | name 1–80 characters; valid email, any letter case; password 8–128 characters                     | `EMAIL_TAKEN`, `VALIDATION_ERROR`                                                     |
+| `signIn`         | email, password                                                                                   | `INVALID_CREDENTIALS`                                                                 |
+| `refreshSession` | the refresh token                                                                                 | `UNAUTHENTICATED`: unknown, expired or reused                                         |
+| `signOut`        | the refresh token; ends that sign-in, and answers `true` even for an unknown one                  | none                                                                                  |
+| `changePassword` | the current password, and a new one of 8–128 characters. Ends every sign-in and answers a new one | `INVALID_CREDENTIALS`, `UNAUTHENTICATED`, `FORBIDDEN`: store staff, who share a login |
 
 ## Try it
 

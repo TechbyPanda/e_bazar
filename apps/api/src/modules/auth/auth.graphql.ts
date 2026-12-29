@@ -1,7 +1,14 @@
+import type { GraphqlContext } from "#graphql/context";
 import { parseArgs } from "#graphql/errors";
+import { requireUser } from "#modules/users/users.service";
 import type { AuthResult } from "./auth.service.ts";
 import * as authService from "./auth.service.ts";
-import { refreshTokenArgsSchema, signInArgsSchema, signUpArgsSchema } from "./auth.validator.ts";
+import {
+  changePasswordArgsSchema,
+  refreshTokenArgsSchema,
+  signInArgsSchema,
+  signUpArgsSchema,
+} from "./auth.validator.ts";
 
 export const typeDefs = /* GraphQL */ `
   type AuthResult {
@@ -28,6 +35,12 @@ export const typeDefs = /* GraphQL */ `
     password: String!
   }
 
+  input ChangePasswordInput {
+    currentPassword: String!
+    "8 to 128 characters."
+    newPassword: String!
+  }
+
   extend type Mutation {
     "Creates a customer account and signs it in."
     signUp(input: SignUpInput!): AuthResult!
@@ -36,6 +49,8 @@ export const typeDefs = /* GraphQL */ `
     refreshSession(refreshToken: String!): AuthResult!
     "Ends the sign-in this refresh token belongs to."
     signOut(refreshToken: String!): Boolean!
+    "Ends every sign-in of the user and answers a new one for this device. Not for store staff, who share a login."
+    changePassword(input: ChangePasswordInput!): AuthResult!
   }
 `;
 
@@ -65,6 +80,11 @@ export const resolvers = {
       const { refreshToken } = parseArgs(refreshTokenArgsSchema, args);
       await authService.signOut(refreshToken);
       return true;
+    },
+    changePassword: async (_parent: unknown, args: unknown, context: GraphqlContext) => {
+      const user = requireUser(context.user);
+      const { input } = parseArgs(changePasswordArgsSchema, args);
+      return toGraphqlAuthResult(await authService.changePassword(user, input));
     },
   },
 };

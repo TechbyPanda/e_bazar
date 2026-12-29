@@ -28,7 +28,7 @@ export async function setUserPassword(id: string, password: string): Promise<Use
   // Outside the transaction: hashing is slow on purpose.
   const passwordHash = await hashPassword(password);
   return runInTransaction(async () => {
-    const user = await usersRepository.setPassword(id, passwordHash);
+    const user = await usersRepository.setPassword(id, passwordHash, { exceptAdmins: true });
     if (!user) throw new NotFoundError(ACCOUNT_NOT_FOUND_MESSAGE);
     await refreshTokensRepository.deleteRefreshTokensOfUser(id);
     return user;

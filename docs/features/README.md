@@ -28,6 +28,7 @@ committed, so this page is its only record. M15's: `git show 3bc0873:docs/featur
 | M20   | Access and refresh tokens              | Signing in lasts while you keep visiting; a stolen, reused refresh token ends the sign-in                         |
 | M22   | Stores, walk-ins, analytics            | Staff sell to walk-in customers; orders split into online and each store; `/analytics`; a demo shop from the seed |
 | M27   | Admin adds customers, resets passwords | For people who can't sign up or forgot their password; sign-in details shown once, with copy                      |
+| M28   | Change your own password               | `/profile/password`; signs out the other devices                                                                  |
 
 ## Project-wide decisions
 
@@ -241,6 +242,15 @@ Reference: [walk-ins](../backend/api/cart-orders.md#walk-ins-store-staff), [admi
 - **A reset ends every sign-in** of that account, in the same transaction. A page that is open works for up to 15 minutes more,
   until its access token expires.
 - **An admin's password can't be reset here,** so one admin can't take over another's account: `npm run create-admin` does it.
-- **Limit:** people can't change their own password yet, so the admin knows the one they use ([later.md](../later.md)).
+- **The admin knows the password they set** until the person changes it (M28).
 
 Reference: [admin API](../backend/api/admin.md), [web](../frontend/README.md#admin-featuresadmin-appadmin).
+
+## M28 — Change your own password
+
+- **What works:** `Change password` on the profile page asks for the current password and a new one.
+- **The current password is asked for,** so someone at an unlocked computer can't take the account over.
+- **Every sign-in ends,** because someone else may know the old password. This device gets new tokens in the same answer.
+- **Store staff can't:** they share one login, so one person could lock out the other tills. The admin resets it (M27).
+
+Reference: [auth API](../backend/api/auth.md).

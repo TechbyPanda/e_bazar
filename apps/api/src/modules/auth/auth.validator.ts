@@ -45,4 +45,13 @@ export const signInArgsSchema = z.strictObject({
 
 export type SignInInput = z.infer<typeof signInArgsSchema>["input"];
 
+export const changePasswordArgsSchema = z.strictObject({
+  input: z.strictObject({
+    currentPassword: z.string().max(PASSWORD_MAX_LENGTH, { error: PASSWORD_MESSAGE }),
+    newPassword: passwordSchema,
+  }),
+});
+
+export type ChangePasswordInput = z.infer<typeof changePasswordArgsSchema>["input"];
+
 export const refreshTokenArgsSchema = z.strictObject({ refreshToken: z.string() });

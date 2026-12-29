@@ -1,7 +1,9 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { runInTransaction } from "#config/transaction";
 import {
   AccountDisabledError,
   EmailTakenError,
+  ForbiddenError,
   InvalidCredentialsError,
   UnauthenticatedError,
 } from "#errors/AppError";
@@ -14,9 +16,11 @@ import {
   INVALID_CREDENTIALS_MESSAGE,
   REFRESH_GRACE_MS,
   REFRESH_TOKEN_DURATION_MS,
+  SHARED_LOGIN_MESSAGE,
   SIGNED_OUT_MESSAGE,
+  WRONG_CURRENT_PASSWORD_MESSAGE,
 } from "./auth.constants.ts";
-import type { SignInInput, SignUpInput } from "./auth.validator.ts";
+import type { ChangePasswordInput, SignInInput, SignUpInput } from "./auth.validator.ts";
 import { hashPassword, verifyPassword } from "./password.ts";
 import * as refreshTokensRepository from "./refreshTokens.repository.ts";
 
@@ -112,6 +116,25 @@ export async function refreshSession(refreshToken: string): Promise<AuthResult> 
 export async function signOut(refreshToken: string): Promise<void> {
   const token = await refreshTokensRepository.findRefreshToken(hashToken(refreshToken), new Date());
   if (token) await refreshTokensRepository.deleteFamily(token.familyId);
+}
+
+// Asks for the current password, so someone at an unlocked computer can't take the account over. Ends every sign-in,
+// because the old password may be known to someone, and starts a new one for this device.
+export async function changePassword(
+  user: User,
+  { currentPassword, newPassword }: ChangePasswordInput,
+): Promise<AuthResult> {
+  if (user.role === "STORE_STAFF") throw new ForbiddenError(SHARED_LOGIN_MESSAGE);
+  const account = await usersRepository.findUserWithPassword(user.email);
+  if (!account || !(await verifyPassword(currentPassword, account.passwordHash))) {
+    throw new InvalidCredentialsError(WRONG_CURRENT_PASSWORD_MESSAGE);
+  }
+  const passwordHash = await hashPassword(newPassword);
+  return runInTransaction(async () => {
+    await usersRepository.setPassword(user.id, passwordHash);
+    await refreshTokensRepository.deleteRefreshTokensOfUser(user.id);
+    return startSession(user);
+  });
 }
 
 // null: the access token is forged or has expired, or the user is gone. The user is read again on every request,

@@ -8,10 +8,16 @@ import { canSeeReports } from "@/features/auth/utils/roles";
 import { getOrdersTitle } from "@/features/orders/orders.constants";
 import styles from "./Profile.module.css";
 
-export function Profile({ user }: { user: CurrentUser }) {
+type ProfileProps = {
+  user: CurrentUser;
+  isPasswordChanged: boolean;
+};
+
+export function Profile({ user, isPasswordChanged }: ProfileProps) {
   return (
     <main className={styles.page}>
       <h1 className={styles.title}>{AUTH_LABELS.profile}</h1>
+      {isPasswordChanged && <p role="status">{AUTH_LABELS.passwordChanged}</p>}
       <div className={styles.person}>
         <Avatar name={user.name} size="large" />
         <div className={styles.details}>
@@ -44,6 +50,15 @@ export function Profile({ user }: { user: CurrentUser }) {
             </span>
           </Link>
         </li>
+        {/* A store's login is shared, so only the admin changes its password. */}
+        {user.role !== "STORE_STAFF" && (
+          <li>
+            <Link href={ROUTES.changePassword} className={styles.card}>
+              <span className={styles.cardTitle}>{AUTH_LABELS.changePassword}</span>
+              <span className={styles.muted}>{AUTH_LABELS.changePasswordHint}</span>
+            </Link>
+          </li>
+        )}
       </ul>
       <form action={signOutAction}>
         <button type="submit" className={styles.signOut}>

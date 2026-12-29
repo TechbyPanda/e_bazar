@@ -50,7 +50,7 @@ Status: `done` · `next` · `planned` · `later`
 | M25 | Simpler code, more hooks                   | Toasts, sliding tab line, instant cart quantity; a readability review against official guides                     | later  |
 | M26 | Security lab                               | Attack a local, separate practice app, fix each hole, then close the shop's real gaps                             | later  |
 | M27 | Admin adds customers, resets passwords     | The admin makes a customer account and sets a new password for a customer, store or analyst                       | done   |
-| M28 | Change your own password                   | On the profile page; signs out your other devices                                                                 | next   |
+| M28 | Change your own password                   | On the profile page; signs out your other devices                                                                 | done   |
 
 The design system (Clean Material tokens) grows with M2 and M9. A Claude setup milestone (`CLAUDE.md`,
 hooks) is added once the API and web both run.
@@ -105,3 +105,4 @@ hooks) is added once the API and web both run.
 - 2026-12-29 — Planned M27 (the admin adds customers and resets passwords), built before M23.
 - 2026-12-29 — M27 done: the admin adds customers and resets passwords. M23 (coupons and gift cards) is next.
 - 2026-12-29 — Planned M28 (change your own password), built before M23.
+- 2026-12-29 — M28 done: change your own password. M23 (coupons and gift cards) is next.

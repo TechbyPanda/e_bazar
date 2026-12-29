@@ -45,6 +45,7 @@ Each component is a folder: `Name/Name.tsx` + `Name/Name.module.css`.
 | `/sign-in`                              | Sign in (`?next=` is the path to return to)                                                    | done (M15)              |
 | `/sign-up`                              | Create an account (`?next=` too)                                                               | done (M15)              |
 | `/profile`                              | Name, email, links to My orders and (admin only) the dashboard, sign out                       | done (M15)              |
+| `/profile/password`                     | Change your own password (not for store staff, who share a login)                              | done (M28)              |
 | `/cart`                                 | Cart                                                                                           | done (M14)              |
 | `/checkout`                             | Delivery details, place order                                                                  | done (M14)              |
 | `/orders`                               | My orders: newest first, 10 per page, with status                                              | done (M16)              |
@@ -121,6 +122,7 @@ Two columns from 48rem, one below.
 - **Renewing:** `proxy.ts` runs before every page and Server Action. If the access cookie is gone and the refresh cookie isn't,
   it gets a new pair, for the page that renders now and for the browser. If the API is down, the cookies stay.
 - **Who is signed in:** `getCurrentUser()` asks the API (`me`), once per request (React `cache`).
+- **Change password:** the API ends every sign-in, this one too, and answers new tokens, which the action saves in the cookies.
 - **Failed sign-in:** one message above the button; the email stays, the password doesn't. The forms work without
   JavaScript.
 - **`?next=`:** `getSafePath` accepts only a path on this site; anything else becomes the home page.

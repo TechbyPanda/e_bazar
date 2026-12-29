@@ -6,6 +6,8 @@ import { Profile } from "@/features/auth/components/Profile/Profile";
 
 export const metadata: Metadata = { title: AUTH_LABELS.profile };
 
-export default async function ProfilePage() {
-  return <Profile user={await requireSignIn(ROUTES.profile)} />;
+export default async function ProfilePage({ searchParams }: PageProps<"/profile">) {
+  const user = await requireSignIn(ROUTES.profile);
+  const { changed } = await searchParams;
+  return <Profile user={user} isPasswordChanged={changed === "password"} />;
 }

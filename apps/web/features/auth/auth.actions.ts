@@ -3,9 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ROUTES } from "@/constants/routes";
-import { signIn, signOut, signUp } from "@/features/auth/auth.service";
+import { changePassword, signIn, signOut, signUp } from "@/features/auth/auth.service";
 import type { AuthFormState } from "@/features/auth/auth.types";
 import { getSafePath } from "@/features/auth/utils/getSafePath";
+import { redirectIfSignedOut } from "@/features/auth/utils/redirectIfSignedOut";
 import { getStartPage } from "@/features/auth/utils/roles";
 import { clearSession, getRefreshToken, saveSession } from "@/lib/session";
 import { toErrorMessage } from "@/lib/toErrorMessage";
@@ -46,6 +47,24 @@ export async function signUpAction(
     return { error: toErrorMessage(error), name, email };
   }
   leaveTo(getSafePath(formData.get("next")));
+}
+
+export async function changePasswordAction(
+  _previous: string | null,
+  formData: FormData,
+): Promise<string | null> {
+  try {
+    const tokens = await changePassword({
+      currentPassword: String(formData.get("currentPassword")),
+      newPassword: String(formData.get("newPassword")),
+    });
+    // The old sign-in has ended, on this device too: these tokens keep it signed in.
+    await saveSession(tokens);
+  } catch (error) {
+    redirectIfSignedOut(error, ROUTES.changePassword);
+    return toErrorMessage(error);
+  }
+  leaveTo(`${ROUTES.profile}?changed=password`);
 }
 
 export async function signOutAction(): Promise<void> {

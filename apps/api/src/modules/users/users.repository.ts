@@ -98,10 +98,14 @@ export async function listStaff(role: "STORE_STAFF" | "ANALYTICS"): Promise<Staf
   return docs.map(toUser);
 }
 
-// null: no such account, or an admin's. Admins change theirs with db/createAdmin.ts.
-export async function setPassword(id: string, passwordHash: string): Promise<User | null> {
+// null: no such account, or an admin's while `exceptAdmins` is on.
+export async function setPassword(
+  id: string,
+  passwordHash: string,
+  { exceptAdmins = false } = {},
+): Promise<User | null> {
   const doc = await UserModel.findOneAndUpdate(
-    { _id: id, role: { $ne: "ADMIN" } },
+    { _id: id, ...(exceptAdmins && { role: { $ne: "ADMIN" as const } }) },
     { $set: { passwordHash } },
     { returnDocument: "after" },
   )

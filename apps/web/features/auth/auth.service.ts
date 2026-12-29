@@ -1,7 +1,12 @@
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { ROUTES } from "@/constants/routes";
-import type { CurrentUser, SignInDetails, SignUpDetails } from "@/features/auth/auth.types";
+import type {
+  CurrentUser,
+  PasswordChange,
+  SignInDetails,
+  SignUpDetails,
+} from "@/features/auth/auth.types";
 import { getAuthHref } from "@/features/auth/utils/getAuthHref";
 import { postGraphql } from "@/lib/graphql";
 import { getAccessToken, SESSION_TOKEN_FIELDS, type SessionTokens } from "@/lib/session";
@@ -9,6 +14,7 @@ import { getAccessToken, SESSION_TOKEN_FIELDS, type SessionTokens } from "@/lib/
 const ME_QUERY = "query CurrentUser { me { name email role store { id name } } }";
 const SIGN_IN_MUTATION = `mutation SignIn($input: SignInInput!) { signIn(input: $input) { ${SESSION_TOKEN_FIELDS} user { role } } }`;
 const SIGN_UP_MUTATION = `mutation SignUp($input: SignUpInput!) { signUp(input: $input) { ${SESSION_TOKEN_FIELDS} } }`;
+const CHANGE_PASSWORD_MUTATION = `mutation ChangePassword($input: ChangePasswordInput!) { changePassword(input: $input) { ${SESSION_TOKEN_FIELDS} } }`;
 const SIGN_OUT_MUTATION =
   "mutation SignOut($refreshToken: String!) { signOut(refreshToken: $refreshToken) }";
 
@@ -54,6 +60,15 @@ export async function signIn(input: SignInDetails): Promise<SignInResult> {
 export async function signUp(input: SignUpDetails): Promise<SessionTokens> {
   const data = await postGraphql<{ signUp: SessionTokens }>("sign up", SIGN_UP_MUTATION, { input });
   return data.signUp;
+}
+
+export async function changePassword(input: PasswordChange): Promise<SessionTokens> {
+  const data = await postGraphql<{ changePassword: SessionTokens }>(
+    "change password",
+    CHANGE_PASSWORD_MUTATION,
+    { input },
+  );
+  return data.changePassword;
 }
 
 export async function signOut(refreshToken: string): Promise<void> {

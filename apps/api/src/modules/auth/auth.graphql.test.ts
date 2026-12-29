@@ -1,5 +1,6 @@
 import { SignJWT } from "jose";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { createAccount } from "#test/accounts";
 import { postGraphql } from "#test/graphql";
 import {
   clearTestDb,
@@ -18,6 +19,8 @@ const SIGN_IN =
 const REFRESH =
   "mutation ($refreshToken: String!) { refreshSession(refreshToken: $refreshToken) { accessToken refreshToken } }";
 const SIGN_OUT = "mutation ($refreshToken: String!) { signOut(refreshToken: $refreshToken) }";
+const CHANGE_PASSWORD =
+  "mutation ($input: ChangePasswordInput!) { changePassword(input: $input) { accessToken refreshToken } }";
 const ME = "{ me { email role } }";
 
 const CREDENTIALS = { email: "asha@example.com", password: "a good password" };
@@ -225,5 +228,50 @@ describe("signOut", () => {
 
     expect((await refresh(phone.refreshToken)).code).toBe("UNAUTHENTICATED");
     expect((await refresh(laptop.refreshToken)).code).toBeUndefined();
+  });
+});
+
+describe("changePassword", () => {
+  const input = { currentPassword: CREDENTIALS.password, newPassword: "a better password" };
+
+  it("keeps this device signed in and ends the other sign-ins", async () => {
+    const phone = await signUp();
+    const laptop = (await postGraphql(SIGN_IN, { input: CREDENTIALS })).body.data.signIn;
+
+    const { body } = await postGraphql(CHANGE_PASSWORD, { input }, laptop.accessToken);
+
+    expect((await refresh(phone.refreshToken)).code).toBe("UNAUTHENTICATED");
+    expect((await refresh(laptop.refreshToken)).code).toBe("UNAUTHENTICATED");
+    expect((await refresh(body.data.changePassword.refreshToken)).tokens).toBeDefined();
+    const withNew = { ...CREDENTIALS, password: input.newPassword };
+    expect((await postGraphql(SIGN_IN, { input: withNew })).body.errors).toBeUndefined();
+    const withOld = await postGraphql(SIGN_IN, { input: CREDENTIALS });
+    expect(withOld.body.errors[0].extensions.code).toBe("INVALID_CREDENTIALS");
+  });
+
+  it("changes nothing when the current password is wrong", async () => {
+    const { accessToken, refreshToken } = await signUp();
+
+    const { body } = await postGraphql(
+      CHANGE_PASSWORD,
+      { input: { ...input, currentPassword: "not my password" } },
+      accessToken,
+    );
+
+    expect(body.errors[0]).toMatchObject({
+      message: "Your current password is wrong",
+      extensions: { code: "INVALID_CREDENTIALS" },
+    });
+    expect((await refresh(refreshToken)).tokens).toBeDefined();
+  });
+
+  it("refuses a guest, and a store's shared login", async () => {
+    const store = await createAccount("Mumbai", "STORE_STAFF");
+
+    const asGuest = await postGraphql(CHANGE_PASSWORD, { input });
+    const asStore = await postGraphql(CHANGE_PASSWORD, { input }, store.token);
+
+    expect(asGuest.body.errors[0].extensions.code).toBe("UNAUTHENTICATED");
+    expect(asStore.body.errors[0].extensions.code).toBe("FORBIDDEN");
   });
 });
